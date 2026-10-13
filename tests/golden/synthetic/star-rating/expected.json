@@ -1,0 +1,243 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'star-rating' (tasks.md T175; spec US13 Configure and Extend the Visual Grammar).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us13_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the rating panel as a StarRating with --rules tests/golden/rules (Unknown without it), labelled by \"Your rating\"; the two fields as TextInputs (the second with a placeholder), Submit as a primary Button, and the form as three FormGroups and a button in a VerticalLayout — the same with or without the extension rule."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:1e2acf520fb553094a8f8791fc3fe1965758f0ac3d70b2ef17533b1c6ba5ac8b"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Rate your stay",
+      "box": {
+        "x": 81,
+        "y": 61,
+        "width": 164,
+        "height": 22
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-name",
+      "type": "Label",
+      "text": "Your name",
+      "labelFor": "name",
+      "box": {
+        "x": 80,
+        "y": 116,
+        "width": 72,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "name",
+      "type": "TextInput",
+      "text": "Ada Lovelace",
+      "box": {
+        "x": 80,
+        "y": 136,
+        "width": 420,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 92,
+        "y": 149,
+        "width": 92,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-rating",
+      "type": "Label",
+      "text": "Your rating",
+      "labelFor": "rating",
+      "box": {
+        "x": 80,
+        "y": 202,
+        "width": 73,
+        "height": 13
+      },
+      "assertFrom": "US13"
+    },
+    {
+      "id": "rating",
+      "type": "StarRating",
+      "rule": "star-rating",
+      "withoutRule": "Unknown",
+      "stars": 5,
+      "filled": 3,
+      "style": {
+        "fill": "#fff8e1",
+        "border": "#f0c36d",
+        "borderWidth": 1,
+        "radius": 10
+      },
+      "evidence": [
+        "five drawn stars, three filled, centred in a bordered amber panel",
+        "labelled above in a form",
+        "recognised only with --rules tests/golden/rules (an extension rule, no code change)"
+      ],
+      "box": {
+        "x": 80,
+        "y": 222,
+        "width": 220,
+        "height": 52
+      },
+      "assertFrom": "US13"
+    },
+    {
+      "id": "label-comments",
+      "type": "Label",
+      "text": "Comments",
+      "labelFor": "comments",
+      "box": {
+        "x": 80,
+        "y": 302,
+        "width": 72,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "comments",
+      "type": "TextInput",
+      "placeholder": "Tell us about your stay",
+      "box": {
+        "x": 80,
+        "y": 322,
+        "width": 420,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 93,
+        "y": 335,
+        "width": 149,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "submit",
+      "type": "Button",
+      "text": "Submit",
+      "variant": "primary",
+      "box": {
+        "x": 80,
+        "y": 384,
+        "width": 120,
+        "height": 38
+      },
+      "textBox": {
+        "x": 116,
+        "y": 397,
+        "width": 50,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "title",
+        "form"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "form",
+      "type": "Form",
+      "evidence": [
+        "three labelled groups and a button in one 420 px column"
+      ],
+      "children": [
+        "group-name",
+        "group-rating",
+        "group-comments",
+        "submit"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-name",
+      "type": "FormGroup",
+      "evidence": [
+        "label 6 px above its control, left-aligned"
+      ],
+      "children": [
+        "label-name",
+        "name"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-rating",
+      "type": "FormGroup",
+      "evidence": [
+        "label 6 px above its control, left-aligned"
+      ],
+      "children": [
+        "label-rating",
+        "rating"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-comments",
+      "type": "FormGroup",
+      "evidence": [
+        "label 6 px above its control, left-aligned"
+      ],
+      "children": [
+        "label-comments",
+        "comments"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "form",
+      "kind": "VerticalLayout",
+      "evidence": [
+        "groups and the button 24 px apart in one column"
+      ],
+      "assertFrom": "US5"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

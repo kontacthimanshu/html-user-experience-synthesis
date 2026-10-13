@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>typography</title>
+  <!--
+    Synthetic golden "typography" (tasks.md T154; spec US9 Detect Text, Fonts, Images, and Icons; quickstart Scenario D). Inter,
+    self-hosted from assets/ (copies of vendor/fonts/inter, OFL), at a heading scale (40/700, 28/600, 20/600), a 14/600 label
+    above a field holding a 16/400 value, two lines of 16/26 body text, a row of 400, 600 and 700 weights at 18 px, a 14/600
+    line letter-spaced by 3 px, and one 18 px line in Courier New — not a vendored face, so font inference must record a
+    substitution. Plain styled blocks on whole CSS px. Rendered once with `uxc golden render` and committed.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; src: url(assets/inter-latin-400-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; src: url(assets/inter-latin-600-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; src: url(assets/inter-latin-700-normal.woff2) format('woff2'); }
+  </style>
+</head>
+<body>
+  <div id="h1" style="left: 120px; top: 64px; width: 700px; height: 48px; font: 700 40px/48px Inter, sans-serif; color: #212529;">Typography specimen</div>
+  <div id="h2" style="left: 120px; top: 136px; width: 700px; height: 36px; font: 600 28px/36px Inter, sans-serif; color: #212529;">Section heading</div>
+  <div id="h3" style="left: 120px; top: 196px; width: 700px; height: 28px; font: 600 20px/28px Inter, sans-serif; color: #212529;">Subsection title</div>
+  <div id="label-email" style="left: 120px; top: 252px; width: 300px; height: 20px; font: 600 14px/20px Inter, sans-serif; color: #212529;">Email address</div>
+  <div id="email" style="left: 120px; top: 278px; width: 360px; height: 40px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 400 16px/38px Inter, sans-serif; color: #212529;">ada@example.com</div>
+  <div id="body" style="left: 120px; top: 344px; width: 760px; height: 52px; font: 400 16px/26px Inter, sans-serif; color: #212529; white-space: normal;">Body text is set at sixteen pixels with a twenty-six pixel line height,<br>so that two lines read comfortably.</div>
+  <div id="weight-400" style="left: 120px; top: 424px; width: 180px; height: 26px; font: 400 18px/26px Inter, sans-serif; color: #212529;">Regular 400</div>
+  <div id="weight-600" style="left: 320px; top: 424px; width: 180px; height: 26px; font: 600 18px/26px Inter, sans-serif; color: #212529;">Semibold 600</div>
+  <div id="weight-700" style="left: 520px; top: 424px; width: 180px; height: 26px; font: 700 18px/26px Inter, sans-serif; color: #212529;">Bold 700</div>
+  <div id="spaced" style="left: 120px; top: 476px; width: 600px; height: 20px; font: 600 14px/20px Inter, sans-serif; color: #212529; letter-spacing: 3px;">LETTER SPACED CAPITALS</div>
+  <div id="typed" style="left: 120px; top: 524px; width: 700px; height: 26px; font: 400 18px/26px 'Courier New', monospace; color: #212529;">Set in a typeface uxc does not ship</div>
+</body>
+</html>

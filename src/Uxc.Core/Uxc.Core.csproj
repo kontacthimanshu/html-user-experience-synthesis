@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Core: Shared value types (Box, Color, ElementId, Confidence, EvidenceItem), configuration, canonical JSON, RegionLedger, run manifest and exit codes. Bottom of the dependency graph: references nothing.
+
+    Project references point only downward (plan.md, Structure Decision):
+    Core -> Ingestion -> Primitives -> Vom -> Spatial -> Text -> Grammar -> Containers -> Layout -> Semantic
+    -> Generation.{Bootstrap, Html, Css} -> Rendering -> Validation -> Correction -> Cli.
+    Shared build settings (determinism, warnings as errors, C# 14) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Core</RootNamespace>
+    <AssemblyName>Uxc.Core</AssemblyName>
+  </PropertyGroup>
+
+</Project>

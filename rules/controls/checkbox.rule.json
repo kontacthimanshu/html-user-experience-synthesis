@@ -1,0 +1,41 @@
+{
+  // Checkbox (tasks.md T088; spec FR-043, FR-057, US2 scenario 4). A small square or rounded square (required: square
+  // within 0.8–1.25 and small against the local scale) with its label just to the right, usually one of a group of the
+  // same boxes. States (FR-102/103): `checked` ⇐ a check glyph inside, or ⇐ a filled interior (a ticked box drawn solid);
+  // `indeterminate` ⇐ a short centred bar. The state evaluator prefers indeterminate when both hold (a barred box is
+  // filled too). Evidence weights sum to 1. The group counts twice at half weight: repeatedSibling for identical boxes and
+  // sameSizeSiblings for aligned boxes of the same size whatever their fill, so an empty box among ticked ones still
+  // confirms.
+  //
+  // The shape is judged by aspectRatio rather than rectangleLike: a small control is often reported as an opaque icon
+  // region, which rectangleLike does not accept. A round outline counts heavily against it (that is a radio), as does a
+  // centre dot; a fully rounded box with a check therefore keeps its checkbox reading without confirming it.
+  "id": "checkbox",
+  "version": "1.0.0",
+  "target": "Checkbox",
+  "kind": "control",
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Circle", "Ellipse", "IconRegion"],
+  "requires": [
+    { "feature": "aspectRatio", "params": { "min": 0.8, "max": 1.25, "softness": 0.1 } },
+    { "feature": "smallRelativeSize" }
+  ],
+  "evidence": [
+    { "feature": "adjacentTextRight", "weight": 0.30 },
+    { "feature": "repeatedSibling", "weight": 0.15 },
+    { "feature": "sameSizeSiblings", "weight": 0.15 },
+    { "feature": "aspectRatio", "weight": 0.25, "params": { "min": 0.8, "max": 1.25, "softness": 0.1 } },
+    { "feature": "smallRelativeSize", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "circleLike", "weight": 0.50 },
+    { "feature": "centerDotPresent", "weight": 0.30 }
+  ],
+  "states": [
+    { "state": "checked", "when": { "feature": "checkGlyphInside" } },
+    { "state": "checked", "when": { "feature": "filledInterior" } },
+    { "state": "indeterminate", "when": { "feature": "indeterminateBar" } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A checkbox: a small square labelled to its right, often one of a group; checked when ticked or filled."
+}

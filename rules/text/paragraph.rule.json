@@ -1,0 +1,28 @@
+{
+  // Baseline paragraph (tasks.md T065; spec FR-043, FR-105). A paragraph is body-sized, regular-weight running text:
+  // long lines, often several stacked (line count), or help text just below a control. A line that labels a control,
+  // or sits inside one, is not a paragraph, and text larger than the body text is display text. Evidence weights sum
+  // to 1.
+  // 1.1.0 (T213): body text is the default reading of a long body-sized line, and a single such line can score at most 0.70
+  // (no stacked lines, no control above), so it was never Confirmed and a one-line caption was emitted as generic text.
+  // Confirmed from 0.65 (probable 0.55): a Paragraph is non-interactive, so the lower bar adds no false affordance.
+  "id": "paragraph",
+  "version": "1.1.0",
+  "target": "Paragraph",
+  "kind": "text",
+  "appliesTo": ["TextRegion"],
+  "evidence": [
+    { "feature": "longText", "weight": 0.35 },
+    { "feature": "bodySizedText", "weight": 0.25 },
+    { "feature": "regularWeightText", "weight": 0.10 },
+    { "feature": "stackedTextLines", "weight": 0.15 },
+    { "feature": "belowControl", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "labelsControl", "weight": 0.40 },
+    { "feature": "insideControl", "weight": 0.50 },
+    { "feature": "largerThanBodyText", "weight": 0.30 }
+  ],
+  "thresholds": { "probable": 0.55, "confirmed": 0.65 },
+  "description": "Body text: long or multi-line body-sized text, including help text below a control."
+}

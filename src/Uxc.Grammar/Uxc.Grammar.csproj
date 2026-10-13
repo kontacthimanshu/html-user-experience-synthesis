@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Grammar: Rule loading and validation, feature-extractor registry, candidate scoring, latent boundaries, repetition and propagation, state evaluation (research R-006, R-007). References Uxc.Text because feature extractors read detected text lines (InferenceContext, tasks T041/T042).
+
+    Project references point only downward (plan.md, Structure Decision):
+    Core -> Ingestion -> Primitives -> Vom -> Spatial -> Text -> Grammar -> Containers -> Layout -> Semantic
+    -> Generation.{Bootstrap, Html, Css} -> Rendering -> Validation -> Correction -> Cli.
+    Shared build settings (determinism, warnings as errors, C# 14) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Grammar</RootNamespace>
+    <AssemblyName>Uxc.Grammar</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The default action-verb vocabulary of the actionWording feature (T186); a rule may pass its own list. -->
+    <EmbeddedResource Include="..\..\rules\vocabulary\action-verbs.en.json" LogicalName="Uxc.Grammar.Vocabulary.action-verbs.en.json" Link="Vocabulary\action-verbs.en.json" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Uxc.Spatial\Uxc.Spatial.csproj" />
+    <ProjectReference Include="..\Uxc.Text\Uxc.Text.csproj" />
+  </ItemGroup>
+
+</Project>

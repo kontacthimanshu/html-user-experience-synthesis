@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>two-aligned-inputs</title>
+  <!--
+    Synthetic golden "two-aligned-inputs" (tasks.md T124; spec US6 Preserve Absolute and Relational Geometry, independent
+    test: two aligned textboxes). A heading and two label-input pairs in one column at x = 80: an email field holding a
+    value and a password field holding masked dots, both 360 x 38 px, 80 px apart, left edges and widths equal. Plain
+    styled blocks on whole CSS px. Rendered once with `uxc golden render` and committed; expected.json text boxes are
+    measured from that render, and its relations name what the spatial graph must record.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+
+  </style>
+</head>
+<body>
+  <div id="title" style="left: 80px; top: 64px; width: 400px; height: 28px; font: 700 24px/28px Arial, Helvetica, sans-serif; color: #212529;">Create your account</div>
+  <div id="label-email" style="left: 80px; top: 128px; width: 240px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Email address</div>
+  <div id="email" style="left: 80px; top: 152px; width: 360px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">ada@example.com</div>
+  <div id="label-password" style="left: 80px; top: 208px; width: 240px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Password</div>
+  <div id="password" style="left: 80px; top: 232px; width: 360px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">••••••••••</div>
+</body>
+</html>

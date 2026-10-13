@@ -1,0 +1,27 @@
+{
+  // Avatar (tasks.md T094; spec FR-043 and its edge case: a large or textured circle is an avatar, not a radio button). A
+  // round photograph (required: circleLike and photographicTexture) with a name beside it. Evidence weights sum to 1.
+  //
+  // The texture tells it from a radio button (a flat circle, however large; the radio rule counts nothing against a
+  // circle's size, so this rule's requirement does the work), and small size counts against it: a 24 px textured circle
+  // beside a name keeps its avatar reading at most Probable (avatar or icon). A rectangular photograph is not round and
+  // is never a candidate.
+  "id": "avatar",
+  "version": "1.0.0",
+  "target": "Avatar",
+  "kind": "media",
+  "interactive": false,
+  "appliesTo": ["ImageRegion", "Circle", "Ellipse", "IconRegion"],
+  "requires": [{ "feature": "circleLike" }, { "feature": "photographicTexture" }],
+  "evidence": [
+    { "feature": "photographicTexture", "weight": 0.40 },
+    { "feature": "circleLike", "weight": 0.30 },
+    { "feature": "adjacentTextRight", "weight": 0.30 }
+  ],
+  "counterEvidence": [
+    { "feature": "smallRelativeSize", "weight": 0.30 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "An avatar: a round photograph, not small, usually beside a name."
+}

@@ -1,0 +1,265 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'typography' (tasks.md T154; spec US9 Detect Text, Fonts, Images, and Icons).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us9_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the three headings (levels 1-3), the label linked to its field, the body paragraph of two lines, the three weights, the letter-spaced line, and the Courier New line as text whose font is not vendored (a recorded substitution), each with its style."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:21a55dcc04152b9968ba1d409122626f0abafa92815d1ab00eb183c1be908953"
+  },
+  "controls": [
+    {
+      "id": "h1",
+      "type": "Heading",
+      "text": "Typography specimen",
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 40,
+        "fontWeight": 700
+      },
+      "headingLevel": 1,
+      "box": {
+        "x": 121,
+        "y": 71,
+        "width": 434,
+        "height": 40
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "h2",
+      "type": "Heading",
+      "text": "Section heading",
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 28,
+        "fontWeight": 600
+      },
+      "headingLevel": 2,
+      "box": {
+        "x": 121,
+        "y": 142,
+        "width": 217,
+        "height": 28
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "h3",
+      "type": "Heading",
+      "text": "Subsection title",
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 20,
+        "fontWeight": 600
+      },
+      "headingLevel": 3,
+      "box": {
+        "x": 120,
+        "y": 201,
+        "width": 150,
+        "height": 17
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-email",
+      "type": "Label",
+      "text": "Email address",
+      "labelFor": "email",
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 14,
+        "fontWeight": 600
+      },
+      "box": {
+        "x": 120,
+        "y": 256,
+        "width": 95,
+        "height": 12
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "email",
+      "type": "TextInput",
+      "text": "ada@example.com",
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 16,
+        "fontWeight": 400
+      },
+      "box": {
+        "x": 120,
+        "y": 278,
+        "width": 360,
+        "height": 40
+      },
+      "valueBox": {
+        "x": 133,
+        "y": 292,
+        "width": 144,
+        "height": 16
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "body",
+      "type": "Paragraph",
+      "text": "Body text is set at sixteen pixels with a twenty-six pixel line height,\nso that two lines read comfortably.",
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "lineHeight": 26
+      },
+      "lines": 2,
+      "box": {
+        "x": 120,
+        "y": 351,
+        "width": 502,
+        "height": 42
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "weight-400",
+      "type": "Paragraph",
+      "text": "Regular 400",
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 18,
+        "fontWeight": 400
+      },
+      "box": {
+        "x": 121,
+        "y": 429,
+        "width": 103,
+        "height": 18
+      },
+      "assertFrom": "US9"
+    },
+    {
+      "id": "weight-600",
+      "type": "Paragraph",
+      "text": "Semibold 600",
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 18,
+        "fontWeight": 600
+      },
+      "box": {
+        "x": 320,
+        "y": 429,
+        "width": 121,
+        "height": 15
+      },
+      "assertFrom": "US9"
+    },
+    {
+      "id": "weight-700",
+      "type": "Paragraph",
+      "text": "Bold 700",
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 18,
+        "fontWeight": 700
+      },
+      "box": {
+        "x": 520,
+        "y": 429,
+        "width": 78,
+        "height": 15
+      },
+      "assertFrom": "US9"
+    },
+    {
+      "id": "spaced",
+      "type": "Paragraph",
+      "text": "LETTER SPACED CAPITALS",
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "letterSpacing": 3
+      },
+      "box": {
+        "x": 120,
+        "y": 480,
+        "width": 247,
+        "height": 12
+      },
+      "assertFrom": "US9"
+    },
+    {
+      "id": "typed",
+      "type": "Paragraph",
+      "text": "Set in a typeface uxc does not ship",
+      "style": {
+        "fontFamily": "Courier New",
+        "fontSize": 18,
+        "fontWeight": 400
+      },
+      "fontAvailable": false,
+      "evidence": [
+        "monospaced serif glyphs: no vendored family matches; the substitution must be recorded"
+      ],
+      "box": {
+        "x": 121,
+        "y": 530,
+        "width": 377,
+        "height": 15
+      },
+      "assertFrom": "US9"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "h1",
+        "h2",
+        "h3",
+        "label-email",
+        "email",
+        "body",
+        "weight-400",
+        "weight-600",
+        "weight-700",
+        "spaced",
+        "typed"
+      ],
+      "assertFrom": "US1"
+    }
+  ],
+  "layouts": [],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

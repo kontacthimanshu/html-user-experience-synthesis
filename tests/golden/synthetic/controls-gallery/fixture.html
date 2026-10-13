@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>controls-gallery</title>
+  <!--
+    Synthetic golden "controls-gallery" (tasks.md T080; spec US2 Control Recognition; Golden Mock-up Test Matrix "Controls
+    gallery"). Three Bootstrap-like panels on a light page:
+      Inputs  - text, password, search (magnifier), number (spinner) and a textarea (resize grip), each with a label above,
+                and a bare decorative rectangle (no text, no border: must never become a TextInput).
+      Buttons - primary, secondary, danger, outlined, icon-only and link-style buttons; single- and multi-select list boxes
+                with highlighted selected rows and a drawn scrollbar; a select with a chevron.
+      Choices - checked / unchecked / indeterminate checkboxes, a vertical and a horizontal radio group, on / off toggles,
+                a slider with a filled portion, a progress bar, a badge and an underlined link.
+    Every control is drawn with plain styled elements (no native widget appearance except the textarea's own resize grip),
+    on whole CSS px, so edges are crisp and measurable and the render does not depend on platform widget themes. The
+    mock-up is rendered once from this file with `uxc golden render` at 1x (mockup.png) and 2x (mockup@2x.png) and
+    committed; expected.json boxes are measured from the 1x render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #f8f9fa; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    .panel { position: absolute; top: 40px; width: 380px; height: 720px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 8px; }
+    #inputs { left: 40px; }
+    #buttons { left: 450px; }
+    #choices { left: 860px; }
+    .panel > * { position: absolute; margin: 0; }
+    h2 { left: 24px; top: 20px; font-size: 20px; line-height: 24px; font-weight: 700; }
+    .label { left: 24px; font-size: 14px; line-height: 18px; font-weight: 600; }
+    .field {
+      left: 24px; width: 332px; height: 38px; padding: 0 12px; border: 1px solid #ced4da; border-radius: 6px; background: #ffffff;
+      font: 14px/36px Arial, Helvetica, sans-serif; color: #212529; white-space: nowrap; overflow: hidden;
+    }
+    .placeholder { color: #6c757d; }
+    .dots { letter-spacing: 2px; font-size: 18px; }
+    .icon-left { position: absolute; left: 12px; top: 11px; }
+    .search { padding-left: 36px; }
+    .spinner { position: absolute; right: 0; top: 0; width: 26px; height: 36px; border-left: 1px solid #ced4da; }
+    .spinner svg { position: absolute; left: 7px; }
+    textarea.field {
+      height: 110px; line-height: 20px; padding: 8px 12px; resize: both; display: block; white-space: pre-wrap; overflow: hidden;
+    }
+    .decor { left: 24px; top: 540px; width: 160px; height: 80px; background: #e7f1ff; }
+
+    .btn { height: 38px; padding: 0; border: 1px solid transparent; border-radius: 6px; font: 600 14px/36px Arial, Helvetica, sans-serif; text-align: center; }
+    .btn-primary { background: #0d6efd; border-color: #0d6efd; color: #ffffff; }
+    .btn-secondary { background: #6c757d; border-color: #6c757d; color: #ffffff; }
+    .btn-danger { background: #dc3545; border-color: #dc3545; color: #ffffff; }
+    .btn-outline { background: #ffffff; border-color: #0d6efd; color: #0d6efd; }
+    .btn-icon { background: #ffffff; border-color: #ced4da; }
+    .btn-icon svg { position: absolute; left: 10px; top: 10px; }
+    .btn-link { background: transparent; border-color: transparent; color: #0d6efd; font-weight: 400; }
+
+    .listbox { width: 160px; height: 114px; border: 1px solid #ced4da; border-radius: 6px; background: #ffffff; overflow: hidden; }
+    .row { position: absolute; left: 0; width: 148px; height: 28px; padding: 0 10px; font: 14px/28px Arial, Helvetica, sans-serif; }
+    .row.selected { background: #0d6efd; color: #ffffff; }
+    .scroll { position: absolute; right: 0; top: 0; width: 10px; height: 112px; background: #f1f3f5; border-left: 1px solid #e9ecef; }
+    .thumb { position: absolute; left: 2px; top: 4px; width: 5px; height: 48px; border-radius: 3px; background: #adb5bd; }
+    .chevron { position: absolute; right: 12px; top: 11px; }
+
+    .check { left: 24px; width: 16px; height: 16px; border: 1px solid #adb5bd; border-radius: 4px; background: #ffffff; }
+    .check.on { background: #0d6efd; border-color: #0d6efd; }
+    .check svg { position: absolute; left: -1px; top: -1px; }
+    .radio { width: 16px; height: 16px; border: 1px solid #adb5bd; border-radius: 50%; background: #ffffff; }
+    .radio.on { background: #0d6efd; border-color: #0d6efd; }
+    .radio.on::after { content: ""; position: absolute; left: 4px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: #ffffff; }
+    .choice { font-size: 14px; line-height: 18px; }
+    .toggle { left: 24px; width: 34px; height: 18px; border: 1px solid #adb5bd; border-radius: 9px; background: #ffffff; }
+    .toggle::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #adb5bd; }
+    .toggle.on { background: #0d6efd; border-color: #0d6efd; }
+    .toggle.on::after { left: 18px; background: #ffffff; }
+    .track { left: 24px; top: 412px; width: 260px; height: 6px; border-radius: 3px; background: #dee2e6; }
+    .fill { position: absolute; left: 0; top: 0; height: 6px; border-radius: 3px; background: #0d6efd; }
+    .knob { left: 171px; top: 406px; width: 18px; height: 18px; border-radius: 50%; background: #0d6efd; border: 2px solid #ffffff; box-shadow: 0 0 0 1px #0d6efd; }
+    .progress { left: 24px; top: 470px; width: 260px; height: 12px; border-radius: 6px; background: #e9ecef; overflow: hidden; }
+    .progress .fill { height: 12px; border-radius: 0; }
+    .badge { left: 24px; top: 512px; height: 22px; padding: 0 10px; border-radius: 11px; background: #0d6efd; color: #ffffff; font: 700 12px/22px Arial, Helvetica, sans-serif; }
+    .link { left: 24px; top: 562px; font-size: 14px; line-height: 18px; color: #0d6efd; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <section id="inputs" class="panel">
+    <h2 id="inputs-title">Inputs</h2>
+    <label id="label-name" class="label" for="name" style="top: 64px">Full name</label>
+    <div id="name" class="field" role="textbox" style="top: 86px">Ada Lovelace</div>
+    <label id="label-password" class="label" for="password" style="top: 140px">Password</label>
+    <div id="password" class="field" role="textbox" style="top: 162px"><span class="dots">&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;</span></div>
+    <label id="label-search" class="label" for="search" style="top: 216px">Search</label>
+    <div id="search" class="field search" role="searchbox" style="top: 238px">
+      <svg class="icon-left" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="#6c757d" stroke-width="2"/><line x1="10" y1="10" x2="14" y2="14" stroke="#6c757d" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="placeholder">Search projects</span>
+    </div>
+    <label id="label-quantity" class="label" for="quantity" style="top: 292px">Quantity</label>
+    <div id="quantity" class="field" role="spinbutton" style="top: 314px">3
+      <span class="spinner" aria-hidden="true">
+        <svg width="12" height="6" viewBox="0 0 12 6" style="top: 9px"><polygon points="6,0 11,6 1,6" fill="#495057"/></svg>
+        <svg width="12" height="6" viewBox="0 0 12 6" style="top: 21px"><polygon points="1,0 11,0 6,6" fill="#495057"/></svg>
+      </span>
+    </div>
+    <label id="label-notes" class="label" for="notes" style="top: 368px">Notes</label>
+    <textarea id="notes" class="field" style="top: 390px" readonly>First line of notes
+Second line</textarea>
+    <div id="decor" class="decor" aria-hidden="true"></div>
+  </section>
+
+  <section id="buttons" class="panel">
+    <h2 id="buttons-title">Buttons</h2>
+    <button id="primary" class="btn btn-primary" type="button" style="left: 24px; top: 64px; width: 96px">Save</button>
+    <button id="secondary" class="btn btn-secondary" type="button" style="left: 132px; top: 64px; width: 108px">Discard</button>
+    <button id="danger" class="btn btn-danger" type="button" style="left: 252px; top: 64px; width: 88px">Delete</button>
+    <button id="outlined" class="btn btn-outline" type="button" style="left: 24px; top: 118px; width: 104px">Preview</button>
+    <button id="icon-only" class="btn btn-icon" type="button" aria-label="Add" style="left: 140px; top: 118px; width: 38px">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><line x1="8" y1="2" x2="8" y2="14" stroke="#212529" stroke-width="2"/><line x1="2" y1="8" x2="14" y2="8" stroke="#212529" stroke-width="2"/></svg>
+    </button>
+    <button id="link-button" class="btn btn-link" type="button" style="left: 190px; top: 118px; width: 96px">Learn more</button>
+
+    <h2 id="lists-title" style="top: 182px">Lists</h2>
+    <label id="label-size" class="label" for="size" style="top: 222px">Size</label>
+    <div id="size" class="listbox" role="listbox" style="left: 24px; top: 244px">
+      <div class="row" style="top: 0">Small</div>
+      <div class="row selected" style="top: 28px">Medium</div>
+      <div class="row" style="top: 56px">Large</div>
+      <div class="row" style="top: 84px">X-Large</div>
+      <div class="scroll"><div class="thumb"></div></div>
+    </div>
+    <label id="label-colours" class="label" for="colours" style="left: 196px; top: 222px">Colours</label>
+    <div id="colours" class="listbox" role="listbox" aria-multiselectable="true" style="left: 196px; top: 244px">
+      <div class="row" style="top: 0">Red</div>
+      <div class="row selected" style="top: 28px">Green</div>
+      <div class="row selected" style="top: 56px">Blue</div>
+      <div class="row" style="top: 84px">Yellow</div>
+      <div class="scroll"><div class="thumb"></div></div>
+    </div>
+    <label id="label-country" class="label" for="country" style="top: 392px">Country</label>
+    <div id="country" class="field" role="combobox" style="top: 414px">Germany
+      <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><polyline points="3,6 8,11 13,6" fill="none" stroke="#343a40" stroke-width="2"/></svg>
+    </div>
+  </section>
+
+  <section id="choices" class="panel">
+    <h2 id="choices-title">Choices</h2>
+    <div id="check-email" class="check on" role="checkbox" aria-checked="true" style="top: 65px">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><polyline points="4,8.5 7,11.5 12.5,5" fill="none" stroke="#ffffff" stroke-width="2"/></svg>
+    </div>
+    <span id="label-check-email" class="choice" style="left: 50px; top: 64px">Email me</span>
+    <div id="check-sms" class="check" role="checkbox" aria-checked="false" style="top: 95px"></div>
+    <span id="label-check-sms" class="choice" style="left: 50px; top: 94px">Text me</span>
+    <div id="check-all" class="check on" role="checkbox" aria-checked="mixed" style="top: 125px">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="7" width="8" height="2" fill="#ffffff"/></svg>
+    </div>
+    <span id="label-check-all" class="choice" style="left: 50px; top: 124px">All notifications</span>
+
+    <div id="radio-monthly" class="radio on" role="radio" aria-checked="true" style="left: 24px; top: 173px"></div>
+    <span id="label-radio-monthly" class="choice" style="left: 50px; top: 172px">Monthly</span>
+    <div id="radio-yearly" class="radio" role="radio" aria-checked="false" style="left: 24px; top: 203px"></div>
+    <span id="label-radio-yearly" class="choice" style="left: 50px; top: 202px">Yearly</span>
+
+    <div id="radio-light" class="radio on" role="radio" aria-checked="true" style="left: 24px; top: 251px"></div>
+    <span id="label-radio-light" class="choice" style="left: 50px; top: 250px">Light</span>
+    <div id="radio-dark" class="radio" role="radio" aria-checked="false" style="left: 120px; top: 251px"></div>
+    <span id="label-radio-dark" class="choice" style="left: 146px; top: 250px">Dark</span>
+
+    <div id="toggle-wifi" class="toggle on" role="switch" aria-checked="true" style="top: 299px"></div>
+    <span id="label-toggle-wifi" class="choice" style="left: 68px; top: 299px">Wi-Fi</span>
+    <div id="toggle-bluetooth" class="toggle" role="switch" aria-checked="false" style="top: 333px"></div>
+    <span id="label-toggle-bluetooth" class="choice" style="left: 68px; top: 333px">Bluetooth</span>
+
+    <label id="label-volume" class="label" style="top: 382px">Volume</label>
+    <div id="volume" class="track" role="slider" aria-valuenow="60"><div class="fill" style="width: 156px"></div></div>
+    <div id="volume-knob" class="knob" aria-hidden="true"></div>
+    <label id="label-upload" class="label" style="top: 446px">Upload</label>
+    <div id="upload" class="progress" role="progressbar" aria-valuenow="40"><div class="fill" style="width: 104px"></div></div>
+    <span id="badge" class="badge">New</span>
+    <a id="docs" class="link" href="#">View documentation</a>
+  </section>
+</body>
+</html>

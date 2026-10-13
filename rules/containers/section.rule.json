@@ -1,0 +1,26 @@
+{
+  // Section (tasks.md T111; FR-074, FR-077). An undrawn region (an inferred group, T114) led by a heading with content aligned
+  // under it and whitespace around it. A border or a fill of its own makes it a card or a panel instead, and a label over its control a form group
+  // (counter-evidence).
+  // Evidence weights sum to 1.
+  "id": "section",
+  "version": "1.0.0",
+  "target": "Section",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "titleAtTop", "weight": 0.60 },
+    { "feature": "containsChildRegions", "weight": 0.20 },
+    { "feature": "whitespaceEnclosure", "weight": 0.20 }
+  ],
+  "counterEvidence": [
+    { "feature": "sharedBorder", "weight": 0.50 },
+    { "feature": "sharedBackground", "weight": 0.50 },
+    { "feature": "labelledControlPair", "weight": 0.50 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A section: a heading with content under it, nothing drawn around them."
+}

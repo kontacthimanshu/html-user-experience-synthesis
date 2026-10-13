@@ -1,0 +1,20 @@
+{
+  // Form (tasks.md T111; spec US4 scenarios 1–2; FR-074, FR-077, FR-104). A group holding labelled controls (required: at
+  // least one; two or more confirm), usually repeated groups of one size and controls of its own (a button row). One labelled
+  // control alone keeps the reading without confirming it. Applies to inferred groups (T114). Evidence weights sum to 1.
+  "id": "form",
+  "version": "1.0.0",
+  "target": "Form",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "containsChildRegions" }, { "feature": "labelledFieldCount" }],
+  "evidence": [
+    { "feature": "labelledFieldCount", "weight": 0.60 },
+    { "feature": "repeatedChildArrangement", "weight": 0.25 },
+    { "feature": "containsChildControls", "weight": 0.15 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A form: a group of labelled controls, usually repeated, with its buttons."
+}

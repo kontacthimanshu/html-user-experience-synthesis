@@ -1,0 +1,10 @@
+# Vendored third-party assets must stay byte-identical to the upstream release: their SHA-384
+# Subresource-Integrity hashes are recorded in vendor/manifest.json and emitted verbatim into every
+# generated page (research R-010). Line-ending conversion (e.g. core.autocrlf=true on Windows) would
+# change the bytes and make browsers refuse to load them, so git must treat these files as binary.
+vendor/** -text -diff
+
+# Image fixtures are compared byte-for-byte and by SHA-256 digest; never convert line endings.
+tests/**/fixtures/** -text -diff
+tests/golden/**/*.png -text -diff
+tests/golden/**/*.pxr -text

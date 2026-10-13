@@ -1,0 +1,18 @@
+{
+  // Toolbar (tasks.md T112; FR-074). A row of equal small buttons. Two buttons keep the reading without confirming it.
+  // Applies to inferred groups (T114). Evidence weights sum to 1.
+  "id": "toolbar",
+  "version": "1.0.0",
+  "target": "Toolbar",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "rowOfEqualBoxes", "weight": 0.70 },
+    { "feature": "containsChildRegions", "weight": 0.30 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A toolbar: a row of equal small buttons."
+}

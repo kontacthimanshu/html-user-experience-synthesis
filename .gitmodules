@@ -1,0 +1,3 @@
+[submodule "external/cssimg"]
+	path = external/cssimg
+	url = https://github.com/kontacthimanshu/css-approximation-of-an-image.git

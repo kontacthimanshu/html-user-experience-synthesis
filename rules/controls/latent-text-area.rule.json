@@ -1,0 +1,33 @@
+{
+  // Latent (white-on-white) text area (tasks.md T103; spec US3 scenario 2). Applies only to latent elements. A text area is
+  // several lines tall (required: multiLineGeometry from 6 x-heights, not its default 10: a 100 px text area under 14 px
+  // labels is 8–9 x-heights, while a single-line field is 4–5, never a candidate; 1.1.0, T104) and, like a field, is
+  // labelled above, sits on the form's column with its siblings' width, and is bounded by whitespace (also required).
+  // Evidence weights sum to 1; text inside is optional (an empty text area is the usual case). A single-line field's
+  // height counts against it, and so, as for text-area, do controls inside it and a list box's stacked option rows,
+  // highlighted rows and scrollbar (a white-on-white list box is won by its own rule).
+  "id": "latent-text-area",
+  "version": "1.1.0",
+  "target": "TextArea",
+  "kind": "control",
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "multiLineGeometry", "params": { "minRatio": 6 } }, { "feature": "whitespaceBoundaryWeight" }],
+  "evidence": [
+    { "feature": "multiLineGeometry", "weight": 0.30, "params": { "minRatio": 6 } },
+    { "feature": "labelAboveWeight", "weight": 0.25 },
+    { "feature": "whitespaceBoundaryWeight", "weight": 0.15 },
+    { "feature": "leftAlignmentWeight", "weight": 0.10 },
+    { "feature": "siblingWidthWeight", "weight": 0.10 },
+    { "feature": "innerTextWeight", "weight": 0.10 }
+  ],
+  "counterEvidence": [
+    { "feature": "standardHeightWeight", "weight": 0.30 },
+    { "feature": "containsChildControls", "weight": 0.40 },
+    { "feature": "optionRowsStacked", "weight": 0.25 },
+    { "feature": "rowSelectionHighlight", "weight": 0.25 },
+    { "feature": "scrollbarAffordance", "weight": 0.25 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A white-on-white text area: a tall latent box under a label, on the column of the form's fields."
+}

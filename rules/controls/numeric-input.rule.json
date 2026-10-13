@@ -1,0 +1,29 @@
+{
+  // Numeric input (tasks.md T086; spec FR-043, FR-056). A text input with an up/down spinner at its right: the text-input
+  // evidence, scaled to leave room for the distinguishing feature, which is also required, so a plain input never gets a
+  // numeric candidate. Its priority is above text-input's; text-input counts the spinner against itself, so the two
+  // readings never sit within the ambiguity margin. Evidence weights sum to 1.
+  //
+  // A spinner drawn with a full-height separator splits the field: the detector reports a border ring holding the value
+  // area and the spinner area. So the column is judged by width alone (sameWidthAsSiblings, not repeatedSibling, which
+  // compares structure), and centred content is not counted against it (value plus spinner span the whole box).
+  "id": "numeric-input",
+  "version": "1.0.0",
+  "target": "NumericInput",
+  "kind": "control",
+  "priority": 10,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "Latent"],
+  "requires": [{ "feature": "numericSpinner" }],
+  "evidence": [
+    { "feature": "numericSpinner", "weight": 0.30 },
+    { "feature": "singleLineHeight", "weight": 0.10 },
+    { "feature": "visibleBoundary", "weight": 0.10 },
+    { "feature": "labelAbove", "weight": 0.15 },
+    { "feature": "sameWidthAsSiblings", "weight": 0.10 },
+    { "feature": "alignedFormStructure", "weight": 0.15 },
+    { "feature": "expectedPadding", "weight": 0.10 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A number field: a single-line text input with an up/down spinner at its right."
+}

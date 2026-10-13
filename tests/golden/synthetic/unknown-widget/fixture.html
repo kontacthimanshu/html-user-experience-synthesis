@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>unknown-widget</title>
+  <!--
+    Synthetic golden "unknown-widget" (tasks.md T139; spec US8 Preserve Unknown Visual Regions, independent test). Three
+    things no rule understands: a star-rating-like widget (a 220x52 amber panel, 1 px #f0c36d border, 10 px radius, holding
+    five 28 px clip-path stars, three gold #f5a623 and two grey), a decorative radial-gradient blob with organic radii, and
+    an unknown container (a 3 px dashed green panel with its top-right corner cut) whose children are a bold label-like line
+    and a primary "Spin the wheel" button — recognisable, so they must stay semantic. Plain styled blocks on whole CSS px.
+    Rendered once with `uxc golden render` and committed; expected.json text boxes are measured from that render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    button { padding: 0; }
+  </style>
+</head>
+<body>
+  <div id="title" style="left: 80px; top: 56px; width: 600px; height: 28px; font: 700 24px/28px Arial, Helvetica, sans-serif; color: #212529;">Rate your stay</div>
+  <div id="rating" style="left: 80px; top: 112px; width: 220px; height: 52px; background: #fff8e1; border: 1px solid #f0c36d; border-radius: 10px;">
+    <div id="star-1" style="left: 11px; top: 11px; width: 28px; height: 28px; background: #f5a623; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);"></div>
+    <div id="star-2" style="left: 51px; top: 11px; width: 28px; height: 28px; background: #f5a623; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);"></div>
+    <div id="star-3" style="left: 91px; top: 11px; width: 28px; height: 28px; background: #f5a623; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);"></div>
+    <div id="star-4" style="left: 131px; top: 11px; width: 28px; height: 28px; background: #d0d4d9; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);"></div>
+    <div id="star-5" style="left: 171px; top: 11px; width: 28px; height: 28px; background: #d0d4d9; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);"></div>
+  </div>
+  <div id="blob" style="left: 880px; top: 96px; width: 260px; height: 200px; background: radial-gradient(ellipse at 35% 35%, #c3b5f5 0%, #8f7ae5 60%, #6a55c9 100%); border-radius: 42% 58% 63% 37% / 45% 38% 62% 55%;"></div>
+  <div id="lucky" style="left: 80px; top: 224px; width: 420px; height: 150px; background: #f1fbf6; border: 3px dashed #3a9b6f; clip-path: polygon(0 0, calc(100% - 36px) 0, 100% 36px, 100% 100%, 0 100%);">
+    <div id="lucky-label" style="left: 25px; top: 25px; width: 320px; height: 22px; font: 600 16px/22px Arial, Helvetica, sans-serif; color: #212529;">Feeling lucky today?</div>
+    <button id="spin" style="left: 25px; top: 75px; width: 140px; height: 38px; background: #0d6efd; border: 1px solid #0d6efd; color: #ffffff; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">Spin the wheel</button>
+  </div>
+</body>
+</html>

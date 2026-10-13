@@ -1,0 +1,36 @@
+{
+  // Toggle / switch (tasks.md T090; spec FR-043, US2 scenario 6). A small capsule holding a round knob (required:
+  // innerCircleInCapsule, judged from the pixels), labelled to its right, often one of a group of the same switches.
+  // capsuleLike adds the outline's own roundness when the detector fitted a rounded rectangle; a small control reported as an
+  // opaque icon region is judged by its knob alone. Evidence weights sum to 1: without a label a capsule stays below
+  // Confirmed (an unlabelled pill may be a status indicator).
+  // A switch is about twice as wide as a checkbox, so its small band reaches 5 x-heights (maxRatio).
+  //
+  // States (FR-102/103): `on` ⇐ the knob at the right end, `off` ⇐ the knob at the left end. The `knob` tolerance (in
+  // shares of the width, default 0.15) sets how far past the middle the knob's centre must sit for the state to be
+  // grounded; a knob near the middle grounds neither.
+  "id": "toggle",
+  "version": "1.0.0",
+  "target": "Toggle",
+  "kind": "control",
+  "appliesTo": ["RoundedRectangle", "Ellipse", "Rectangle", "Polygon", "IconRegion"],
+  "requires": [{ "feature": "innerCircleInCapsule" }],
+  "evidence": [
+    { "feature": "innerCircleInCapsule", "weight": 0.35 },
+    { "feature": "capsuleLike", "weight": 0.10 },
+    { "feature": "adjacentTextRight", "weight": 0.25 },
+    { "feature": "sameSizeSiblings", "weight": 0.15 },
+    { "feature": "smallRelativeSize", "weight": 0.15, "params": { "maxRatio": 5 } }
+  ],
+  "counterEvidence": [
+    { "feature": "innerText", "weight": 0.40 }
+  ],
+  "states": [
+    { "state": "on", "when": { "feature": "innerCirclePosition", "params": { "side": "right" } } },
+    { "state": "off", "when": { "feature": "innerCirclePosition", "params": { "side": "left" } } }
+  ],
+  "tolerances": { "knob": 0.15 },
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A toggle switch: a small capsule with a round knob, labelled to its right; on when the knob is at the right."
+}

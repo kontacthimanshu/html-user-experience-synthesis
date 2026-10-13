@@ -1,0 +1,53 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'login-basic' (tasks.md T056; spec Golden Mock-up Test Matrix: 'Basic login form').",
+    "All boxes are in source pixels (x, y, width, height; origin top-left) and were MEASURED from the committed mockup.png,",
+    "rendered from fixture.html by 'uxc golden render' with the pinned browser: controls = border boxes from the browser layout,",
+    "text and the decorative logo = ink bounds scanned from the PNG. Matching uses IoU >= 0.7 (tasks.md T047). 'assertFrom' names",
+    "the user story whose acceptance tests first assert the item's semantic type; before that story it only has to be preserved."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-05)",
+    "confirmedBy": null,
+    "note": "Synthetic boxes are exact by construction, but the semantic expectations (types, assertFrom stories, the decorative logo as an Unknown preserved region, the password as PasswordInput from US2) need a human to confirm them."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:757f0ac50363d043263a6589641978f76f5ed5697e4dfc51e7ffa33f0ddb757a"
+  },
+  "controls": [
+    { "id": "logo", "type": "Unknown", "role": "decorative", "evidence": ["irregular gradient blob, no text", "aria-hidden in the fixture"], "box": { "x": 609, "y": 183, "width": 63, "height": 54 }, "assertFrom": "US1" },
+    { "id": "heading", "type": "Heading", "text": "Sign in", "box": { "x": 471, "y": 265, "width": 92, "height": 26 }, "assertFrom": "US1" },
+
+    { "id": "label-email", "type": "Label", "text": "Email", "labelFor": "email", "box": { "x": 471, "y": 327, "width": 37, "height": 10 }, "assertFrom": "US1" },
+    { "id": "email", "type": "TextInput", "placeholder": "name@example.com", "box": { "x": 471, "y": 347, "width": 340, "height": 38 }, "valueBox": { "x": 484, "y": 359, "width": 151, "height": 15 }, "assertFrom": "US1" },
+
+    { "id": "label-password", "type": "Label", "text": "Password", "labelFor": "password", "box": { "x": 471, "y": 409, "width": 66, "height": 10 }, "assertFrom": "US1" },
+    { "id": "password", "type": "PasswordInput", "evidence": ["masked value: eight dots"], "box": { "x": 471, "y": 429, "width": 340, "height": 38 }, "valueBox": { "x": 484, "y": 445, "width": 45, "height": 4 }, "assertFrom": "US2" },
+
+    { "id": "submit", "type": "Button", "text": "Sign in", "variant": "primary", "box": { "x": 471, "y": 507, "width": 340, "height": 44 }, "textBox": { "x": 615, "y": 522, "width": 53, "height": 15 }, "assertFrom": "US1" }
+  ],
+  "containers": [
+    { "id": "page", "type": "Page", "box": { "x": 0, "y": 0, "width": 1280, "height": 800 }, "children": ["card"], "assertFrom": "US1" },
+    { "id": "card", "type": "Card", "box": { "x": 430, "y": 150, "width": 420, "height": 480 }, "children": ["logo", "heading", "form"], "assertFrom": "US4" },
+    { "id": "form", "type": "Form", "children": ["group-email", "group-password", "submit"], "assertFrom": "US4" },
+    { "id": "group-email", "type": "FormGroup", "children": ["label-email", "email"], "assertFrom": "US4" },
+    { "id": "group-password", "type": "FormGroup", "children": ["label-password", "password"], "assertFrom": "US4" }
+  ],
+  "layouts": [
+    { "container": "card", "kind": "VerticalLayout", "assertFrom": "US1" },
+    { "container": "form", "kind": "VerticalLayout", "assertFrom": "US1" }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": { "missingRegion": 0.0 }
+  }
+}

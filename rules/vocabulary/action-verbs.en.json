@@ -1,0 +1,17 @@
+{
+  // Action wording (tasks.md T186; FR-211, research R-021): words that make a short caption read as a command, and so as a
+  // button rather than a tag or status label. The actionWording feature matches a caption's first word, or the whole caption,
+  // case-insensitively against this list. It is embedded in the grammar assembly as the default; a rule may pass its own list
+  // as the feature's `verbs` parameter (for another language or a design system's vocabulary).
+  "schema": "uxc/vocabulary@1",
+  "language": "en",
+  "verbs": [
+    "accept", "add", "apply", "approve", "archive", "back", "book", "buy", "cancel", "change", "checkout", "choose", "clear",
+    "close", "confirm", "connect", "continue", "copy", "create", "decline", "delete", "deny", "disable", "dismiss", "done",
+    "download", "duplicate", "edit", "enable", "export", "filter", "finish", "follow", "go", "import", "install", "invite",
+    "join", "learn", "load", "log", "login", "logout", "manage", "more", "move", "new", "next", "ok", "open", "order", "pay",
+    "post", "preview", "previous", "print", "publish", "reject", "reload", "remove", "rename", "reply", "report", "request",
+    "reset", "restore", "retry", "save", "search", "select", "send", "share", "show", "sign", "skip", "sort", "start", "stop",
+    "submit", "subscribe", "try", "undo", "unfollow", "unsubscribe", "update", "upgrade", "upload", "verify", "view"
+  ]
+}

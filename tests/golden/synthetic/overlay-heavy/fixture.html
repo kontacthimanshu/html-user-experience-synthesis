@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>overlay-heavy</title>
+  <!--
+    Synthetic golden "overlay-heavy" (tasks.md T117; spec US5 scenario 5: overlays, badges, floating icons and other
+    layered structure without converting the whole page to absolute positioning). A header (title, an outlined icon button,
+    an avatar), a dark hero banner and a four-row activity list, all in flow; over them five layered elements: a count badge
+    on the bell's corner, a status dot on the avatar, a "Featured" ribbon across the hero's left edge, a tooltip across the
+    first two rows and a floating action button over the last row. Plain styled blocks on whole CSS px. Rendered once with
+    `uxc golden render` and committed; expected.json text boxes are measured from that render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    ul, li { list-style: none; padding: 0; }
+    button { padding: 0; }
+  </style>
+</head>
+<body>
+  <header id="header" style="left: 0px; top: 0px; width: 1280px; height: 64px; background: #ffffff; border-bottom: 1px solid #dee2e6;">
+    <div id="dashboard-title" style="left: 24px; top: 20px; width: 240px; height: 24px; font: 700 20px/24px Arial, Helvetica, sans-serif; color: #212529;">Dashboard</div>
+    <button id="bell" style="left: 1144px; top: 12px; width: 40px; height: 40px; background: #ffffff; border: 1px solid #ced4da; border-radius: 8px;">
+      <div id="bell-icon" style="left: 8px; top: 12px; width: 16px; height: 16px; background: #6c757d; border-radius: 3px;"></div>
+    </button>
+    <div id="avatar" style="left: 1200px; top: 10px; width: 44px; height: 44px; background: #6c757d; border-radius: 50%; color: #ffffff; text-align: center; font: 600 14px/44px Arial, Helvetica, sans-serif;">AL</div>
+  </header>
+  <span id="bell-count" style="left: 1170px; top: 6px; width: 20px; height: 20px; background: #dc3545; border-radius: 50%; color: #ffffff; text-align: center; font: 700 11px/20px Arial, Helvetica, sans-serif;">3</span>
+  <span id="avatar-status" style="left: 1232px; top: 42px; width: 14px; height: 14px; background: #198754; border: 2px solid #ffffff; border-radius: 50%;"></span>
+  <section id="hero" style="left: 40px; top: 96px; width: 1200px; height: 220px; background: #343a40; border-radius: 8px;">
+    <div id="hero-title" style="left: 32px; top: 80px; width: 600px; height: 32px; font: 700 28px/32px Arial, Helvetica, sans-serif; color: #ffffff;">Quarterly review</div>
+    <div id="hero-body" style="left: 32px; top: 124px; width: 700px; height: 20px; font: 400 16px/20px Arial, Helvetica, sans-serif; color: #ced4da;">Revenue, retention and the roadmap for next quarter</div>
+  </section>
+  <span id="ribbon" style="left: 24px; top: 112px; width: 96px; height: 24px; background: #ffc107; color: #212529; border-radius: 4px; text-align: center; font: 700 12px/24px Arial, Helvetica, sans-serif;">Featured</span>
+  <ul id="activity" style="left: 40px; top: 348px; width: 1200px; height: 288px;">
+    <li id="item-1" style="left: 0px; top: 0px; width: 1200px; height: 72px; border-bottom: 1px solid #dee2e6;">
+      <div id="who-1" style="left: 24px; top: 14px; width: 300px; height: 20px; font: 600 15px/20px Arial, Helvetica, sans-serif; color: #212529;">Ada Lovelace</div>
+      <div id="what-1" style="left: 24px; top: 38px; width: 400px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Commented on the roadmap</div>
+    </li>
+    <li id="item-2" style="left: 0px; top: 72px; width: 1200px; height: 72px; border-bottom: 1px solid #dee2e6;">
+      <div id="who-2" style="left: 24px; top: 14px; width: 300px; height: 20px; font: 600 15px/20px Arial, Helvetica, sans-serif; color: #212529;">Charles Babbage</div>
+      <div id="what-2" style="left: 24px; top: 38px; width: 400px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Uploaded the revised drawings</div>
+    </li>
+    <li id="item-3" style="left: 0px; top: 144px; width: 1200px; height: 72px; border-bottom: 1px solid #dee2e6;">
+      <div id="who-3" style="left: 24px; top: 14px; width: 300px; height: 20px; font: 600 15px/20px Arial, Helvetica, sans-serif; color: #212529;">Grace Hopper</div>
+      <div id="what-3" style="left: 24px; top: 38px; width: 400px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Moved the compiler review to Friday</div>
+    </li>
+    <li id="item-4" style="left: 0px; top: 216px; width: 1200px; height: 72px; border-bottom: 1px solid #dee2e6;">
+      <div id="who-4" style="left: 24px; top: 14px; width: 300px; height: 20px; font: 600 15px/20px Arial, Helvetica, sans-serif; color: #212529;">Alan Turing</div>
+      <div id="what-4" style="left: 24px; top: 38px; width: 400px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Closed three issues</div>
+    </li>
+  </ul>
+  <div id="tooltip" style="left: 560px; top: 404px; width: 132px; height: 32px; background: #212529; color: #ffffff; border-radius: 6px; text-align: center; font: 13px/32px Arial, Helvetica, sans-serif;">Copy link</div>
+  <button id="fab" style="left: 1176px; top: 600px; width: 56px; height: 56px; background: #0d6efd; border: 0; color: #ffffff; border-radius: 50%; text-align: center; font: 400 28px/56px Arial, Helvetica, sans-serif;">+</button>
+</body>
+</html>

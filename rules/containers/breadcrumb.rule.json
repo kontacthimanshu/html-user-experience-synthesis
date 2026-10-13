@@ -1,0 +1,22 @@
+{
+  // Breadcrumb (tasks.md T112; FR-074). Items in a row separated by small marks (slashes, chevrons), the earlier ones links
+  // and the last plain: the current page. Two items and one separator keep the reading without confirming it. State
+  // currentItem: the last item differs from the links. Applies to inferred groups (T114). Evidence weights sum to 1.
+  "id": "breadcrumb",
+  "version": "1.0.0",
+  "target": "Breadcrumb",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "separatedItems", "weight": 0.60 },
+    { "feature": "currentItem", "weight": 0.40 }
+  ],
+  "states": [
+    { "state": "currentItem", "when": { "feature": "currentItem" } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A breadcrumb: items separated by slashes, the last one current."
+}

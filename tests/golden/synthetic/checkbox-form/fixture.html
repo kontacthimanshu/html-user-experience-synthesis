@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>checkbox-form</title>
+  <!--
+    Synthetic golden "checkbox-form" (tasks.md T199; Golden Mock-up Test Matrix "Checkbox form": checked / unchecked /
+    indeterminate). A white card: a heading and two groups. Alerts: a parent "All alerts" checkbox in the indeterminate state
+    (blue, a white bar) over three indented children (Email checked, SMS unchecked, Push notifications checked). Newsletter
+    topics: three checkboxes (unchecked, checked, unchecked). A primary Save button. Checkboxes are the controls gallery's
+    drawing (a 16 px rounded box; checked: blue with a white tick). Plain styled blocks on whole CSS px. Rendered once with
+    `uxc golden render` at 1x (mockup.png) and 2x (mockup@2x.png) and committed; expected.json text boxes are measured
+    from the 1x render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    .check { border: 1px solid #adb5bd; border-radius: 4px; background: #ffffff; }
+    .check.on { background: #0d6efd; border-color: #0d6efd; }
+    .radio { border: 1px solid #adb5bd; border-radius: 50%; background: #ffffff; }
+    .radio.on { background: #0d6efd; border-color: #0d6efd; }
+    .radio.on::after { content: ""; position: absolute; left: 4px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: #ffffff; }
+    .toggle { border: 1px solid #adb5bd; border-radius: 9px; background: #ffffff; }
+    .toggle::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #adb5bd; }
+    .toggle.on { background: #0d6efd; border-color: #0d6efd; }
+    .toggle.on::after { left: 18px; background: #ffffff; }
+  </style>
+</head>
+<body>
+  <main id="card" style="left: 360px; top: 80px; width: 560px; height: 464px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 8px;">
+    <div id="title" style="left: 31px; top: 31px; width: 460px; height: 28px; font: 700 24px/28px Arial, Helvetica, sans-serif; color: #212529;">Notification preferences</div>
+    <fieldset id="alerts-group" style="left: 31px; top: 83px; width: 496px; height: 148px; border: 0; padding: 0;">
+      <div id="alerts-legend" style="left: 0px; top: 0px; width: 300px; height: 20px; font: 700 16px/20px Arial, Helvetica, sans-serif; color: #212529;">Alerts</div>
+      <div id="all-alerts" class="check on" style="left: 0px; top: 36px; width: 16px; height: 16px;"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="left: -1px; top: -1px;"><rect x="4" y="7" width="8" height="2" fill="#ffffff"/></svg></div>
+      <div id="label-all-alerts" style="left: 26px; top: 35px; width: 96px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">All alerts</div>
+      <div id="alert-email" class="check on" style="left: 28px; top: 68px; width: 16px; height: 16px;"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="left: -1px; top: -1px;"><polyline points="4,8.5 7,11.5 12.5,5" fill="none" stroke="#ffffff" stroke-width="2"/></svg></div>
+      <div id="label-alert-email" style="left: 54px; top: 67px; width: 56px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Email</div>
+      <div id="alert-sms" class="check" style="left: 28px; top: 100px; width: 16px; height: 16px;"></div>
+      <div id="label-alert-sms" style="left: 54px; top: 99px; width: 40px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">SMS</div>
+      <div id="alert-push" class="check on" style="left: 28px; top: 132px; width: 16px; height: 16px;"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="left: -1px; top: -1px;"><polyline points="4,8.5 7,11.5 12.5,5" fill="none" stroke="#ffffff" stroke-width="2"/></svg></div>
+      <div id="label-alert-push" style="left: 54px; top: 131px; width: 160px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Push notifications</div>
+    </fieldset>
+    <fieldset id="topics-group" style="left: 31px; top: 267px; width: 496px; height: 116px; border: 0; padding: 0;">
+      <div id="topics-legend" style="left: 0px; top: 0px; width: 300px; height: 20px; font: 700 16px/20px Arial, Helvetica, sans-serif; color: #212529;">Newsletter topics</div>
+      <div id="topic-product" class="check" style="left: 0px; top: 36px; width: 16px; height: 16px;"></div>
+      <div id="label-topic-product" style="left: 26px; top: 35px; width: 136px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Product updates</div>
+      <div id="topic-events" class="check on" style="left: 0px; top: 68px; width: 16px; height: 16px;"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="left: -1px; top: -1px;"><polyline points="4,8.5 7,11.5 12.5,5" fill="none" stroke="#ffffff" stroke-width="2"/></svg></div>
+      <div id="label-topic-events" style="left: 26px; top: 67px; width: 168px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Events and webinars</div>
+      <div id="topic-research" class="check" style="left: 0px; top: 100px; width: 16px; height: 16px;"></div>
+      <div id="label-topic-research" style="left: 26px; top: 99px; width: 176px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Research invitations</div>
+    </fieldset>
+    <button id="save" style="left: 31px; top: 401px; width: 180px; height: 40px; background: #0d6efd; border: 1px solid #0d6efd; color: #ffffff; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">Save preferences</button>
+  </main>
+</body>
+</html>

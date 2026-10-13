@@ -1,0 +1,21 @@
+{
+  // Ribbon (tasks.md T187; spec FR-210, FR-214; US15 scenario 7). A filled band set at a slant (rotatedBaseline: its fill runs
+  // 20–70° from horizontal), typically across a card's corner, carrying lettering inside its fill (marksInsideFill). Both are
+  // required: a slanted band without lettering is a decorative stripe, and an unrotated pill in a corner is a tag or badge.
+  // Non-interactive text; generation rotates it with CSS (T190). Evidence weights sum to 1.
+  "id": "ribbon",
+  "version": "1.0.0",
+  "target": "Ribbon",
+  "kind": "text",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "CompositeRegion", "UnknownRegion", "IconRegion"],
+  "requires": [{ "feature": "rotatedBaseline" }, { "feature": "marksInsideFill" }],
+  "evidence": [
+    { "feature": "rotatedBaseline", "weight": 0.40 },
+    { "feature": "marksInsideFill", "weight": 0.40 },
+    { "feature": "fillContrastToParent", "weight": 0.20 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A ribbon: a slanted filled band carrying lettering, usually across a card corner; not interactive."
+}

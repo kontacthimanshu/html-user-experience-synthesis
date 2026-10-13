@@ -1,0 +1,54 @@
+# Nightly performance benchmarks for the PXR UX-to-HTML Compiler (uxc) — specs/001-pxr-ux-to-html/tasks.md T203.
+#
+# Runs the research R-019 budgets (tests/Uxc.Golden.Tests/PerformanceTests.cs, trait Category=Performance) on a schedule.
+# The benchmarks are skipped in the default run; UXC_PERFORMANCE=1 turns them on here. Any budget exceeded fails its test,
+# and so the job. Results on the reference machine are recorded in tests/Uxc.Golden.Tests/RESULTS.md; hosted runners are
+# slower and noisier, so a failure here is a prompt to re-measure, not proof of a regression.
+#
+# Same environment as CI (ci.yml): the pinned Chrome for Testing and OCR traineddata, single-threaded Tesseract.
+
+name: Nightly performance
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI: 'true'
+  OMP_THREAD_LIMIT: '1'
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  UXC_PERFORMANCE: '1'
+
+jobs:
+  performance:
+    name: Performance budgets (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Fetch pinned Chrome for Testing
+        shell: pwsh
+        run: ./external/cssimg/tools/fetch-chrome.ps1 -Platform win64
+
+      - name: Fetch pinned OCR traineddata
+        shell: pwsh
+        run: ./tools/fetch-tessdata.ps1
+
+      - name: Build
+        run: dotnet build Uxc.slnx -c Release
+
+      - name: Performance benchmarks
+        run: dotnet test tests/Uxc.Golden.Tests -c Release --no-build --filter "Category=Performance" --logger "console;verbosity=detailed"

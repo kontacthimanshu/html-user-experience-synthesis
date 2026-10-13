@@ -1,0 +1,28 @@
+{
+  // Section heading over a control (tasks.md T214; FR-215, research R-021): text directly above a field that ranks as a section
+  // heading, being clearly larger and heavier than the field's own text, is a heading and never the field's label
+  // (labelsControl is 0 for it). The general heading rule ranks text against the page's body text, which small bold text
+  // overstates (docs/follow-ups.md FU-5). This rule ranks it against the field below instead, measured the same way.
+  // An eyebrow line also sits over larger text, but it precedes a heading rather than being one (precedesHeading counts
+  // against it). Evidence weights sum to 1.
+  "id": "section-heading",
+  "version": "1.0.0",
+  "target": "Heading",
+  "kind": "text",
+  "interactive": false,
+  "appliesTo": ["TextRegion"],
+  "requires": [{ "feature": "sectionHeadingAboveControl" }],
+  "evidence": [
+    { "feature": "sectionHeadingAboveControl", "weight": 0.50 },
+    { "feature": "heavierThanBodyText", "weight": 0.20 },
+    { "feature": "singleTextLine", "weight": 0.15 },
+    { "feature": "shortText", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "insideControl", "weight": 0.50 },
+    { "feature": "precedesHeading", "weight": 0.50 },
+    { "feature": "lowContrastOversizedText", "weight": 0.50 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "description": "A section heading over a field: larger and heavier than the field's own text; a heading, never the field's label."
+}

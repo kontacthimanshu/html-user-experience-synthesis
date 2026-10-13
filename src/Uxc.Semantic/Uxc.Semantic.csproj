@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Semantic: Framework-neutral Semantic UI Model, form relations, design tokens, overrides, artefact serialisation. Contains no HTML, CSS or Bootstrap knowledge (FR-121, SC-008).
+
+    Project references point only downward (plan.md, Structure Decision):
+    Core -> Ingestion -> Primitives -> Vom -> Spatial -> Text -> Grammar -> Containers -> Layout -> Semantic
+    -> Generation.{Bootstrap, Html, Css} -> Rendering -> Validation -> Correction -> Cli.
+    Shared build settings (determinism, warnings as errors, C# 14) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Semantic</RootNamespace>
+    <AssemblyName>Uxc.Semantic</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Uxc.Layout\Uxc.Layout.csproj" />
+  </ItemGroup>
+
+</Project>

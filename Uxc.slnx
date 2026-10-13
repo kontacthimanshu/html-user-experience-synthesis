@@ -1,0 +1,59 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Uxc.Cli/Uxc.Cli.csproj" />
+    <Project Path="src/Uxc.Containers/Uxc.Containers.csproj" />
+    <Project Path="src/Uxc.Core/Uxc.Core.csproj" />
+    <Project Path="src/Uxc.Correction/Uxc.Correction.csproj" />
+    <Project Path="src/Uxc.Diagnostics/Uxc.Diagnostics.csproj" />
+    <Project Path="src/Uxc.Generation.Bootstrap/Uxc.Generation.Bootstrap.csproj" />
+    <Project Path="src/Uxc.Generation.Css/Uxc.Generation.Css.csproj" />
+    <Project Path="src/Uxc.Generation.Html/Uxc.Generation.Html.csproj" />
+    <Project Path="src/Uxc.Grammar/Uxc.Grammar.csproj" />
+    <Project Path="src/Uxc.Ingestion/Uxc.Ingestion.csproj" />
+    <Project Path="src/Uxc.Layout/Uxc.Layout.csproj" />
+    <Project Path="src/Uxc.Primitives/Uxc.Primitives.csproj" />
+    <Project Path="src/Uxc.Rendering/Uxc.Rendering.csproj" />
+    <Project Path="src/Uxc.Semantic/Uxc.Semantic.csproj" />
+    <Project Path="src/Uxc.Spatial/Uxc.Spatial.csproj" />
+    <Project Path="src/Uxc.Text/Uxc.Text.csproj" />
+    <Project Path="src/Uxc.Validation/Uxc.Validation.csproj" />
+    <Project Path="src/Uxc.Vom/Uxc.Vom.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Uxc.Architecture.Tests/Uxc.Architecture.Tests.csproj" />
+    <Project Path="tests/Uxc.Cli.Tests/Uxc.Cli.Tests.csproj" />
+    <Project Path="tests/Uxc.Containers.Tests/Uxc.Containers.Tests.csproj" />
+    <Project Path="tests/Uxc.Contract.Tests/Uxc.Contract.Tests.csproj" />
+    <Project Path="tests/Uxc.Core.Tests/Uxc.Core.Tests.csproj" />
+    <Project Path="tests/Uxc.Correction.Tests/Uxc.Correction.Tests.csproj" />
+    <Project Path="tests/Uxc.Diagnostics.Tests/Uxc.Diagnostics.Tests.csproj" />
+    <Project Path="tests/Uxc.Generation.Bootstrap.Tests/Uxc.Generation.Bootstrap.Tests.csproj" />
+    <Project Path="tests/Uxc.Generation.Css.Tests/Uxc.Generation.Css.Tests.csproj" />
+    <Project Path="tests/Uxc.Generation.Html.Tests/Uxc.Generation.Html.Tests.csproj" />
+    <Project Path="tests/Uxc.Golden.Tests/Uxc.Golden.Tests.csproj" />
+    <Project Path="tests/Uxc.Grammar.Tests/Uxc.Grammar.Tests.csproj" />
+    <Project Path="tests/Uxc.Ingestion.Tests/Uxc.Ingestion.Tests.csproj" />
+    <Project Path="tests/Uxc.Layout.Tests/Uxc.Layout.Tests.csproj" />
+    <Project Path="tests/Uxc.Primitives.Tests/Uxc.Primitives.Tests.csproj" />
+    <Project Path="tests/Uxc.Rendering.Tests/Uxc.Rendering.Tests.csproj" />
+    <Project Path="tests/Uxc.Semantic.Tests/Uxc.Semantic.Tests.csproj" />
+    <Project Path="tests/Uxc.Spatial.Tests/Uxc.Spatial.Tests.csproj" />
+    <Project Path="tests/Uxc.Testing/Uxc.Testing.csproj" />
+    <Project Path="tests/Uxc.Text.Tests/Uxc.Text.Tests.csproj" />
+    <Project Path="tests/Uxc.Validation.Tests/Uxc.Validation.Tests.csproj" />
+    <Project Path="tests/Uxc.Vom.Tests/Uxc.Vom.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Uxc.Tools.FontMetrics/Uxc.Tools.FontMetrics.csproj" />
+    <Project Path="tools/Uxc.Tools.IconIndex/Uxc.Tools.IconIndex.csproj" />
+  </Folder>
+  <Folder Name="/external/" />
+  <Folder Name="/external/cssimg/">
+    <Project Path="external/cssimg/src/Cssimg.Core/Cssimg.Core.csproj" />
+    <Project Path="external/cssimg/src/Cssimg.Css/Cssimg.Css.csproj" />
+    <Project Path="external/cssimg/src/Cssimg.Decoding/Cssimg.Decoding.csproj" />
+    <Project Path="external/cssimg/src/Cssimg.Pxr/Cssimg.Pxr.csproj" />
+    <Project Path="external/cssimg/src/Cssimg.Structure/Cssimg.Structure.csproj" />
+    <Project Path="external/cssimg/src/Cssimg.Verification/Cssimg.Verification.csproj" />
+  </Folder>
+</Solution>

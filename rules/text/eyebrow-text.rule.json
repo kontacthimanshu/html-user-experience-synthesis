@@ -1,0 +1,25 @@
+{
+  // Eyebrow or overline text (tasks.md T187; spec FR-210, FR-215). A short, body-sized single line directly above a clearly
+  // larger line (precedesHeading): the small kicker over a section title. It is never the heading itself, and never a form
+  // label: text directly above a control, or text inside one, counts against it (labelsControl, insideControl), so a label
+  // keeps its <label> (FR-215) and an eyebrow is emitted as plain text. Evidence weights sum to 1.
+  "id": "eyebrow-text",
+  "version": "1.0.0",
+  "target": "EyebrowText",
+  "kind": "text",
+  "interactive": false,
+  "appliesTo": ["TextRegion"],
+  "evidence": [
+    { "feature": "precedesHeading", "weight": 0.45 },
+    { "feature": "shortText", "weight": 0.20 },
+    { "feature": "bodySizedText", "weight": 0.20 },
+    { "feature": "singleTextLine", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "labelsControl", "weight": 0.50 },
+    { "feature": "insideControl", "weight": 0.50 },
+    { "feature": "largerThanBodyText", "weight": 0.30 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "description": "Eyebrow text: a short body-sized line directly above a larger heading; not a heading or a label."
+}

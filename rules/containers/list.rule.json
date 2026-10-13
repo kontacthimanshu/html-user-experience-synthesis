@@ -1,0 +1,22 @@
+{
+  // List (tasks.md T112; FR-074, FR-078). Equal items repeated down one column, evenly spaced. Two items keep the reading
+  // without confirming it. Disclosure chevrons make it an accordion (counter-evidence). Applies to inferred groups (T114).
+  // Evidence weights sum to 1.
+  "id": "list",
+  "version": "1.0.0",
+  "target": "List",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "repeatedChildArrangement", "weight": 0.50 },
+    { "feature": "singleColumnStack", "weight": 0.50 }
+  ],
+  "counterEvidence": [
+    { "feature": "stackedChevronHeaders", "weight": 0.30 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A list: equal items stacked evenly in one column."
+}

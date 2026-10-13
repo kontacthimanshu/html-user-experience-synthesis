@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Rendering: Owned DevTools-Protocol client over the pinned Chrome for Testing build; file:// rendering; screenshot to PixelMatrix to PXR (research R-008). Must not depend on any Uxc.Generation.* assembly or be referenced by one (tasks T048).
+
+    Project references point only downward (plan.md, Structure Decision):
+    Core -> Ingestion -> Primitives -> Vom -> Spatial -> Text -> Grammar -> Containers -> Layout -> Semantic
+    -> Generation.{Bootstrap, Html, Css} -> Rendering -> Validation -> Correction -> Cli.
+    Shared build settings (determinism, warnings as errors, C# 14) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Rendering</RootNamespace>
+    <AssemblyName>Uxc.Rendering</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Uxc.Ingestion\Uxc.Ingestion.csproj" />
+    <ProjectReference Include="..\..\external\cssimg\src\Cssimg.Verification\Cssimg.Verification.csproj" />
+    <ProjectReference Include="..\..\external\cssimg\src\Cssimg.Decoding\Cssimg.Decoding.csproj" />
+  </ItemGroup>
+
+</Project>

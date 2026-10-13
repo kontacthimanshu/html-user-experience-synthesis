@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>dashboard</title>
+  <!--
+    Synthetic golden "dashboard" (tasks.md T162; spec US10 Infer Repeated Patterns and Design Tokens, independent test:
+    repeated cards and fields). A heading; a filter bar of three identical labelled fields (240 x 38, 24 px apart); and a grid
+    of six 384 x 152 stat cards with 24 px gutters: five identical in structure and style (white, 1 px #dee2e6 border, 12 px
+    radius; a label, a large value and a trend line), and one outlier (amber fill and 2 px border, square corners, a heading,
+    a progress bar and a note). Plain styled blocks on whole CSS px. Rendered once with `uxc golden render` and committed;
+    expected.json text boxes are measured from that render, its patterns and tokens follow from the construction.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #f4f6f8; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+
+  </style>
+</head>
+<body>
+  <div id="title" style="left: 40px; top: 32px; width: 500px; height: 28px; font: 700 24px/28px Arial, Helvetica, sans-serif; color: #212529;">Sales dashboard</div>
+  <form id="filters" style="left: 40px; top: 84px; width: 768px; height: 62px;">
+    <div id="group-region" style="left: 0px; top: 0px; width: 240px; height: 62px;">
+      <div id="label-region" style="left: 0px; top: 0px; width: 240px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Region</div>
+      <div id="region" style="left: 0px; top: 24px; width: 240px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">Europe</div>
+    </div>
+    <div id="group-channel" style="left: 264px; top: 0px; width: 240px; height: 62px;">
+      <div id="label-channel" style="left: 0px; top: 0px; width: 240px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Channel</div>
+      <div id="channel" style="left: 0px; top: 24px; width: 240px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">Online</div>
+    </div>
+    <div id="group-period" style="left: 528px; top: 0px; width: 240px; height: 62px;">
+      <div id="label-period" style="left: 0px; top: 0px; width: 240px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Period</div>
+      <div id="period" style="left: 0px; top: 24px; width: 240px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">Last 30 days</div>
+    </div>
+  </form>
+  <section id="stats" style="left: 40px; top: 178px; width: 1200px; height: 328px;">
+    <div id="card-1" style="left: 0px; top: 0px; width: 384px; height: 152px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 12px;">
+      <div id="card-1-label" style="left: 23px; top: 23px; width: 300px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Revenue</div>
+      <div id="card-1-value" style="left: 23px; top: 51px; width: 300px; height: 40px; font: 700 32px/40px Arial, Helvetica, sans-serif; color: #212529;">$48,210</div>
+      <div id="card-1-trend" style="left: 23px; top: 103px; width: 300px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #6c757d;">+12% vs last month</div>
+    </div>
+    <div id="card-2" style="left: 408px; top: 0px; width: 384px; height: 152px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 12px;">
+      <div id="card-2-label" style="left: 23px; top: 23px; width: 300px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Orders</div>
+      <div id="card-2-value" style="left: 23px; top: 51px; width: 300px; height: 40px; font: 700 32px/40px Arial, Helvetica, sans-serif; color: #212529;">1,284</div>
+      <div id="card-2-trend" style="left: 23px; top: 103px; width: 300px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #6c757d;">+4% vs last month</div>
+    </div>
+    <div id="card-3" style="left: 816px; top: 0px; width: 384px; height: 152px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 12px;">
+      <div id="card-3-label" style="left: 23px; top: 23px; width: 300px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Customers</div>
+      <div id="card-3-value" style="left: 23px; top: 51px; width: 300px; height: 40px; font: 700 32px/40px Arial, Helvetica, sans-serif; color: #212529;">892</div>
+      <div id="card-3-trend" style="left: 23px; top: 103px; width: 300px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #6c757d;">+9% vs last month</div>
+    </div>
+    <div id="card-4" style="left: 0px; top: 176px; width: 384px; height: 152px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 12px;">
+      <div id="card-4-label" style="left: 23px; top: 23px; width: 300px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Refunds</div>
+      <div id="card-4-value" style="left: 23px; top: 51px; width: 300px; height: 40px; font: 700 32px/40px Arial, Helvetica, sans-serif; color: #212529;">23</div>
+      <div id="card-4-trend" style="left: 23px; top: 103px; width: 300px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #6c757d;">-2% vs last month</div>
+    </div>
+    <div id="card-5" style="left: 408px; top: 176px; width: 384px; height: 152px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 12px;">
+      <div id="card-5-label" style="left: 23px; top: 23px; width: 300px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Avg. basket</div>
+      <div id="card-5-value" style="left: 23px; top: 51px; width: 300px; height: 40px; font: 700 32px/40px Arial, Helvetica, sans-serif; color: #212529;">$37.54</div>
+      <div id="card-5-trend" style="left: 23px; top: 103px; width: 300px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #6c757d;">+1% vs last month</div>
+    </div>
+    <div id="card-6" style="left: 816px; top: 176px; width: 384px; height: 152px; background: #fff3cd; border: 2px solid #ffc107; border-radius: 0;">
+      <div id="card-6-label" style="left: 22px; top: 22px; width: 300px; height: 20px; font: 700 16px/20px Arial, Helvetica, sans-serif; color: #664d03;">Quarterly target</div>
+      <div id="card-6-track" style="left: 22px; top: 70px; width: 336px; height: 12px; background: #ffe69c; border-radius: 6px;">
+        <div id="card-6-bar" style="left: 0px; top: 0px; width: 228px; height: 12px; background: #ffc107; border-radius: 6px;"></div>
+      </div>
+      <div id="card-6-note" style="left: 22px; top: 102px; width: 300px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #664d03;">68% of the quarter target</div>
+    </div>
+  </section>
+</body>
+</html>

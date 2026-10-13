@@ -1,0 +1,26 @@
+{
+  // Image (tasks.md T094; spec FR-043). A region of photographic content (required: photographicTexture, many distinct
+  // colours) that stands apart from its surroundings. Evidence weights sum to 1. The detector already reports such
+  // content as an ImageRegion; a flat rectangle or a filled button is another primitive and never a candidate.
+  //
+  // Counter-evidence: a small size (a 40 px photographic square may be an icon or an image; spec edge case: it keeps
+  // its image reading at most Probable) and a round shape (a round photograph beside a name is an avatar).
+  "id": "image",
+  "version": "1.0.0",
+  "target": "Image",
+  "kind": "media",
+  "interactive": false,
+  "appliesTo": ["ImageRegion"],
+  "requires": [{ "feature": "photographicTexture" }],
+  "evidence": [
+    { "feature": "photographicTexture", "weight": 0.70 },
+    { "feature": "fillContrastToParent", "weight": 0.30 }
+  ],
+  "counterEvidence": [
+    { "feature": "smallRelativeSize", "weight": 0.40 },
+    { "feature": "circleLike", "weight": 0.40 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "An image: a region of photographic content, not small and not round."
+}

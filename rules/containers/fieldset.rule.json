@@ -1,0 +1,20 @@
+{
+  // Fieldset (tasks.md T111; FR-074). An outlined region whose legend sits on the top edge, interrupting the outline
+  // (required: a title inside the box makes it a card), holding controls and a border. A legend over no controls keeps the
+  // reading without confirming it. Evidence weights sum to 1.
+  "id": "fieldset",
+  "version": "1.0.0",
+  "target": "Fieldset",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "CompositeRegion"],
+  "requires": [{ "feature": "containsChildRegions" }, { "feature": "legendOnTopEdge" }],
+  "evidence": [
+    { "feature": "legendOnTopEdge", "weight": 0.50 },
+    { "feature": "containsChildControls", "weight": 0.30 },
+    { "feature": "sharedBorder", "weight": 0.20 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A fieldset: an outline with its legend on the top edge, holding controls."
+}

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Correction: Maps visual differences to layout-model corrections and runs the bounded correction loop (research R-012). References generation to regenerate output after each correction.
+
+    Project references point only downward (plan.md, Structure Decision):
+    Core -> Ingestion -> Primitives -> Vom -> Spatial -> Text -> Grammar -> Containers -> Layout -> Semantic
+    -> Generation.{Bootstrap, Html, Css} -> Rendering -> Validation -> Correction -> Cli.
+    Shared build settings (determinism, warnings as errors, C# 14) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Correction</RootNamespace>
+    <AssemblyName>Uxc.Correction</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Uxc.Validation\Uxc.Validation.csproj" />
+    <ProjectReference Include="..\Uxc.Generation.Bootstrap\Uxc.Generation.Bootstrap.csproj" />
+  </ItemGroup>
+
+</Project>

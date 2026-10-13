@@ -1,0 +1,33 @@
+{
+  // Card (tasks.md T111; constitution § Container Recognition; FR-074, FR-077). A region holding content (required: a large
+  // box holding nothing is no card, FR-077), led by a title, padded evenly and set apart by whitespace, usually on its own
+  // fill or inside a border (absent on a white-on-white card: then the other evidence carries it). Evidence weights sum to 1.
+  // A single-line control (a button, a field: they hold one line too), a header band (a panel) and a legend on the top edge
+  // (a fieldset) count against it, as do a list box's highlighted rows and scrollbar. Applies to drawn
+  // boxes and to inferred boxes (T114, US3).
+  "id": "card",
+  "version": "1.0.0",
+  "target": "Card",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "CompositeRegion", "Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "titleAtTop", "weight": 0.30 },
+    { "feature": "uniformInnerPadding", "weight": 0.20 },
+    { "feature": "containsChildRegions", "weight": 0.15 },
+    { "feature": "whitespaceEnclosure", "weight": 0.15 },
+    { "feature": "sharedBackground", "weight": 0.10 },
+    { "feature": "sharedBorder", "weight": 0.10 }
+  ],
+  "counterEvidence": [
+    { "feature": "singleLineHeight", "weight": 0.40 },
+    { "feature": "headerBand", "weight": 0.30 },
+    { "feature": "legendOnTopEdge", "weight": 0.30 },
+    { "feature": "rowSelectionHighlight", "weight": 0.30 },
+    { "feature": "scrollbarAffordance", "weight": 0.30 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A card: a padded region holding a title and content, on its own fill or in a border."
+}

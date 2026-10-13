@@ -1,0 +1,182 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'two-aligned-inputs' (tasks.md T124; spec US6 Preserve Absolute and Relational Geometry).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us6_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the two fields as TextInput and PasswordInput with their labels linked, and the relations AlignedLeftWith, SameWidthAs, SameHeightAs, Above/Below between them (the boxes are exact by construction)."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:d5387a8273e9171351dc308c05984be0a6708e16b93d7edb44a29113ee244b9b"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Create your account",
+      "box": {
+        "x": 80,
+        "y": 69,
+        "width": 233,
+        "height": 22
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-email",
+      "type": "Label",
+      "text": "Email address",
+      "labelFor": "email",
+      "box": {
+        "x": 80,
+        "y": 132,
+        "width": 95,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "email",
+      "type": "TextInput",
+      "text": "ada@example.com",
+      "box": {
+        "x": 80,
+        "y": 152,
+        "width": 360,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 93,
+        "y": 165,
+        "width": 129,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-password",
+      "type": "Label",
+      "text": "Password",
+      "labelFor": "password",
+      "box": {
+        "x": 80,
+        "y": 212,
+        "width": 66,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "password",
+      "type": "PasswordInput",
+      "box": {
+        "x": 80,
+        "y": 232,
+        "width": 360,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 93,
+        "y": 249,
+        "width": 53,
+        "height": 4
+      },
+      "assertFrom": "US1"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "title",
+        "label-email",
+        "email",
+        "label-password",
+        "password"
+      ],
+      "assertFrom": "US1"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "page",
+      "kind": "VerticalLayout",
+      "children": [
+        "title",
+        "label-email",
+        "email",
+        "label-password",
+        "password"
+      ],
+      "evidence": [
+        "one column at x = 80: a heading, then two label-input pairs 80 px apart"
+      ],
+      "assertFrom": "US5"
+    }
+  ],
+  "relations": [
+    {
+      "from": "email",
+      "kind": "AlignedLeftWith",
+      "to": "password",
+      "assertFrom": "US6"
+    },
+    {
+      "from": "email",
+      "kind": "SameWidthAs",
+      "to": "password",
+      "assertFrom": "US6"
+    },
+    {
+      "from": "email",
+      "kind": "SameHeightAs",
+      "to": "password",
+      "assertFrom": "US6"
+    },
+    {
+      "from": "email",
+      "kind": "Above",
+      "to": "password",
+      "assertFrom": "US6"
+    },
+    {
+      "from": "password",
+      "kind": "Below",
+      "to": "email",
+      "assertFrom": "US6"
+    },
+    {
+      "from": "label-email",
+      "kind": "Above",
+      "to": "email",
+      "assertFrom": "US6"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

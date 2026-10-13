@@ -1,0 +1,265 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'large-text-form' (tasks.md T199; spec Golden Mock-up Test Matrix).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/matrix_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the Message field as a TextArea holding four lines (valueBox measured clear of the resize grip), and the bordered #f8f9fa help box as a Panel container (never a TextArea) holding a heading, three paragraphs and a link."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:1b9e294b40f221d7cf5718bdd4d1f0c4c59b348b79bdc1c73445a5547a93f81a"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Send us feedback",
+      "headingLevel": 1,
+      "box": {
+        "x": 80,
+        "y": 61,
+        "width": 205,
+        "height": 17
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-subject",
+      "type": "Label",
+      "text": "Subject",
+      "labelFor": "subject",
+      "box": {
+        "x": 81,
+        "y": 116,
+        "width": 50,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "subject",
+      "type": "TextInput",
+      "text": "Login page loads slowly",
+      "box": {
+        "x": 80,
+        "y": 134,
+        "width": 600,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 93,
+        "y": 147,
+        "width": 159,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-message",
+      "type": "Label",
+      "text": "Message",
+      "labelFor": "message",
+      "box": {
+        "x": 80,
+        "y": 200,
+        "width": 59,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "message",
+      "type": "TextArea",
+      "text": "Since the last update the login page takes\nabout ten seconds to load on my laptop.\nIt happens in both Chrome and Firefox.\nThanks for looking into it.",
+      "evidence": [
+        "a bordered white field holding four lines of text from its top-left corner",
+        "resize grip bottom-right",
+        "a label above it"
+      ],
+      "box": {
+        "x": 80,
+        "y": 218,
+        "width": 600,
+        "height": 240
+      },
+      "valueBox": {
+        "x": 93,
+        "y": 234,
+        "width": 279,
+        "height": 80
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "send",
+      "type": "Button",
+      "text": "Send feedback",
+      "variant": "primary",
+      "box": {
+        "x": 80,
+        "y": 482,
+        "width": 160,
+        "height": 40
+      },
+      "textBox": {
+        "x": 108,
+        "y": 496,
+        "width": 105,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "help-title",
+      "type": "Heading",
+      "text": "Before you write",
+      "headingLevel": 2,
+      "box": {
+        "x": 785,
+        "y": 163,
+        "width": 140,
+        "height": 17
+      },
+      "assertFrom": "US4"
+    },
+    {
+      "id": "tip-1",
+      "type": "Paragraph",
+      "text": "Check the status page for known issues.",
+      "box": {
+        "x": 784,
+        "y": 203,
+        "width": 269,
+        "height": 14
+      },
+      "assertFrom": "US4"
+    },
+    {
+      "id": "tip-2",
+      "type": "Paragraph",
+      "text": "Include the browser and device you use.",
+      "box": {
+        "x": 785,
+        "y": 235,
+        "width": 267,
+        "height": 14
+      },
+      "assertFrom": "US4"
+    },
+    {
+      "id": "tip-3",
+      "type": "Paragraph",
+      "text": "We reply within two working days.",
+      "box": {
+        "x": 784,
+        "y": 267,
+        "width": 224,
+        "height": 14
+      },
+      "assertFrom": "US4"
+    },
+    {
+      "id": "status-link",
+      "type": "Link",
+      "text": "Open the status page",
+      "box": {
+        "x": 784,
+        "y": 315,
+        "width": 144,
+        "height": 14
+      },
+      "assertFrom": "US2"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "title",
+        "form",
+        "help"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "form",
+      "type": "Form",
+      "evidence": [
+        "two labelled fields and a submit button in one 600 px column"
+      ],
+      "children": [
+        "label-subject",
+        "subject",
+        "label-message",
+        "message",
+        "send"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "help",
+      "type": "Panel",
+      "title": "help-title",
+      "notType": [
+        "TextArea"
+      ],
+      "evidence": [
+        "a large bordered #f8f9fa region holding a heading, three lines of text and a link: a container, not a text area",
+        "no field label above it; its text has heading-and-body structure, not a typed value"
+      ],
+      "box": {
+        "x": 760,
+        "y": 134,
+        "width": 440,
+        "height": 230
+      },
+      "children": [
+        "help-title",
+        "tip-1",
+        "tip-2",
+        "tip-3",
+        "status-link"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "form",
+      "kind": "VerticalLayout",
+      "assertFrom": "US5"
+    },
+    {
+      "container": "help",
+      "kind": "VerticalLayout",
+      "assertFrom": "US5"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

@@ -1,0 +1,428 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'settings-panel' (tasks.md T199; spec Golden Mock-up Test Matrix).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/matrix_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: each row's bold name as the Label of the toggle at the far right of its row (labelFor), each description as a Paragraph describing that toggle, the toggles' on/off states, and the five rows as one repeated pattern."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:9da89b81c1c4cba2d4cbb7f09cbb6004e9e4b7a6a61ab888bba4f5552eeacf6c"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Settings",
+      "headingLevel": 1,
+      "box": {
+        "x": 364,
+        "y": 93,
+        "width": 94,
+        "height": 22
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-dark-mode",
+      "type": "Label",
+      "text": "Dark mode",
+      "labelFor": "toggle-dark-mode",
+      "evidence": [
+        "the bold name at the left end of the toggle's row, 476 px from it"
+      ],
+      "box": {
+        "x": 364,
+        "y": 168,
+        "width": 78,
+        "height": 11
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "desc-dark-mode",
+      "type": "Paragraph",
+      "text": "Use a dark colour scheme",
+      "describes": "toggle-dark-mode",
+      "box": {
+        "x": 364,
+        "y": 191,
+        "width": 151,
+        "height": 10
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "toggle-dark-mode",
+      "type": "Toggle",
+      "state": {
+        "on": false
+      },
+      "box": {
+        "x": 882,
+        "y": 175,
+        "width": 34,
+        "height": 18
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "label-notifications",
+      "type": "Label",
+      "text": "Notifications",
+      "labelFor": "toggle-notifications",
+      "evidence": [
+        "the bold name at the left end of the toggle's row, 476 px from it"
+      ],
+      "box": {
+        "x": 364,
+        "y": 240,
+        "width": 91,
+        "height": 11
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "desc-notifications",
+      "type": "Paragraph",
+      "text": "Get notified about new messages",
+      "describes": "toggle-notifications",
+      "box": {
+        "x": 364,
+        "y": 263,
+        "width": 193,
+        "height": 13
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "toggle-notifications",
+      "type": "Toggle",
+      "state": {
+        "on": true
+      },
+      "box": {
+        "x": 882,
+        "y": 247,
+        "width": 34,
+        "height": 18
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "label-updates",
+      "type": "Label",
+      "text": "Automatic updates",
+      "labelFor": "toggle-updates",
+      "evidence": [
+        "the bold name at the left end of the toggle's row, 476 px from it"
+      ],
+      "box": {
+        "x": 363,
+        "y": 312,
+        "width": 136,
+        "height": 14
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "desc-updates",
+      "type": "Paragraph",
+      "text": "Install updates when they are available",
+      "describes": "toggle-updates",
+      "box": {
+        "x": 364,
+        "y": 335,
+        "width": 224,
+        "height": 13
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "toggle-updates",
+      "type": "Toggle",
+      "state": {
+        "on": true
+      },
+      "box": {
+        "x": 882,
+        "y": 319,
+        "width": 34,
+        "height": 18
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "label-location",
+      "type": "Label",
+      "text": "Location access",
+      "labelFor": "toggle-location",
+      "evidence": [
+        "the bold name at the left end of the toggle's row, 476 px from it"
+      ],
+      "box": {
+        "x": 364,
+        "y": 384,
+        "width": 117,
+        "height": 11
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "desc-location",
+      "type": "Paragraph",
+      "text": "Let apps use your location",
+      "describes": "toggle-location",
+      "box": {
+        "x": 364,
+        "y": 407,
+        "width": 152,
+        "height": 13
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "toggle-location",
+      "type": "Toggle",
+      "state": {
+        "on": false
+      },
+      "box": {
+        "x": 882,
+        "y": 391,
+        "width": 34,
+        "height": 18
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "label-analytics",
+      "type": "Label",
+      "text": "Usage analytics",
+      "labelFor": "toggle-analytics",
+      "evidence": [
+        "the bold name at the left end of the toggle's row, 476 px from it"
+      ],
+      "box": {
+        "x": 364,
+        "y": 456,
+        "width": 113,
+        "height": 14
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "desc-analytics",
+      "type": "Paragraph",
+      "text": "Share anonymous usage data",
+      "describes": "toggle-analytics",
+      "box": {
+        "x": 364,
+        "y": 479,
+        "width": 173,
+        "height": 13
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "toggle-analytics",
+      "type": "Toggle",
+      "state": {
+        "on": true
+      },
+      "box": {
+        "x": 882,
+        "y": 463,
+        "width": 34,
+        "height": 18
+      },
+      "assertFrom": "US2"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "panel"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "panel",
+      "type": "Panel",
+      "title": "title",
+      "evidence": [
+        "a white bordered panel holding a heading over five ruled rows"
+      ],
+      "box": {
+        "x": 340,
+        "y": 60,
+        "width": 600,
+        "height": 464
+      },
+      "children": [
+        "title",
+        "row-dark-mode",
+        "row-notifications",
+        "row-updates",
+        "row-location",
+        "row-analytics"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "row-dark-mode",
+      "type": "Row",
+      "evidence": [
+        "a name over a description at the left, a toggle at the right, a 1 px rule above"
+      ],
+      "box": {
+        "x": 341,
+        "y": 148,
+        "width": 598,
+        "height": 72
+      },
+      "children": [
+        "label-dark-mode",
+        "desc-dark-mode",
+        "toggle-dark-mode"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "row-notifications",
+      "type": "Row",
+      "evidence": [
+        "a name over a description at the left, a toggle at the right, a 1 px rule above"
+      ],
+      "box": {
+        "x": 341,
+        "y": 220,
+        "width": 598,
+        "height": 72
+      },
+      "children": [
+        "label-notifications",
+        "desc-notifications",
+        "toggle-notifications"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "row-updates",
+      "type": "Row",
+      "evidence": [
+        "a name over a description at the left, a toggle at the right, a 1 px rule above"
+      ],
+      "box": {
+        "x": 341,
+        "y": 292,
+        "width": 598,
+        "height": 72
+      },
+      "children": [
+        "label-updates",
+        "desc-updates",
+        "toggle-updates"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "row-location",
+      "type": "Row",
+      "evidence": [
+        "a name over a description at the left, a toggle at the right, a 1 px rule above"
+      ],
+      "box": {
+        "x": 341,
+        "y": 364,
+        "width": 598,
+        "height": 72
+      },
+      "children": [
+        "label-location",
+        "desc-location",
+        "toggle-location"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "row-analytics",
+      "type": "Row",
+      "evidence": [
+        "a name over a description at the left, a toggle at the right, a 1 px rule above"
+      ],
+      "box": {
+        "x": 341,
+        "y": 436,
+        "width": 598,
+        "height": 72
+      },
+      "children": [
+        "label-analytics",
+        "desc-analytics",
+        "toggle-analytics"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "panel",
+      "kind": "VerticalLayout",
+      "evidence": [
+        "five 72 px rows stacked under the heading"
+      ],
+      "assertFrom": "US5"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "setting-rows",
+      "members": [
+        "row-dark-mode",
+        "row-notifications",
+        "row-updates",
+        "row-location",
+        "row-analytics"
+      ],
+      "outliers": [],
+      "commonGeometry": {
+        "width": 598,
+        "height": 72
+      },
+      "commonSpacing": 0,
+      "evidence": [
+        "five rows of the same size and structure (name, description, toggle), stacked edge to edge"
+      ],
+      "assertFrom": "US10"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

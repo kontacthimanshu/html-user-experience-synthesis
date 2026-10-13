@@ -1,0 +1,185 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'mixed-media-card' (tasks.md T154; spec US9 Detect Text, Fonts, Images, and Icons).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us9_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the photograph as an Image, the circular crop as an Avatar, the heart as a substitutable Icon, the text items, the primary Button and the Card holding them all."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:8922a4171348705b26fcdd033b0d41383c7b3a336efc8fdee98188de9c7cba5d"
+  },
+  "controls": [
+    {
+      "id": "photo",
+      "type": "Image",
+      "role": "photograph",
+      "evidence": [
+        "thousands of colours, smooth gradients and grain"
+      ],
+      "box": {
+        "x": 460,
+        "y": 140,
+        "width": 360,
+        "height": 240
+      },
+      "assertFrom": "US9"
+    },
+    {
+      "id": "avatar",
+      "type": "Avatar",
+      "evidence": [
+        "small circular photographic crop beside a name"
+      ],
+      "box": {
+        "x": 460,
+        "y": 400,
+        "width": 56,
+        "height": 56
+      },
+      "assertFrom": "US9"
+    },
+    {
+      "id": "icon",
+      "type": "Icon",
+      "evidence": [
+        "24 px Bootstrap Icons heart (bi-heart), no text"
+      ],
+      "substitutable": true,
+      "box": {
+        "x": 796,
+        "y": 416,
+        "width": 24,
+        "height": 24
+      },
+      "assertFrom": "US9"
+    },
+    {
+      "id": "name",
+      "type": "Label",
+      "text": "Ada Lovelace",
+      "role": "author-name",
+      "box": {
+        "x": 531,
+        "y": 412,
+        "width": 104,
+        "height": 12
+      },
+      "assertFrom": "US9"
+    },
+    {
+      "id": "when",
+      "type": "Paragraph",
+      "text": "Posted 2 days ago",
+      "box": {
+        "x": 532,
+        "y": 435,
+        "width": 108,
+        "height": 13
+      },
+      "assertFrom": "US9"
+    },
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Mountain retreat",
+      "box": {
+        "x": 461,
+        "y": 482,
+        "width": 172,
+        "height": 16
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "text",
+      "type": "Paragraph",
+      "text": "Two nights by the lake, breakfast\nand a guided walk included.",
+      "lines": 2,
+      "box": {
+        "x": 460,
+        "y": 517,
+        "width": 219,
+        "height": 36
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "book",
+      "type": "Button",
+      "text": "Book now",
+      "variant": "primary",
+      "box": {
+        "x": 460,
+        "y": 616,
+        "width": 140,
+        "height": 40
+      },
+      "textBox": {
+        "x": 495,
+        "y": 631,
+        "width": 72,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "card"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card",
+      "type": "Card",
+      "box": {
+        "x": 440,
+        "y": 120,
+        "width": 400,
+        "height": 560
+      },
+      "children": [
+        "photo",
+        "avatar",
+        "name",
+        "when",
+        "icon",
+        "title",
+        "text",
+        "book"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

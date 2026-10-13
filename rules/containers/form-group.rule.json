@@ -1,0 +1,22 @@
+{
+  // Form group (tasks.md T111; spec US4 scenario 2; FR-074, FR-104). A group holding one control and its label directly
+  // above or to its left (help text below allowed), the label close to it (six x-heights away it no longer confirms), usually
+  // repeated by sibling groups and set apart by whitespace. A close label over one control confirms it on its own (1.1.0,
+  // T114: side-by-side groups of different sizes, closely set, have neither repetition nor whitespace). Applies to inferred
+  // groups (T114). Evidence weights sum to 1.
+  "id": "form-group",
+  "version": "1.1.0",
+  "target": "FormGroup",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "labelledControlPair", "weight": 0.80 },
+    { "feature": "repeatedSibling", "weight": 0.10 },
+    { "feature": "whitespaceEnclosure", "weight": 0.10 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A form group: one control with its label above or to its left."
+}

@@ -1,0 +1,28 @@
+{
+  // Baseline heading (tasks.md T065; spec FR-043). A heading is larger than the page's body text (text outside
+  // controls), ranks among its largest lines, leads its container (the title of a page, panel or card), is a single
+  // line and is often heavier. Size and position relative to the page decide, so a heading is recognised whatever its
+  // absolute pixel size or export scale. A line that labels a control, or sits inside one, is not a heading.
+  // Evidence weights sum to 1.
+  // 1.1.0 (T211): oversized lettering at very low contrast (a watermark) is decoration, not a heading; without this the
+  // two non-interactive readings tie and the watermark is left Ambiguous.
+  "id": "heading",
+  "version": "1.1.0",
+  "target": "Heading",
+  "kind": "text",
+  "appliesTo": ["TextRegion"],
+  "evidence": [
+    { "feature": "largerThanBodyText", "weight": 0.30 },
+    { "feature": "textSizeRank", "weight": 0.20 },
+    { "feature": "leadsContainer", "weight": 0.25 },
+    { "feature": "heavierThanBodyText", "weight": 0.10 },
+    { "feature": "singleTextLine", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "labelsControl", "weight": 0.40 },
+    { "feature": "insideControl", "weight": 0.50 },
+    { "feature": "lowContrastOversizedText", "weight": 0.50 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "description": "A heading: text larger than the page's body text that leads its container, usually one line."
+}

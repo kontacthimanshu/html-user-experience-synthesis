@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Generation.Html: Typed HTML node tree and HtmlEncoder-backed emitter, accessibility enrichment, label element policy, script policy, icon substitution, output writer (contracts/generated-output.md sections 1 and 5).
+
+    Project references point only downward (plan.md, Structure Decision):
+    Core -> Ingestion -> Primitives -> Vom -> Spatial -> Text -> Grammar -> Containers -> Layout -> Semantic
+    -> Generation.{Bootstrap, Html, Css} -> Rendering -> Validation -> Correction -> Cli.
+    Shared build settings (determinism, warnings as errors, C# 14) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Generation.Html</RootNamespace>
+    <AssemblyName>Uxc.Generation.Html</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Uxc.Semantic\Uxc.Semantic.csproj" />
+  </ItemGroup>
+
+</Project>

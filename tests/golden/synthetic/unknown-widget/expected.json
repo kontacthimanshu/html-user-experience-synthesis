@@ -1,0 +1,182 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'unknown-widget' (tasks.md T139; spec US8 Preserve Unknown Visual Regions).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us8_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the star rating as an Unknown region (UnknownControl or UnknownVisualRegion), the blob as a decorative UnknownVisualRegion, the dashed panel as an Unknown container whose label-like line and button stay semantic, each unknown item ending GenericPreserved in the ledger with its recorded style kept in the render."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:2c22d8645f9b858c69679aa9484ec9ae98a8a78830b916c1637fe04df734f394"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Rate your stay",
+      "box": {
+        "x": 81,
+        "y": 61,
+        "width": 164,
+        "height": 22
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "rating",
+      "type": "Unknown",
+      "unknownKind": [
+        "UnknownControl",
+        "UnknownVisualRegion"
+      ],
+      "disposition": "GenericPreserved",
+      "style": {
+        "fill": "#fff8e1",
+        "border": "#f0c36d",
+        "borderWidth": 1,
+        "radius": 10
+      },
+      "evidence": [
+        "a row of five drawn stars, three filled: no rule describes a rating",
+        "control-like (a bordered panel of repeated marks)"
+      ],
+      "box": {
+        "x": 80,
+        "y": 112,
+        "width": 220,
+        "height": 52
+      },
+      "assertFrom": "US8"
+    },
+    {
+      "id": "blob",
+      "type": "Unknown",
+      "role": "decorative",
+      "unknownKind": [
+        "UnknownVisualRegion"
+      ],
+      "disposition": "GenericPreserved",
+      "style": {
+        "fill": "#8f7ae5",
+        "gradient": "radial",
+        "radius": "organic"
+      },
+      "evidence": [
+        "organic gradient shape: no text, no border, no context"
+      ],
+      "box": {
+        "x": 880,
+        "y": 96,
+        "width": 260,
+        "height": 200
+      },
+      "assertFrom": "US8"
+    },
+    {
+      "id": "lucky-label",
+      "type": "Label",
+      "text": "Feeling lucky today?",
+      "role": "label-like",
+      "evidence": [
+        "bold line above the button, inside the unknown panel"
+      ],
+      "box": {
+        "x": 108,
+        "y": 256,
+        "width": 158,
+        "height": 15
+      },
+      "assertFrom": "US8"
+    },
+    {
+      "id": "spin",
+      "type": "Button",
+      "text": "Spin the wheel",
+      "variant": "primary",
+      "evidence": [
+        "a recognisable button inside an unknown container: it stays semantic"
+      ],
+      "box": {
+        "x": 108,
+        "y": 302,
+        "width": 140,
+        "height": 38
+      },
+      "textBox": {
+        "x": 127,
+        "y": 315,
+        "width": 103,
+        "height": 14
+      },
+      "assertFrom": "US8"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "title",
+        "rating",
+        "blob",
+        "lucky"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "lucky",
+      "type": "Unknown",
+      "unknownKind": [
+        "UnknownVisualRegion"
+      ],
+      "disposition": "GenericPreserved",
+      "style": {
+        "fill": "#f1fbf6",
+        "border": "#3a9b6f",
+        "borderWidth": 3
+      },
+      "evidence": [
+        "dashed 3 px border and a cut corner: no container rule describes it",
+        "its children are recognisable"
+      ],
+      "box": {
+        "x": 80,
+        "y": 224,
+        "width": 420,
+        "height": 150
+      },
+      "children": [
+        "lucky-label",
+        "spin"
+      ],
+      "assertFrom": "US8"
+    }
+  ],
+  "layouts": [],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

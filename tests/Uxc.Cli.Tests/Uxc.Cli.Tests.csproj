@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Cli.Tests: Unit tests for Uxc.Cli.
+    Package versions follow tasks.md Conventions and match external/cssimg's test projects
+    (xunit.runner.visualstudio is required for test discovery and uses cssimg's pinned version).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Uxc.Cli\Uxc.Cli.csproj" />
+    <ProjectReference Include="..\Uxc.Testing\Uxc.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

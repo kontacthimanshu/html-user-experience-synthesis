@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>custom-designed-form</title>
+  <!--
+    Synthetic golden "custom-designed-form" (tasks.md T129; spec US7 scenario 5: Bootstrap's defaults differ from the source,
+    and the generated CSS must override them). A form in a visual language Bootstrap does not have: a cream page, a white
+    card with a 2 px warm border and 24 px radius, serif type in brown, pill-shaped fields (22 px radius, 2 px #c97b3a
+    border, #fffaf2 fill) and a dark green pill button with spaced capitals. Each control records its PXR style. Plain
+    styled blocks on whole CSS px. Rendered once with `uxc golden render` and committed; text boxes measured from it.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #fdf6ec; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    button { padding: 0; }
+  </style>
+</head>
+<body>
+  <div id="card" style="left: 360px; top: 96px; width: 560px; height: 520px; background: #ffffff; border: 2px solid #ead8c0; border-radius: 24px;">
+    <div id="title" style="left: 46px; top: 46px; width: 464px; height: 40px; font: 400 32px/40px Georgia, 'Times New Roman', serif; color: #3b2a1a;">Join the guild</div>
+    <div id="subtitle" style="left: 46px; top: 94px; width: 464px; height: 22px; font: italic 16px/22px Georgia, 'Times New Roman', serif; color: #c97b3a;">Makers, menders and tinkerers welcome</div>
+    <div id="label-name" style="left: 46px; top: 150px; width: 300px; height: 22px; font: 700 15px/22px Georgia, 'Times New Roman', serif; color: #3b2a1a; letter-spacing: 0.5px;">Your name</div>
+    <div id="name" style="left: 46px; top: 180px; width: 464px; height: 44px; background: #fffaf2; border: 2px solid #c97b3a; border-radius: 22px; padding: 0 20px; font: 17px/40px Georgia, 'Times New Roman', serif; color: #3b2a1a;">Ada Lovelace</div>
+    <div id="label-craft" style="left: 46px; top: 254px; width: 300px; height: 22px; font: 700 15px/22px Georgia, 'Times New Roman', serif; color: #3b2a1a; letter-spacing: 0.5px;">Your craft</div>
+    <div id="craft" style="left: 46px; top: 284px; width: 464px; height: 44px; background: #fffaf2; border: 2px solid #c97b3a; border-radius: 22px; padding: 0 20px; font: 17px/40px Georgia, 'Times New Roman', serif; color: #3b2a1a;">Engines and looms</div>
+    <button id="join" style="left: 46px; top: 382px; width: 200px; height: 48px; background: #2f6f5e; border: 0; border-radius: 24px; color: #ffffff; text-align: center; font: 700 16px/48px Georgia, 'Times New Roman', serif; letter-spacing: 2px;">JOIN NOW</button>
+  </div>
+</body>
+</html>

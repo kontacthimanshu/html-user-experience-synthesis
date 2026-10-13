@@ -1,0 +1,667 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'layout-mix' (tasks.md T117; spec US5 Infer Layout Independently from Control Type).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us5_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the two-column section as a Row with a HorizontalLayout of equal columns (col-12 col-md-6), the six cards as a Grid container with a 3 x 2 GridLayout, each form a VerticalLayout, and the New badge as an AbsoluteOverlayLayout anchored to the first card."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:543b76408a299d6d50d8641469ba928172959dc2e04692f4bee13627967e2abf"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Workspace overview",
+      "box": {
+        "x": 39,
+        "y": 37,
+        "width": 239,
+        "height": 22
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "profile-title",
+      "type": "Heading",
+      "text": "Profile",
+      "box": {
+        "x": 65,
+        "y": 116,
+        "width": 55,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-name",
+      "type": "Label",
+      "text": "Display name",
+      "labelFor": "name",
+      "box": {
+        "x": 64,
+        "y": 154,
+        "width": 91,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "name",
+      "type": "TextInput",
+      "text": "Ada Lovelace",
+      "box": {
+        "x": 64,
+        "y": 174,
+        "width": 540,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 76,
+        "y": 187,
+        "width": 92,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-email",
+      "type": "Label",
+      "text": "Email",
+      "labelFor": "email",
+      "box": {
+        "x": 64,
+        "y": 234,
+        "width": 37,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "email",
+      "type": "TextInput",
+      "text": "ada@example.com",
+      "box": {
+        "x": 64,
+        "y": 254,
+        "width": 540,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 77,
+        "y": 267,
+        "width": 129,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "billing-title",
+      "type": "Heading",
+      "text": "Billing",
+      "box": {
+        "x": 677,
+        "y": 116,
+        "width": 54,
+        "height": 17
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-plan",
+      "type": "Label",
+      "text": "Plan",
+      "labelFor": "plan",
+      "box": {
+        "x": 676,
+        "y": 154,
+        "width": 29,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "plan",
+      "type": "TextInput",
+      "text": "Team, monthly",
+      "box": {
+        "x": 676,
+        "y": 174,
+        "width": 540,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 689,
+        "y": 187,
+        "width": 98,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-card",
+      "type": "Label",
+      "text": "Card number",
+      "labelFor": "card",
+      "box": {
+        "x": 676,
+        "y": 234,
+        "width": 88,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card",
+      "type": "TextInput",
+      "text": "4242 4242 4242 4242",
+      "box": {
+        "x": 676,
+        "y": 254,
+        "width": 540,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 689,
+        "y": 267,
+        "width": 146,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-1-title",
+      "type": "Heading",
+      "text": "Analytics",
+      "box": {
+        "x": 63,
+        "y": 399,
+        "width": 72,
+        "height": 15
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-1-body",
+      "type": "Paragraph",
+      "text": "Traffic and conversion trends",
+      "box": {
+        "x": 64,
+        "y": 433,
+        "width": 180,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-2-title",
+      "type": "Heading",
+      "text": "Reports",
+      "box": {
+        "x": 472,
+        "y": 399,
+        "width": 60,
+        "height": 15
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-2-body",
+      "type": "Paragraph",
+      "text": "Scheduled exports and summaries",
+      "box": {
+        "x": 472,
+        "y": 433,
+        "width": 216,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-3-title",
+      "type": "Heading",
+      "text": "Deployments",
+      "box": {
+        "x": 880,
+        "y": 399,
+        "width": 100,
+        "height": 15
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-3-body",
+      "type": "Paragraph",
+      "text": "Releases across environments",
+      "box": {
+        "x": 880,
+        "y": 433,
+        "width": 192,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-4-title",
+      "type": "Heading",
+      "text": "Members",
+      "box": {
+        "x": 64,
+        "y": 595,
+        "width": 70,
+        "height": 12
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-4-body",
+      "type": "Paragraph",
+      "text": "People and their roles",
+      "box": {
+        "x": 64,
+        "y": 629,
+        "width": 137,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-5-title",
+      "type": "Heading",
+      "text": "Integrations",
+      "box": {
+        "x": 472,
+        "y": 595,
+        "width": 92,
+        "height": 15
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-5-body",
+      "type": "Paragraph",
+      "text": "Connected apps and webhooks",
+      "box": {
+        "x": 472,
+        "y": 629,
+        "width": 197,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-6-title",
+      "type": "Heading",
+      "text": "Audit log",
+      "box": {
+        "x": 879,
+        "y": 595,
+        "width": 70,
+        "height": 15
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-6-body",
+      "type": "Paragraph",
+      "text": "Every change, who and when",
+      "box": {
+        "x": 880,
+        "y": 629,
+        "width": 184,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "badge-new",
+      "type": "Badge",
+      "text": "New",
+      "zOrder": 1,
+      "evidence": [
+        "a small red pill with short white text",
+        "overlaps the corner of the first card and the page beside it"
+      ],
+      "box": {
+        "x": 388,
+        "y": 361,
+        "width": 48,
+        "height": 22
+      },
+      "textBox": {
+        "x": 400,
+        "y": 367,
+        "width": 25,
+        "height": 9
+      },
+      "assertFrom": "US2"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "title",
+        "columns",
+        "card-grid",
+        "badge-new"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "columns",
+      "type": "Row",
+      "evidence": [
+        "two equal 588 px cards on one row, 24 px apart"
+      ],
+      "box": {
+        "x": 40,
+        "y": 88,
+        "width": 1200,
+        "height": 252
+      },
+      "children": [
+        "profile",
+        "billing"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "id": "profile",
+      "type": "Card",
+      "box": {
+        "x": 40,
+        "y": 88,
+        "width": 588,
+        "height": 252
+      },
+      "children": [
+        "profile-title",
+        "profile-form"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "profile-form",
+      "type": "Form",
+      "children": [
+        "group-name",
+        "group-email"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-name",
+      "type": "FormGroup",
+      "children": [
+        "label-name",
+        "name"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-email",
+      "type": "FormGroup",
+      "children": [
+        "label-email",
+        "email"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "billing",
+      "type": "Card",
+      "box": {
+        "x": 652,
+        "y": 88,
+        "width": 588,
+        "height": 252
+      },
+      "children": [
+        "billing-title",
+        "billing-form"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "billing-form",
+      "type": "Form",
+      "children": [
+        "group-plan",
+        "group-card"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-plan",
+      "type": "FormGroup",
+      "children": [
+        "label-plan",
+        "plan"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-card",
+      "type": "FormGroup",
+      "children": [
+        "label-card",
+        "card"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "card-grid",
+      "type": "Grid",
+      "evidence": [
+        "six equal cards in two rows of three, 24 px gutters"
+      ],
+      "box": {
+        "x": 40,
+        "y": 372,
+        "width": 1200,
+        "height": 368
+      },
+      "children": [
+        "card-1",
+        "card-2",
+        "card-3",
+        "card-4",
+        "card-5",
+        "card-6"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "id": "card-1",
+      "type": "Card",
+      "box": {
+        "x": 40,
+        "y": 372,
+        "width": 384,
+        "height": 172
+      },
+      "children": [
+        "card-1-title",
+        "card-1-body"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "card-2",
+      "type": "Card",
+      "box": {
+        "x": 448,
+        "y": 372,
+        "width": 384,
+        "height": 172
+      },
+      "children": [
+        "card-2-title",
+        "card-2-body"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "card-3",
+      "type": "Card",
+      "box": {
+        "x": 856,
+        "y": 372,
+        "width": 384,
+        "height": 172
+      },
+      "children": [
+        "card-3-title",
+        "card-3-body"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "card-4",
+      "type": "Card",
+      "box": {
+        "x": 40,
+        "y": 568,
+        "width": 384,
+        "height": 172
+      },
+      "children": [
+        "card-4-title",
+        "card-4-body"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "card-5",
+      "type": "Card",
+      "box": {
+        "x": 448,
+        "y": 568,
+        "width": 384,
+        "height": 172
+      },
+      "children": [
+        "card-5-title",
+        "card-5-body"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "card-6",
+      "type": "Card",
+      "box": {
+        "x": 856,
+        "y": 568,
+        "width": 384,
+        "height": 172
+      },
+      "children": [
+        "card-6-title",
+        "card-6-body"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "page",
+      "kind": "VerticalLayout",
+      "children": [
+        "title",
+        "columns",
+        "card-grid"
+      ],
+      "evidence": [
+        "title, columns and grid stacked, left edges at 40"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "container": "columns",
+      "kind": "HorizontalLayout",
+      "equalColumns": true,
+      "gap": 24,
+      "responsive": "col-12 col-md-6",
+      "evidence": [
+        "two children of equal width and height on one row"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "container": "profile-form",
+      "kind": "VerticalLayout",
+      "gap": 18,
+      "assertFrom": "US5"
+    },
+    {
+      "container": "billing-form",
+      "kind": "VerticalLayout",
+      "gap": 18,
+      "assertFrom": "US5"
+    },
+    {
+      "container": "card-grid",
+      "kind": "GridLayout",
+      "columns": 3,
+      "rows": 2,
+      "tracks": {
+        "columns": [
+          384,
+          384,
+          384
+        ],
+        "rows": [
+          172,
+          172
+        ],
+        "columnGap": 24,
+        "rowGap": 24
+      },
+      "evidence": [
+        "repeated widths, heights and gutters on shared row and column edges"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "id": "badge-overlay",
+      "kind": "AbsoluteOverlayLayout",
+      "children": [
+        "badge-new"
+      ],
+      "anchor": "card-1",
+      "evidence": [
+        "overlaps its anchor and the page; removing it leaves the grid a valid flow layout"
+      ],
+      "assertFrom": "US5"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

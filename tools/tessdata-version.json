@@ -1,0 +1,27 @@
+{
+  "$comment": [
+    "Pinned Tesseract OCR training data. This file is part of the reproducibility contract.",
+    "OCR is on by default (research.md R-009), so the traineddata is an input to every compiled page:",
+    "different data can change recognised text and therefore the generated HTML (FR-185, SC-013).",
+    "The sha256 starts empty and is recorded by tools/fetch-tessdata.ps1 -RecordHash on the first",
+    "download, after which later downloads are verified against it and a mismatch is refused.",
+    "-RecordHash edits only the sha256 value in place, so the rest of this file is never reformatted.",
+    "engineVersion is TessVersion() of the native engine, required on every platform (OcrEngineVersionTests).",
+    "Windows: the TesseractOCR 5.5.2 package's tesseract55.dll reports 5.5.0. linuxPackages are the apt pins that",
+    "give the same engine on the Linux CI runner (Ubuntu 26.04); see docs/dependencies.md, OCR engine (tasks.md T067)."
+  ],
+  "repository": "tesseract-ocr/tessdata_best",
+  "version": "4.1.0",
+  "baseUrl": "https://github.com/tesseract-ocr/tessdata_best/raw",
+  "files": [
+    {
+      "name": "eng.traineddata",
+      "sha256": "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba"
+    }
+  ],
+  "engineVersion": "5.5.0",
+  "linuxPackages": [
+    "libtesseract5=5.5.0-1build1",
+    "libleptonica6=1.86.0-1"
+  ]
+}

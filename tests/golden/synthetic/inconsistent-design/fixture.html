@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>inconsistent-design</title>
+  <!--
+    Synthetic golden "inconsistent-design" (tasks.md T162; spec US10 scenario 5: visually inconsistent values are not
+    normalised). A heading over four settings cards in a column: corner radii 5, 8, 11 and 15 px, gaps 14, 21 and 29 px, each
+    card a heading, a label and a field, the fields 36, 39, 43 and 37 px high. No radius, gap or field height repeats, so none
+    may become a token, and the generated CSS must keep every one as measured. Rendered once with `uxc golden render` and
+    committed; expected.json text boxes are measured from that render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #f8f9fa; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+
+  </style>
+</head>
+<body>
+  <div id="title" style="left: 40px; top: 32px; width: 500px; height: 28px; font: 700 24px/28px Arial, Helvetica, sans-serif; color: #212529;">Account settings</div>
+  <div id="profile" style="left: 40px; top: 88px; width: 640px; height: 140px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 5px;">
+    <div id="profile-title" style="left: 23px; top: 19px; width: 400px; height: 20px; font: 700 16px/20px Arial, Helvetica, sans-serif; color: #212529;">Profile</div>
+    <div id="profile-label" style="left: 23px; top: 51px; width: 400px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Display name</div>
+    <div id="profile-field" style="left: 23px; top: 75px; width: 400px; height: 36px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/34px Arial, Helvetica, sans-serif; color: #212529;">Ada Lovelace</div>
+  </div>
+  <div id="security" style="left: 40px; top: 242px; width: 640px; height: 140px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 8px;">
+    <div id="security-title" style="left: 23px; top: 19px; width: 400px; height: 20px; font: 700 16px/20px Arial, Helvetica, sans-serif; color: #212529;">Security</div>
+    <div id="security-label" style="left: 23px; top: 51px; width: 400px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Recovery email</div>
+    <div id="security-field" style="left: 23px; top: 75px; width: 400px; height: 39px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/37px Arial, Helvetica, sans-serif; color: #212529;">ada@example.com</div>
+  </div>
+  <div id="billing" style="left: 40px; top: 403px; width: 640px; height: 140px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 11px;">
+    <div id="billing-title" style="left: 23px; top: 19px; width: 400px; height: 20px; font: 700 16px/20px Arial, Helvetica, sans-serif; color: #212529;">Billing</div>
+    <div id="billing-label" style="left: 23px; top: 51px; width: 400px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Company</div>
+    <div id="billing-field" style="left: 23px; top: 75px; width: 400px; height: 43px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/41px Arial, Helvetica, sans-serif; color: #212529;">Analytical Engines Ltd</div>
+  </div>
+  <div id="notify" style="left: 40px; top: 572px; width: 640px; height: 140px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 15px;">
+    <div id="notify-title" style="left: 23px; top: 19px; width: 400px; height: 20px; font: 700 16px/20px Arial, Helvetica, sans-serif; color: #212529;">Notifications</div>
+    <div id="notify-label" style="left: 23px; top: 51px; width: 400px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Digest</div>
+    <div id="notify-field" style="left: 23px; top: 75px; width: 400px; height: 37px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/35px Arial, Helvetica, sans-serif; color: #212529;">Weekly</div>
+  </div>
+</body>
+</html>

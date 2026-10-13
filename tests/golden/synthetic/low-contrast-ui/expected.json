@@ -1,0 +1,57 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'low-contrast-ui' (tasks.md T098; spec US3 scenarios 3 and 4). Boxes are in source pixels of",
+    "the 1x mockup.png and were MEASURED from it, as rendered from fixture.html by 'uxc golden render': controls and panels = border boxes",
+    "from the fixture's whole-px layout (checked against the drawn pixels); text = ink bounds scanned from the PNG. Input borders are 1 px",
+    "#f7f7f7 on white, ΔE00 1.60 from both sides. The two panels have the page's own white fill and no border: each one's border box is",
+    "white to its edge, and only the soft shadow outside it (#f8f8f8 above, #efefef below, #f4f4f4 at the sides) tells it from what",
+    "surrounds it; the Notifications panel is nested inside the Account settings panel. mockup@2x.png is the same page at device scale 2",
+    "(every box x2). Matching uses IoU >= 0.7."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the faint-bordered fields as TextInputs whose fill equals their parent's (scenario 4), and the two shadow-only panels as separate nested Card containers rather than one white background (scenario 3)."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "mockup2x": { "file": "mockup@2x.png", "width": 2560, "height": 1600, "scaleFactor": 2, "sha256": "sha256:2387d98573de5643f8585694e28a8c09356846739f8150ab6fb7d72475fedb5e" },
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:60b66fcda363be79cf24bdb045959ac48e9acfd00d8238f85594c780fe01be7e",
+    "colours": { "page": "#ffffff", "panel": "#ffffff", "field": "#ffffff", "fieldBorder": "#f7f7f7", "fieldBorderDeltaE00": 1.60, "text": "#212529", "button": "#0d6efd" }
+  },
+  "controls": [
+    { "id": "title", "type": "Heading", "text": "Account settings", "box": { "x": 199, "y": 105, "width": 195, "height": 22 }, "assertFrom": "US1" },
+    { "id": "label-display", "type": "Label", "text": "Display name", "labelFor": "display", "box": { "x": 200, "y": 184, "width": 91, "height": 13 }, "assertFrom": "US3" },
+    { "id": "display", "type": "TextInput", "text": "Ada Lovelace", "evidence": ["1 px border at ΔE00 1.6", "label above", "value inset 12 px"], "box": { "x": 200, "y": 204, "width": 400, "height": 40 }, "valueBox": { "x": 212, "y": 218, "width": 92, "height": 11 }, "fillEqualsParent": true, "assertFrom": "US3" },
+    { "id": "label-timezone", "type": "Label", "text": "Time zone", "labelFor": "timezone", "box": { "x": 200, "y": 280, "width": 69, "height": 10 }, "assertFrom": "US3" },
+    { "id": "timezone", "type": "TextInput", "text": "Europe/London", "evidence": ["1 px border at ΔE00 1.6", "label above", "same width as its sibling"], "box": { "x": 200, "y": 300, "width": 400, "height": 40 }, "valueBox": { "x": 213, "y": 314, "width": 102, "height": 14 }, "fillEqualsParent": true, "assertFrom": "US3" },
+    { "id": "save", "type": "Button", "text": "Save changes", "box": { "x": 200, "y": 388, "width": 400, "height": 44 }, "textBox": { "x": 351, "y": 404, "width": 99, "height": 14 }, "assertFrom": "US1" },
+    { "id": "notifications-title", "type": "Heading", "text": "Notifications", "box": { "x": 713, "y": 212, "width": 108, "height": 13 }, "assertFrom": "US1" },
+    { "id": "label-digest", "type": "Label", "text": "Email digest", "labelFor": "digest", "box": { "x": 712, "y": 268, "width": 83, "height": 13 }, "assertFrom": "US3" },
+    { "id": "digest", "type": "TextInput", "text": "Weekly", "evidence": ["1 px border at ΔE00 1.6", "label above"], "box": { "x": 712, "y": 288, "width": 336, "height": 40 }, "valueBox": { "x": 725, "y": 302, "width": 49, "height": 14 }, "fillEqualsParent": true, "assertFrom": "US3" },
+    { "id": "label-quiet", "type": "Label", "text": "Quiet hours", "labelFor": "quiet", "box": { "x": 712, "y": 364, "width": 79, "height": 11 }, "assertFrom": "US3" },
+    { "id": "quiet", "type": "TextInput", "text": "22:00 to 07:00", "evidence": ["1 px border at ΔE00 1.6", "label above", "same width as its sibling"], "box": { "x": 712, "y": 384, "width": 336, "height": 40 }, "valueBox": { "x": 725, "y": 398, "width": 96, "height": 11 }, "fillEqualsParent": true, "assertFrom": "US3" }
+  ],
+  "containers": [
+    { "id": "settings", "type": "Card", "evidence": ["white on the white page, separated only by a shadow"], "box": { "x": 160, "y": 60, "width": 960, "height": 680 }, "shadowOnly": true,
+      "children": ["title", "label-display", "display", "label-timezone", "timezone", "save", "notifications"], "assertFrom": "US3" },
+    { "id": "notifications", "type": "Card", "evidence": ["white inside the white settings panel, separated only by a shadow"], "box": { "x": 680, "y": 180, "width": 400, "height": 300 }, "shadowOnly": true,
+      "children": ["notifications-title", "label-digest", "digest", "label-quiet", "quiet"], "assertFrom": "US3" }
+  ],
+  "layouts": [
+    { "id": "settings-columns", "kind": "HorizontalLayout", "children": ["left-column", "notifications"], "assertFrom": "US5" },
+    { "id": "left-column", "kind": "VerticalLayout", "children": ["label-display", "display", "label-timezone", "timezone", "save"], "assertFrom": "US5" }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": { "missingRegion": 0.0 }
+  }
+}

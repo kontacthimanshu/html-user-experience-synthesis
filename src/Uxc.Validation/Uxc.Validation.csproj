@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Validation: Render VOM matching, visual error model, fidelity score, hard gate, breakpoint checks, text-effect verification, validation report (research R-011, R-021).
+
+    Project references point only downward (plan.md, Structure Decision):
+    Core -> Ingestion -> Primitives -> Vom -> Spatial -> Text -> Grammar -> Containers -> Layout -> Semantic
+    -> Generation.{Bootstrap, Html, Css} -> Rendering -> Validation -> Correction -> Cli.
+    Shared build settings (determinism, warnings as errors, C# 14) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Validation</RootNamespace>
+    <AssemblyName>Uxc.Validation</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Uxc.Rendering\Uxc.Rendering.csproj" />
+    <ProjectReference Include="..\Uxc.Generation.Css\Uxc.Generation.Css.csproj" />
+  </ItemGroup>
+
+</Project>

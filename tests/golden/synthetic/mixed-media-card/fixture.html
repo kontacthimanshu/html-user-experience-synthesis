@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>mixed-media-card</title>
+  <!--
+    Synthetic golden "mixed-media-card" (tasks.md T154; spec US9 scenarios on images, avatars and icons). A white card on a
+    light page holding a 360x240 photograph (the procedural landscape of desktop-mixed, assets/photo.png), a 56 px circular
+    avatar cropped from the same picture beside a name and a muted date, a 24 px red heart icon (the Bootstrap Icons glyph
+    bi-heart, from a self-hosted copy of the vendored font), a heading, two lines of body text and a primary button. Media are
+    background images and a font glyph, so the render has exact pixels. Rendered once with `uxc golden render` and committed; expected.json text boxes are measured from it.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #f4f6f8; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    @font-face { font-family: 'bootstrap-icons'; src: url(assets/bootstrap-icons.woff2) format('woff2'); }
+    button { padding: 0; }
+  </style>
+</head>
+<body>
+  <div id="card" style="left: 440px; top: 120px; width: 400px; height: 560px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 12px;">
+    <div id="photo" style="left: 19px; top: 19px; width: 360px; height: 240px; background: url(assets/photo.png) no-repeat 0 0 / 360px 240px; border-radius: 8px;"></div>
+    <div id="avatar" style="left: 19px; top: 279px; width: 56px; height: 56px; background: url(assets/photo.png) no-repeat -230px -100px / 360px 240px; border-radius: 50%;"></div>
+    <div id="name" style="left: 91px; top: 287px; width: 220px; height: 22px; font: 600 16px/22px Arial, Helvetica, sans-serif; color: #212529;">Ada Lovelace</div>
+    <div id="when" style="left: 91px; top: 311px; width: 220px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Posted 2 days ago</div>
+    <div id="icon" style="left: 355px; top: 295px; width: 24px; height: 24px; font: 400 24px/1 'bootstrap-icons'; color: #dc3545;">&#xf417;</div>
+    <div id="title" style="left: 19px; top: 355px; width: 360px; height: 30px; font: 700 22px/30px Arial, Helvetica, sans-serif; color: #212529;">Mountain retreat</div>
+    <div id="text" style="left: 19px; top: 391px; width: 360px; height: 44px; font: 400 15px/22px Arial, Helvetica, sans-serif; color: #495057; white-space: normal;">Two nights by the lake, breakfast<br>and a guided walk included.</div>
+    <button id="book" style="left: 19px; top: 495px; width: 140px; height: 40px; background: #0d6efd; border: 1px solid #0d6efd; color: #ffffff; border-radius: 6px; text-align: center; font: 600 15px/40px Arial, Helvetica, sans-serif;">Book now</button>
+  </div>
+</body>
+</html>

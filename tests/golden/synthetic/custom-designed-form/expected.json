@@ -1,0 +1,217 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'custom-designed-form' (tasks.md T129; spec US7 Generate Semantic Bootstrap-Based HTML).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us7_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the card as a Card, the pill fields as TextInputs and the pill as a Button, and each item's recorded style (fills, border colours and widths, radii, text colours) as what uxc.css must reproduce over Bootstrap's defaults."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:8e8700eacc362127eff489a54039537d644b1456d1cb89c414a6b0bdbbde5032"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Join the guild",
+      "style": {
+        "color": "#3b2a1a",
+        "fontFamily": "serif"
+      },
+      "box": {
+        "x": 407,
+        "y": 151,
+        "width": 196,
+        "height": 31
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "subtitle",
+      "type": "Paragraph",
+      "text": "Makers, menders and tinkerers welcome",
+      "style": {
+        "color": "#c97b3a"
+      },
+      "box": {
+        "x": 407,
+        "y": 196,
+        "width": 293,
+        "height": 15
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-name",
+      "type": "Label",
+      "text": "Your name",
+      "labelFor": "name",
+      "box": {
+        "x": 407,
+        "y": 253,
+        "width": 91,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "name",
+      "type": "TextInput",
+      "text": "Ada Lovelace",
+      "style": {
+        "fill": "#fffaf2",
+        "border": "#c97b3a",
+        "borderWidth": 2,
+        "radius": 22,
+        "color": "#3b2a1a"
+      },
+      "box": {
+        "x": 408,
+        "y": 278,
+        "width": 464,
+        "height": 44
+      },
+      "valueBox": {
+        "x": 429,
+        "y": 293,
+        "width": 101,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-craft",
+      "type": "Label",
+      "text": "Your craft",
+      "labelFor": "craft",
+      "box": {
+        "x": 407,
+        "y": 356,
+        "width": 85,
+        "height": 12
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "craft",
+      "type": "TextInput",
+      "text": "Engines and looms",
+      "style": {
+        "fill": "#fffaf2",
+        "border": "#c97b3a",
+        "borderWidth": 2,
+        "radius": 22,
+        "color": "#3b2a1a"
+      },
+      "box": {
+        "x": 408,
+        "y": 382,
+        "width": 464,
+        "height": 44
+      },
+      "valueBox": {
+        "x": 430,
+        "y": 397,
+        "width": 143,
+        "height": 17
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "join",
+      "type": "Button",
+      "text": "JOIN NOW",
+      "style": {
+        "fill": "#2f6f5e",
+        "borderWidth": 0,
+        "radius": 24,
+        "color": "#ffffff"
+      },
+      "box": {
+        "x": 408,
+        "y": 480,
+        "width": 200,
+        "height": 48
+      },
+      "textBox": {
+        "x": 453,
+        "y": 498,
+        "width": 108,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "style": {
+        "fill": "#fdf6ec"
+      },
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "card"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card",
+      "type": "Card",
+      "style": {
+        "fill": "#ffffff",
+        "border": "#ead8c0",
+        "borderWidth": 2,
+        "radius": 24
+      },
+      "box": {
+        "x": 360,
+        "y": 96,
+        "width": 560,
+        "height": 520
+      },
+      "children": [
+        "title",
+        "subtitle",
+        "label-name",
+        "name",
+        "label-craft",
+        "craft",
+        "join"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "card",
+      "kind": "VerticalLayout",
+      "assertFrom": "US5"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

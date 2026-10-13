@@ -1,0 +1,45 @@
+{
+  // Latent (white-on-white) text input (tasks.md T103; spec US3, FR-034–FR-041; constitution § White-on-White Control
+  // Recognition). Applies only to latent elements: candidate boxes the latent pass (T101, T104) inferred where nothing is
+  // drawn, so no evidence here is a fill or a border. The score is the constitution's Candidate Textbox Confidence, the
+  // seven context weights of T102, and a placeholder, summing to 1:
+  //   label above 0.20 and placeholder text 0.05 (a field is named by its label or by its placeholder), standard
+  //   single-line height 0.15, text inside (a value or a placeholder) 0.15, a whitespace boundary 0.15, the column's left
+  //   edge 0.10, its siblings' width 0.10, repetition down the column 0.10.
+  // The whitespace boundary is also required: a box whose edge cuts through a label or a value is no field's outline. As
+  // for text-input, the marks of the other field kinds count against it (masked dots, a left magnifier, a spinner, a
+  // select indicator), so a white-on-white password, search, number or select field is won by its own rule.
+  //
+  // Outcomes on a minimalist form (T100, T104): a labelled field holding a value scores 0.95 (Confirmed); an empty labelled
+  // field 0.80; an unlabelled field holding only a placeholder 0.80 among its sibling fields (Confirmed: the placeholder
+  // names it); a field-sized blank slot in the column with no label and no text 0.60, kept as a Probable hint but never
+  // Confirmed (US3 scenario 5); a box in empty space 0.30.
+  "id": "latent-text-input",
+  "version": "1.2.0",
+  "target": "TextInput",
+  "kind": "control",
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "whitespaceBoundaryWeight" }],
+  "evidence": [
+    { "feature": "labelAboveWeight", "weight": 0.20 },
+    { "feature": "placeholderLikeText", "weight": 0.05 },
+    { "feature": "standardHeightWeight", "weight": 0.15 },
+    { "feature": "innerTextWeight", "weight": 0.15 },
+    { "feature": "whitespaceBoundaryWeight", "weight": 0.15 },
+    { "feature": "leftAlignmentWeight", "weight": 0.10 },
+    { "feature": "siblingWidthWeight", "weight": 0.10 },
+    { "feature": "repetitionWeight", "weight": 0.10 }
+  ],
+  "counterEvidence": [
+    { "feature": "maskedDots", "weight": 0.25 },
+    { "feature": "magnifierIconLeft", "weight": 0.25 },
+    { "feature": "numericSpinner", "weight": 0.25 },
+    { "feature": "selectIndicatorRight", "weight": 0.25 }
+  ],
+  "states": [
+    { "state": "placeholder", "when": { "feature": "placeholderLikeText", "min": 0.6 } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A white-on-white single-line field: a latent box under a label, of a field's height and width, in the column of the form's fields."
+}

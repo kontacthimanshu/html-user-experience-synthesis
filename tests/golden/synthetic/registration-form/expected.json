@@ -1,0 +1,451 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'registration-form' (tasks.md T199; spec Golden Mock-up Test Matrix).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/matrix_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: each label-field pair as a FormGroup (the two name groups in a Row), the three full-width groups as one repeated pattern, the password fields as PasswordInput, the terms checkbox unchecked, and \"Sign in instead\" as a Link outside the form."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:19b0dd650f3d4206f257a0cc9dc665144f2a4bb77dd7713d4748f0690303f078"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Create your account",
+      "headingLevel": 1,
+      "box": {
+        "x": 422,
+        "y": 137,
+        "width": 233,
+        "height": 22
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "subtitle",
+      "type": "Paragraph",
+      "text": "It takes less than a minute.",
+      "box": {
+        "x": 422,
+        "y": 171,
+        "width": 166,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-first",
+      "type": "Label",
+      "text": "First name",
+      "labelFor": "first",
+      "box": {
+        "x": 422,
+        "y": 212,
+        "width": 71,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "first",
+      "type": "TextInput",
+      "text": "Ada",
+      "box": {
+        "x": 422,
+        "y": 232,
+        "width": 212,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 434,
+        "y": 245,
+        "width": 28,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-last",
+      "type": "Label",
+      "text": "Last name",
+      "labelFor": "last",
+      "box": {
+        "x": 646,
+        "y": 212,
+        "width": 70,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "last",
+      "type": "TextInput",
+      "text": "Lovelace",
+      "box": {
+        "x": 646,
+        "y": 232,
+        "width": 212,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 659,
+        "y": 245,
+        "width": 60,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-email",
+      "type": "Label",
+      "text": "Email",
+      "labelFor": "email",
+      "box": {
+        "x": 422,
+        "y": 292,
+        "width": 37,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "email",
+      "type": "TextInput",
+      "placeholder": "you@example.com",
+      "box": {
+        "x": 422,
+        "y": 312,
+        "width": 436,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 435,
+        "y": 325,
+        "width": 128,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-password",
+      "type": "Label",
+      "text": "Password",
+      "labelFor": "password",
+      "box": {
+        "x": 422,
+        "y": 372,
+        "width": 66,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "password",
+      "type": "PasswordInput",
+      "evidence": [
+        "eight masking dots"
+      ],
+      "box": {
+        "x": 422,
+        "y": 392,
+        "width": 436,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 435,
+        "y": 409,
+        "width": 64,
+        "height": 4
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "label-confirm",
+      "type": "Label",
+      "text": "Confirm password",
+      "labelFor": "confirm",
+      "box": {
+        "x": 422,
+        "y": 452,
+        "width": 123,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "confirm",
+      "type": "PasswordInput",
+      "evidence": [
+        "eight masking dots"
+      ],
+      "box": {
+        "x": 422,
+        "y": 472,
+        "width": 436,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 435,
+        "y": 489,
+        "width": 64,
+        "height": 4
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "terms",
+      "type": "Checkbox",
+      "text": "I agree to the terms of service",
+      "state": {
+        "checked": false
+      },
+      "box": {
+        "x": 422,
+        "y": 538,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 448,
+        "y": 541,
+        "width": 185,
+        "height": 13
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "create",
+      "type": "Button",
+      "text": "Create account",
+      "variant": "primary",
+      "box": {
+        "x": 422,
+        "y": 580,
+        "width": 436,
+        "height": 42
+      },
+      "textBox": {
+        "x": 586,
+        "y": 595,
+        "width": 109,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "signin",
+      "type": "Link",
+      "text": "Sign in instead",
+      "box": {
+        "x": 422,
+        "y": 652,
+        "width": 92,
+        "height": 13
+      },
+      "assertFrom": "US2"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "card"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card",
+      "type": "Card",
+      "title": "title",
+      "evidence": [
+        "1 px #dee2e6 border, radius 8 px, white on #f3f4f6",
+        "a heading above the content"
+      ],
+      "box": {
+        "x": 390,
+        "y": 100,
+        "width": 500,
+        "height": 598
+      },
+      "children": [
+        "title",
+        "subtitle",
+        "form",
+        "signin"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "form",
+      "type": "Form",
+      "evidence": [
+        "five repeated label-field groups, a consent checkbox and a full-width submit button in one column"
+      ],
+      "children": [
+        "names-row",
+        "group-email",
+        "group-password",
+        "group-confirm",
+        "terms",
+        "create"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "names-row",
+      "type": "Row",
+      "evidence": [
+        "two half-width groups side by side, 12 px apart"
+      ],
+      "children": [
+        "group-first",
+        "group-last"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-first",
+      "type": "FormGroup",
+      "evidence": [
+        "label 6 px above its field, left-aligned"
+      ],
+      "children": [
+        "label-first",
+        "first"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-last",
+      "type": "FormGroup",
+      "evidence": [
+        "label 6 px above its field, left-aligned"
+      ],
+      "children": [
+        "label-last",
+        "last"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-email",
+      "type": "FormGroup",
+      "evidence": [
+        "label 6 px above its field, left-aligned"
+      ],
+      "children": [
+        "label-email",
+        "email"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-password",
+      "type": "FormGroup",
+      "evidence": [
+        "label 6 px above its field, left-aligned"
+      ],
+      "children": [
+        "label-password",
+        "password"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-confirm",
+      "type": "FormGroup",
+      "evidence": [
+        "label 6 px above its field, left-aligned"
+      ],
+      "children": [
+        "label-confirm",
+        "confirm"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "form",
+      "kind": "VerticalLayout",
+      "evidence": [
+        "groups 80 px apart in one 436 px column"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "container": "names-row",
+      "kind": "HorizontalLayout",
+      "evidence": [
+        "two 212 px groups, 12 px apart, filling the column"
+      ],
+      "assertFrom": "US5"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "form-groups",
+      "members": [
+        "group-email",
+        "group-password",
+        "group-confirm"
+      ],
+      "outliers": [],
+      "commonGeometry": {
+        "width": 436,
+        "height": 62
+      },
+      "commonSpacing": 18,
+      "evidence": [
+        "three full-width groups of the same size and structure (label above a 38 px field), 18 px apart"
+      ],
+      "assertFrom": "US10"
+    },
+    {
+      "id": "half-groups",
+      "members": [
+        "group-first",
+        "group-last"
+      ],
+      "outliers": [],
+      "commonGeometry": {
+        "width": 212,
+        "height": 62
+      },
+      "commonSpacing": 12,
+      "evidence": [
+        "the two half-width groups repeat the full-width groups' structure at half the width"
+      ],
+      "assertFrom": "US10"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "$comment": [
+    "Ground truth for the curated reference mock 'projectmock' (constitution v1.1.0, Golden Mock-ups).",
+    "All boxes are in source pixels (x, y, width, height; origin top-left) and were MEASURED from the",
+    "pixel-exact render of source.pxr, not estimated: controls = outer border bounds; text = ink bounds.",
+    "Matching uses IoU >= 0.7 (tasks.md T047). 'assertFrom' names the user story whose acceptance tests",
+    "first assert this item's semantic type; before that story, the item only has to be preserved",
+    "(no missing-region hard-gate failure)."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (from measured pixels, 2026-10-05)",
+    "confirmedBy": null,
+    "note": "Must be confirmed by a human before it counts as ground truth (constitution: human-confirmed expectations). 2026-10-05: regions.chevronBox corrected from {1075,532,12x22} (a line box) to the chevron glyph pixels {1074,535,14x9} during T032; label-environments height corrected from 20 to 15 (the word has no descenders; ink spans rows 483-497)."
+  },
+  "source": {
+    "mockup": "mockup.png",
+    "pxr": "source.pxr",
+    "width": 1099,
+    "height": 913,
+    "scaleFactor": 1,
+    "pxrEqualsPng": "verified 2026-10-05 with cssimg: identical pixels and identical PXR bytes"
+  },
+  "controls": [
+    { "id": "heading", "type": "Heading", "text": "Create Project", "box": { "x": 11, "y": 10, "width": 157, "height": 24 }, "assertFrom": "US1" },
+
+    { "id": "label-name", "type": "Label", "text": "Name", "labelFor": "name", "box": { "x": 11, "y": 60, "width": 57, "height": 14 }, "assertFrom": "US1" },
+    { "id": "name", "type": "TextInput", "text": "", "box": { "x": 10, "y": 88, "width": 1085, "height": 65 }, "assertFrom": "US1" },
+
+    { "id": "label-purpose", "type": "Label", "text": "Business purpose", "labelFor": "purpose", "box": { "x": 11, "y": 178, "width": 171, "height": 20 }, "assertFrom": "US1" },
+    { "id": "purpose", "type": "TextArea", "text": "", "evidence": ["multi-line height", "resize grip at bottom-right corner"], "box": { "x": 10, "y": 207, "width": 1085, "height": 132 }, "assertFrom": "US2" },
+
+    { "id": "label-currency", "type": "Label", "text": "Currency", "labelFor": "currency", "box": { "x": 10, "y": 365, "width": 88, "height": 19 }, "assertFrom": "US1" },
+    { "id": "currency", "type": "TextInput", "text": "USD", "box": { "x": 10, "y": 393, "width": 1085, "height": 65 }, "valueBox": { "x": 30, "y": 419, "width": 43, "height": 17 }, "assertFrom": "US1" },
+
+    { "id": "label-environments", "type": "Label", "text": "Environments", "labelFor": "environments", "box": { "x": 11, "y": 483, "width": 136, "height": 15 }, "assertFrom": "US1" },
+    {
+      "id": "environments", "type": "ListBox", "multiple": true,
+      "options": ["Development", "Test", "Staging", "Production"],
+      "state": { "selected": ["Development", "Test"] },
+      "evidence": ["option rows stacked inside one bordered box", "#CECECE selection highlight spanning two rows", "vertical scrollbar arrows at the right edge"],
+      "box": { "x": 10, "y": 512, "width": 534, "height": 167 },
+      "selectionHighlightBox": { "x": 28, "y": 529, "width": 475, "height": 67 },
+      "optionBoxes": [
+        { "text": "Development", "box": { "x": 33, "y": 537, "width": 140, "height": 24 } },
+        { "text": "Test", "box": { "x": 32, "y": 571, "width": 39, "height": 17 } },
+        { "text": "Staging", "box": { "x": 33, "y": 605, "width": 76, "height": 23 } },
+        { "text": "Production", "box": { "x": 33, "y": 637, "width": 113, "height": 18 } }
+      ],
+      "assertFrom": "US2"
+    },
+    { "id": "help-environments", "type": "Paragraph", "role": "helpText", "helpFor": "environments", "text": "Select one or more deployment environments.", "box": { "x": 11, "y": 695, "width": 407, "height": 20 }, "assertFrom": "US1" },
+
+    { "id": "label-regions", "type": "Label", "text": "Default regions", "labelFor": "regions", "box": { "x": 563, "y": 483, "width": 152, "height": 20 }, "assertFrom": "US1" },
+    {
+      "id": "regions", "type": "Select",
+      "state": { "selectedValue": "Central India (centralindia)" },
+      "evidence": ["input-like body", "right-aligned chevron"],
+      "box": { "x": 562, "y": 512, "width": 533, "height": 55 },
+      "valueBox": { "x": 584, "y": 532, "width": 276, "height": 22 },
+      "chevronBox": { "x": 1074, "y": 535, "width": 14, "height": 9 },
+      "assertFrom": "US2"
+    },
+
+    { "id": "label-resource-group", "type": "Label", "text": "Resource group", "labelFor": "resource-group", "box": { "x": 11, "y": 741, "width": 154, "height": 19 }, "assertFrom": "US1" },
+    { "id": "resource-group", "type": "TextInput", "text": "rg-air-workload-centralindia", "box": { "x": 10, "y": 769, "width": 1085, "height": 65 }, "valueBox": { "x": 30, "y": 794, "width": 295, "height": 24 }, "assertFrom": "US1" },
+
+    { "id": "create", "type": "Button", "text": "Create and Select", "variant": "primary", "box": { "x": 854, "y": 852, "width": 241, "height": 60 }, "assertFrom": "US1" }
+  ],
+  "containers": [
+    { "id": "page", "type": "Page", "box": { "x": 0, "y": 0, "width": 1099, "height": 913 }, "children": ["form"], "assertFrom": "US1" },
+    { "id": "form", "type": "Form", "children": ["heading", "group-name", "group-purpose", "group-currency", "row-env-regions", "group-resource-group", "create"], "assertFrom": "US4" },
+    { "id": "group-name", "type": "FormGroup", "children": ["label-name", "name"], "assertFrom": "US4" },
+    { "id": "group-purpose", "type": "FormGroup", "children": ["label-purpose", "purpose"], "assertFrom": "US4" },
+    { "id": "group-currency", "type": "FormGroup", "children": ["label-currency", "currency"], "assertFrom": "US4" },
+    { "id": "group-environments", "type": "FormGroup", "children": ["label-environments", "environments", "help-environments"], "assertFrom": "US4" },
+    { "id": "group-regions", "type": "FormGroup", "children": ["label-regions", "regions"], "assertFrom": "US4" },
+    { "id": "group-resource-group", "type": "FormGroup", "children": ["label-resource-group", "resource-group"], "assertFrom": "US4" }
+  ],
+  "layouts": [
+    { "container": "form", "kind": "VerticalLayout", "assertFrom": "US1" },
+    { "id": "row-env-regions", "kind": "HorizontalLayout", "children": ["group-environments", "group-regions"], "equalColumns": 2, "responsive": "stacks below md (two equal columns -> col-12 col-md-6)", "assertFrom": "US1" },
+    { "id": "button-row", "kind": "HorizontalLayout", "children": ["create"], "alignment": { "main": "end" }, "assertFrom": "US5" }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": { "missingRegion": 0.0 }
+  }
+}

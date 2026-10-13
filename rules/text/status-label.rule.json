@@ -1,0 +1,40 @@
+{
+  // Status label (tasks.md T187; spec FR-210, FR-211; research R-021). A small filled pill holding a short caption, in a table's
+  // data column (several alike items down the column, on rows of cells) or in a card's metadata row (beside small text). It
+  // is non-interactive styled text. Evidence weights sum to 1; the data column carries the most, the metadata row less (a
+  // metadata-row pill is also read as a tag, and either non-interactive reading is right).
+  //
+  // Counter-evidence as for tag-chip: a form footer or toolbar, action wording and button height (singleLineHeight with
+  // minRatio 3.8, in x-heights only) count against it, and a number or count (numericOnlyContent) belongs to the badge rule.
+  // 1.1.0 (T210): on real renders a pill's light tint (Bootstrap "subtle" fills, ΔE00 5-15 to white) earns the full fill
+  // contrast from ΔE00 6 (fullDeltaE), and the field-height counter starts at 3.8 x-heights: on the primitive x-height (which
+  // overstates small bold captions, docs/follow-ups.md FU-5) a pill measures 2-2.8 x-heights, buttons and fields about 3.4 up. A pill
+  // is one line: several rows of text inside (multiLineGeometry: a list box's rows) count against it.
+  // 1.2.0 (FU-5): on the text-line x-height (no longer inflated about 1.4 by touching letters) a pill measures about 3.4
+  // x-heights and a button about 5: the button-height counter starts at 5.3 (minRatio).
+  "id": "status-label",
+  "version": "1.2.0",
+  "target": "StatusLabel",
+  "kind": "text",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "Ellipse", "IconRegion", "CompositeRegion"],
+  "requires": [{ "feature": "captionInside" }],
+  "evidence": [
+    { "feature": "inDataColumn", "weight": 0.35 },
+    { "feature": "inTableCell", "weight": 0.10 },
+    { "feature": "metadataRowPlacement", "weight": 0.15 },
+    { "feature": "captionInside", "weight": 0.15 },
+    { "feature": "fillContrastToParent", "weight": 0.10, "params": { "fullDeltaE": 6 } },
+    { "feature": "centeredContent", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "toolbarOrFormFooterPlacement", "weight": 0.50 },
+    { "feature": "actionWording", "weight": 0.40 },
+    { "feature": "singleLineHeight", "weight": 0.30, "params": { "minRatio": 5.3 } },
+    { "feature": "numericOnlyContent", "weight": 0.60 },
+    { "feature": "multiLineGeometry", "weight": 0.50 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight", "allowAbsolutePx": false },
+  "description": "A status label: a small pill with a short caption in a table's data column or a card's metadata row; not interactive."
+}

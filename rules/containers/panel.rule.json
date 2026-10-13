@@ -1,0 +1,27 @@
+{
+  // Panel (tasks.md T111; FR-074, FR-077). A region whose top is a header band of its own fill holding the title (required:
+  // without it the region is a card), content below the band, usually in a border. A band over nothing keeps the reading
+  // without confirming it (headerBand 0.5). A single-line control counts against it, and so do a list box's evenly stacked option rows
+  // (its highlighted first row looks like a header band; its scrollbar is not reliable evidence: corner anti-aliasing reads
+  // as arrows). Evidence weights sum to 1.
+  "id": "panel",
+  "version": "1.0.0",
+  "target": "Panel",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "CompositeRegion", "Latent"],
+  "requires": [{ "feature": "containsChildRegions" }, { "feature": "headerBand" }],
+  "evidence": [
+    { "feature": "headerBand", "weight": 0.50 },
+    { "feature": "containsChildRegions", "weight": 0.20 },
+    { "feature": "sharedBorder", "weight": 0.15 },
+    { "feature": "whitespaceEnclosure", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "singleLineHeight", "weight": 0.40 },
+    { "feature": "optionRowsStacked", "weight": 0.45 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A panel: a region with a header band holding its title, content below."
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>login-basic</title>
+  <!--
+    Synthetic golden "login-basic" (tasks.md T056; spec Golden Mock-up Test Matrix: "Basic login form" - labels, inputs,
+    button). A Bootstrap-like card centred on a light page: a decorative logo blob, a heading, two labelled inputs
+    (an email placeholder and a masked password) and a full-width primary button. Geometry is in whole CSS px so the
+    render has crisp, measurable edges. The mock-up is rendered once from this file with `uxc golden render` and
+    committed; expected.json boxes are measured from that render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #f3f4f6; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    .card {
+      position: absolute; left: 430px; top: 150px; width: 420px; height: 480px; box-sizing: border-box;
+      background: #ffffff; border: 1px solid #dee2e6; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .logo {
+      position: absolute; left: 179px; top: 32px; width: 62px; height: 54px;
+      border-radius: 62% 38% 46% 54% / 55% 48% 52% 45%;
+      background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+    }
+    h1 { position: absolute; left: 40px; top: 108px; margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; }
+    label { position: absolute; left: 40px; font-size: 14px; line-height: 18px; font-weight: 600; }
+    .field {
+      position: absolute; left: 40px; width: 340px; height: 38px; box-sizing: border-box; margin: 0; padding: 0 12px;
+      border: 1px solid #ced4da; border-radius: 6px; background: #ffffff; font: 16px Arial, Helvetica, sans-serif; color: #212529;
+    }
+    .field::placeholder { color: #6c757d; }
+    #label-email { top: 172px; }
+    #email { top: 196px; }
+    #label-password { top: 254px; }
+    #password { top: 278px; }
+    .btn {
+      position: absolute; left: 40px; top: 356px; width: 340px; height: 44px; box-sizing: border-box; margin: 0;
+      border: 0; border-radius: 6px; background: #0d6efd; color: #ffffff; font: 600 16px Arial, Helvetica, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo" aria-hidden="true"></div>
+    <h1 id="heading">Sign in</h1>
+    <form>
+      <label id="label-email" for="email">Email</label>
+      <input id="email" class="field" type="email" placeholder="name@example.com">
+      <label id="label-password" for="password">Password</label>
+      <input id="password" class="field" type="password" value="password">
+      <button id="submit" class="btn" type="button">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>

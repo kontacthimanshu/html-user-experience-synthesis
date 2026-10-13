@@ -1,0 +1,24 @@
+{
+  // Vertical text (tasks.md T212; FR-214, spec US15): a line set top to bottom (writing-mode: vertical-rl), as a sidebar caption
+  // is. Primitive detection stacks its rotated glyphs into one tall, narrow text line. The horizontal text roles misread such a
+  // line: its width says nothing about its length, and a control beside it is not one it labels (labelsControl is 0 for vertical
+  // text). So this rule reads it as running body text, a Paragraph, kept with its writing mode as a text effect.
+  // Evidence weights sum to 1.
+  "id": "vertical-text",
+  "version": "1.0.0",
+  "target": "Paragraph",
+  "kind": "text",
+  "interactive": false,
+  "appliesTo": ["TextRegion"],
+  "requires": [{ "feature": "verticalText" }],
+  "evidence": [
+    { "feature": "verticalText", "weight": 0.60 },
+    { "feature": "bodySizedText", "weight": 0.25 },
+    { "feature": "singleTextLine", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "insideControl", "weight": 0.50 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "description": "Vertical text: a body-sized line set top to bottom (a sidebar caption); running text, with its writing mode kept."
+}

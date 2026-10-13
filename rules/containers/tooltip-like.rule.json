@@ -1,0 +1,20 @@
+{
+  // Tooltip-like element (tasks.md T112; FR-074). A small box with a pointer tail at a control, usually dark, holding one
+  // row of text. A dark box without a pointer is a button; a light box with a pointer keeps the reading without confirming
+  // it. Evidence weights sum to 1.
+  "id": "tooltip-like",
+  "version": "1.0.0",
+  "target": "TooltipLike",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "CompositeRegion"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "pointerTail", "weight": 0.45 },
+    { "feature": "darkFill", "weight": 0.35 },
+    { "feature": "singleRowContent", "weight": 0.20 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A tooltip-like box: a small, usually dark box with a pointer tail."
+}

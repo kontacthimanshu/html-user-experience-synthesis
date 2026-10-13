@@ -1,0 +1,38 @@
+{
+  // Icon (tasks.md T094; spec FR-043). A small, about square glyph (required: smallRelativeSize), often one of a row of
+  // the same size (a toolbar), or one the media classifier calls an icon (1.1.0, tasks.md T159: its verdict weighs size
+  // against text, what the mark sits in and its pixels, so a lone icon is not left Unknown: with no siblings it still clears
+  // Confirmed by a margin, T160). Evidence weights sum to 1.
+  //
+  // Counter-evidence tells it from what else is small and square:
+  //   - photographic content (a small photograph is an image or an avatar; a 40 px photographic square keeps its icon
+  //     reading below Probable, spec edge case);
+  //   - an outline enclosing it close to every side, a round shape, or a label to its right: those make a checkbox or a
+  //     radio button, which is a box or a circle around its mark and is labelled. (A choice control's interior marks
+  //     are not counted against it: a stroke glyph such as a magnifier can read as a check glyph.)
+  // 1.2.0 (FU-5): on the text-line x-height (no longer inflated about 1.4 by touching letters) an icon beside its text
+  // measures up to about 3.4 x-heights (a 24 px icon beside 14-16 px text), where it read 2: smallRelativeSize up to 3.5
+  // (maxRatio).
+  "id": "icon",
+  "version": "1.2.0",
+  "target": "Icon",
+  "kind": "media",
+  "interactive": false,
+  "appliesTo": ["IconRegion", "ImageRegion"],
+  "requires": [{ "feature": "smallRelativeSize", "params": { "maxRatio": 3.5 } }],
+  "evidence": [
+    { "feature": "smallRelativeSize", "weight": 0.30, "params": { "maxRatio": 3.5 } },
+    { "feature": "aspectRatio", "weight": 0.15, "params": { "min": 0.8, "max": 1.25, "softness": 0.1 } },
+    { "feature": "sameSizeSiblings", "weight": 0.15 },
+    { "feature": "mediaKind", "weight": 0.40, "params": { "kind": "Icon" } }
+  ],
+  "counterEvidence": [
+    { "feature": "photographicTexture", "weight": 0.40 },
+    { "feature": "enclosingOutline", "weight": 0.40 },
+    { "feature": "circleLike", "weight": 0.20 },
+    { "feature": "adjacentTextRight", "weight": 0.20 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "An icon: a small, about square glyph that is not enclosed by an outline, often one of a row."
+}

@@ -1,0 +1,51 @@
+{
+  // Tag or chip (tasks.md T187; spec FR-210, FR-211, FR-213; research R-021). A small filled pill holding a short caption, one of
+  // several alike pills along a row or column with different words (a card's tags), or a chip carrying a dismiss glyph at its
+  // right end. It is non-interactive styled text: the dismiss glyph is a separate button (FR-213, generation T191), the chip
+  // text is not. Evidence weights sum to 1.
+  //
+  // A tag shows repetition and a chip a dismiss glyph, rarely both, and weights add: so a filled pill holding a caption carries
+  // the base of the score (captionInside 0.50, fillContrastToParent 0.20) and each context adds 0.15. A pill with either reaches
+  // Confirmed; a lone pill with neither stays Probable at most, a non-interactive reading beside the button's (FR-212).
+  //
+  // Counter-evidence keeps real controls out:
+  //   - a form footer or toolbar (toolbarOrFormFooterPlacement) and action wording (actionWording: "Save", "Add") are how
+  //     buttons look and read (FR-211);
+  //   - button height: a button is about 4.5 x-heights tall, a tag about 2.5 (singleLineHeight with minRatio 3.8: none at 2.8
+  //     x-heights or less), so a row of real buttons with varied captions is not read as tags;
+  //   - a data column belongs to the status label rule, and a number or count (numericOnlyContent) to the badge rule, so the
+  //     three never compete for one region.
+  // A lone pill with nothing around it is never Confirmed here; the button and badge readings are kept beside it, and a
+  // close call resolves to the non-interactive reading (FR-212, CandidateScorer). Heights are judged in x-heights only
+  // (allowAbsolutePx false): a pill's CSS-px height says nothing about whether it is a tag.
+  // 1.1.0 (T210): on real renders a pill's light tint (Bootstrap "subtle" fills, ΔE00 5-15 to white) earns the full fill
+  // contrast from ΔE00 6 (fullDeltaE), and the field-height counter starts at 3.8 x-heights: on the primitive x-height (which
+  // overstates small bold captions, docs/follow-ups.md FU-5) a pill measures 2-2.8 x-heights, buttons and fields about 3.4 up. A pill
+  // is one line: several rows of text inside (multiLineGeometry: a list box's rows) count against it.
+  // 1.2.0 (FU-5): on the text-line x-height (no longer inflated about 1.4 by touching letters) a pill measures about 3.4
+  // x-heights and a button about 5: the button-height counter starts at 5.3 (minRatio).
+  "id": "tag-chip",
+  "version": "1.2.0",
+  "target": "Tag",
+  "kind": "text",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "Ellipse", "IconRegion", "CompositeRegion"],
+  "requires": [{ "feature": "captionInside" }],
+  "evidence": [
+    { "feature": "repeatedVariedShortText", "weight": 0.15 },
+    { "feature": "dismissGlyph", "weight": 0.15 },
+    { "feature": "captionInside", "weight": 0.50 },
+    { "feature": "fillContrastToParent", "weight": 0.20, "params": { "fullDeltaE": 6 } }
+  ],
+  "counterEvidence": [
+    { "feature": "toolbarOrFormFooterPlacement", "weight": 0.50 },
+    { "feature": "actionWording", "weight": 0.40 },
+    { "feature": "singleLineHeight", "weight": 0.30, "params": { "minRatio": 5.3 } },
+    { "feature": "inDataColumn", "weight": 0.40 },
+    { "feature": "numericOnlyContent", "weight": 0.60 },
+    { "feature": "multiLineGeometry", "weight": 0.50 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight", "allowAbsolutePx": false },
+  "description": "A tag or chip: a small pill with a short caption, repeated with varied words or carrying a dismiss glyph; not interactive."
+}

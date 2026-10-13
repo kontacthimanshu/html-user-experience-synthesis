@@ -1,0 +1,23 @@
+{
+  // Table (tasks.md T113; FR-107–FR-109). Repeated rows whose cells keep consistent columns (required: rowColumnGrid from 0.6,
+  // so rows whose cells start at different x, irregular columns, are no table), a distinct header row, striped rows and
+  // cells sharing baselines. A header and a single row keep the reading without confirming it. A grid of cards has no
+  // header row, stripes or rows of text sharing baselines, so it stays below Probable (spec edge case "table resembles CSS
+  // grid"). Applies to inferred groups (T114). Evidence weights sum to 1.
+  "id": "table",
+  "version": "1.0.0",
+  "target": "Table",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "containsChildRegions" }, { "feature": "rowColumnGrid", "min": 0.6 }],
+  "evidence": [
+    { "feature": "rowColumnGrid", "weight": 0.35 },
+    { "feature": "stripedRows", "weight": 0.25 },
+    { "feature": "headerRowDistinct", "weight": 0.20 },
+    { "feature": "sharedBaselines", "weight": 0.20 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A table: repeated rows of aligned columns, usually with a header row and stripes."
+}

@@ -1,0 +1,63 @@
+<Project>
+
+  <!--
+    Repository-wide build settings for the PXR UX-to-HTML Compiler (uxc).
+
+    These properties serve Constitution Principle X (Determinism and Compiler Discipline), FR-185 and
+    SC-013 (byte-identical artefacts for identical inputs), and mirror
+    external/cssimg/Directory.Build.props so that uxc and the PXR implementation it compiles in-process
+    obey the same rules (research.md R-002).
+
+    Scope: MSBuild imports the nearest Directory.Build.props walking up from each project. The cssimg
+    projects under external/cssimg/ therefore keep using their own file, not this one. That is
+    intended: the submodule builds exactly as its own repository defines.
+  -->
+
+  <PropertyGroup>
+    <!-- Reproducible compilation: identical inputs produce identical assemblies. The .NET SDK
+         already defaults this to true; it is stated explicitly so that a future SDK default change
+         cannot silently weaken Principle X. -->
+    <Deterministic>true</Deterministic>
+
+    <!-- Warnings are defects. Nullability holes, unused results and unintended conversions are
+         exactly the mistakes that would let a region slip through the ledger or a coordinate drift,
+         so they must not accumulate as background noise. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- No culture-sensitive behaviour anywhere. Number formatting (CSS lengths, JSON scores),
+         casing and string comparison become culture-independent, so output cannot vary with the
+         host's regional settings (research.md R-014). -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+
+    <!-- Set once here rather than in each of the src and test project files, so the settings cannot
+         drift between projects. -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Pinned rather than inherited from the SDK. plan.md specifies C# 14; leaving this implicit would
+         let an SDK upgrade change the language version, which is an input to deterministic output
+         (FR-185). -->
+    <LangVersion>14.0</LangVersion>
+
+    <!-- The uxc version recorded in every artefact envelope ("producedBy") and in the run manifest
+         (contracts/run-artifacts.md §1, §5), and in the ingestion adapter's decoderVersion. The SDK
+         would otherwise append "+<commit>" to the informational version, so the recorded version
+         would change with every commit even when nothing affecting output did (FR-185). -->
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      ContinuousIntegrationBuild normalises source paths embedded in PDBs, which is what makes a
+      build reproducible across machines with different checkout locations.
+
+      It is deliberately NOT enabled unconditionally. Path normalisation breaks local debugger
+      step-into, because the PDB no longer points at the developer's working copy. The condition
+      turns it on for GitHub Actions and for any runner that sets the conventional CI variable,
+      which is where builds are compared (tasks.md T013, T202).
+    -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true' Or '$(CI)' == 'true' Or '$(TF_BUILD)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+</Project>

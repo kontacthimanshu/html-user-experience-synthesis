@@ -1,0 +1,19 @@
+{
+  // Modal (tasks.md T112; spec US4 scenario 5; FR-074). A box over a backdrop that dims the page, centred, holding a title
+  // and buttons. A box over the backdrop holding one word keeps the reading without confirming it. Evidence weights sum to 1.
+  "id": "modal",
+  "version": "1.0.0",
+  "target": "Modal",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "CompositeRegion", "Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "overlaysWithBackdrop", "weight": 0.70 },
+    { "feature": "titleAtTop", "weight": 0.15 },
+    { "feature": "containsChildControls", "weight": 0.15 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A modal: a centred box over a dimming backdrop."
+}

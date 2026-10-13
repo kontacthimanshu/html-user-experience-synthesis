@@ -1,0 +1,660 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'dashboard' (tasks.md T162; spec US10 Infer Repeated Patterns and Design Tokens).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us10_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the title, the three labelled filter fields, the six stat cards in a 3 x 2 grid with their texts and the outlier's progress bar; the two pattern groups (five stat cards with card-6 the outlier, three fields) and the tokens."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:05a51789a6a8428fafa81db0b7368b464d4242ffa59032d11b2a5e55f8f8c92c"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Sales dashboard",
+      "box": {
+        "x": 40,
+        "y": 37,
+        "width": 191,
+        "height": 17
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-region",
+      "type": "Label",
+      "text": "Region",
+      "labelFor": "region",
+      "box": {
+        "x": 40,
+        "y": 88,
+        "width": 47,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "region",
+      "type": "TextInput",
+      "text": "Europe",
+      "box": {
+        "x": 40,
+        "y": 108,
+        "width": 240,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 53,
+        "y": 121,
+        "width": 48,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-channel",
+      "type": "Label",
+      "text": "Channel",
+      "labelFor": "channel",
+      "box": {
+        "x": 304,
+        "y": 88,
+        "width": 55,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "channel",
+      "type": "TextInput",
+      "text": "Online",
+      "box": {
+        "x": 304,
+        "y": 108,
+        "width": 240,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 317,
+        "y": 121,
+        "width": 43,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-period",
+      "type": "Label",
+      "text": "Period",
+      "labelFor": "period",
+      "box": {
+        "x": 568,
+        "y": 88,
+        "width": 43,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "period",
+      "type": "TextInput",
+      "text": "Last 30 days",
+      "box": {
+        "x": 568,
+        "y": 108,
+        "width": 240,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 581,
+        "y": 121,
+        "width": 85,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-1-label",
+      "type": "Label",
+      "text": "Revenue",
+      "box": {
+        "x": 64,
+        "y": 206,
+        "width": 59,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-1-value",
+      "type": "Paragraph",
+      "text": "$48,210",
+      "box": {
+        "x": 64,
+        "y": 236,
+        "width": 115,
+        "height": 30
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-1-trend",
+      "type": "Paragraph",
+      "text": "+12% vs last month",
+      "box": {
+        "x": 64,
+        "y": 285,
+        "width": 114,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-2-label",
+      "type": "Label",
+      "text": "Orders",
+      "box": {
+        "x": 472,
+        "y": 206,
+        "width": 46,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-2-value",
+      "type": "Paragraph",
+      "text": "1,284",
+      "box": {
+        "x": 474,
+        "y": 238,
+        "width": 78,
+        "height": 28
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-2-trend",
+      "type": "Paragraph",
+      "text": "+4% vs last month",
+      "box": {
+        "x": 472,
+        "y": 285,
+        "width": 106,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-3-label",
+      "type": "Label",
+      "text": "Customers",
+      "box": {
+        "x": 880,
+        "y": 206,
+        "width": 73,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-3-value",
+      "type": "Paragraph",
+      "text": "892",
+      "box": {
+        "x": 881,
+        "y": 238,
+        "width": 52,
+        "height": 23
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-3-trend",
+      "type": "Paragraph",
+      "text": "+9% vs last month",
+      "box": {
+        "x": 880,
+        "y": 285,
+        "width": 106,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-4-label",
+      "type": "Label",
+      "text": "Refunds",
+      "box": {
+        "x": 64,
+        "y": 382,
+        "width": 56,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-4-value",
+      "type": "Paragraph",
+      "text": "23",
+      "box": {
+        "x": 64,
+        "y": 414,
+        "width": 35,
+        "height": 23
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-4-trend",
+      "type": "Paragraph",
+      "text": "-2% vs last month",
+      "box": {
+        "x": 64,
+        "y": 461,
+        "width": 103,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-5-label",
+      "type": "Label",
+      "text": "Avg. basket",
+      "box": {
+        "x": 471,
+        "y": 382,
+        "width": 80,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-5-value",
+      "type": "Paragraph",
+      "text": "$37.54",
+      "box": {
+        "x": 472,
+        "y": 412,
+        "width": 98,
+        "height": 28
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-5-trend",
+      "type": "Paragraph",
+      "text": "+1% vs last month",
+      "box": {
+        "x": 472,
+        "y": 461,
+        "width": 106,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-6-label",
+      "type": "Heading",
+      "text": "Quarterly target",
+      "box": {
+        "x": 880,
+        "y": 381,
+        "width": 121,
+        "height": 15
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card-6-track",
+      "type": "ProgressBar",
+      "state": {
+        "value": 68
+      },
+      "box": {
+        "x": 880,
+        "y": 426,
+        "width": 336,
+        "height": 12
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "card-6-note",
+      "type": "Paragraph",
+      "text": "68% of the quarter target",
+      "box": {
+        "x": 880,
+        "y": 461,
+        "width": 145,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "title",
+        "filters",
+        "stats"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "filters",
+      "type": "Form",
+      "children": [
+        "group-region",
+        "group-channel",
+        "group-period"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-region",
+      "type": "FormGroup",
+      "children": [
+        "label-region",
+        "region"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-channel",
+      "type": "FormGroup",
+      "children": [
+        "label-channel",
+        "channel"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-period",
+      "type": "FormGroup",
+      "children": [
+        "label-period",
+        "period"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "stats",
+      "type": "Grid",
+      "evidence": [
+        "six equal cards in two rows of three, 24 px gutters"
+      ],
+      "box": {
+        "x": 40,
+        "y": 178,
+        "width": 1200,
+        "height": 328
+      },
+      "children": [
+        "card-1",
+        "card-2",
+        "card-3",
+        "card-4",
+        "card-5",
+        "card-6"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "id": "card-1",
+      "type": "Card",
+      "box": {
+        "x": 40,
+        "y": 178,
+        "width": 384,
+        "height": 152
+      },
+      "children": [
+        "card-1-label",
+        "card-1-value",
+        "card-1-trend"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "card-2",
+      "type": "Card",
+      "box": {
+        "x": 448,
+        "y": 178,
+        "width": 384,
+        "height": 152
+      },
+      "children": [
+        "card-2-label",
+        "card-2-value",
+        "card-2-trend"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "card-3",
+      "type": "Card",
+      "box": {
+        "x": 856,
+        "y": 178,
+        "width": 384,
+        "height": 152
+      },
+      "children": [
+        "card-3-label",
+        "card-3-value",
+        "card-3-trend"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "card-4",
+      "type": "Card",
+      "box": {
+        "x": 40,
+        "y": 354,
+        "width": 384,
+        "height": 152
+      },
+      "children": [
+        "card-4-label",
+        "card-4-value",
+        "card-4-trend"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "card-5",
+      "type": "Card",
+      "box": {
+        "x": 448,
+        "y": 354,
+        "width": 384,
+        "height": 152
+      },
+      "children": [
+        "card-5-label",
+        "card-5-value",
+        "card-5-trend"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "card-6",
+      "type": "Card",
+      "box": {
+        "x": 856,
+        "y": 354,
+        "width": 384,
+        "height": 152
+      },
+      "children": [
+        "card-6-label",
+        "card-6-track",
+        "card-6-note"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "page",
+      "kind": "VerticalLayout",
+      "children": [
+        "title",
+        "filters",
+        "stats"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "container": "filters",
+      "kind": "HorizontalLayout",
+      "gap": 24,
+      "assertFrom": "US5"
+    },
+    {
+      "container": "stats",
+      "kind": "GridLayout",
+      "columns": 3,
+      "rows": 2,
+      "tracks": {
+        "columns": [
+          384,
+          384,
+          384
+        ],
+        "rows": [
+          152,
+          152
+        ],
+        "columnGap": 24,
+        "rowGap": 24
+      },
+      "assertFrom": "US5"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "stat-cards",
+      "members": [
+        "card-1",
+        "card-2",
+        "card-3",
+        "card-4",
+        "card-5"
+      ],
+      "outliers": [
+        "card-6"
+      ],
+      "commonGeometry": {
+        "width": 384,
+        "height": 152
+      },
+      "commonSpacing": 24,
+      "evidence": [
+        "five cards with the same children (label, value, trend), size, fill, border and radius",
+        "card-6 shares the size and the grid but differs materially: fill, border, radius and children"
+      ],
+      "assertFrom": "US10"
+    },
+    {
+      "id": "filter-fields",
+      "members": [
+        "region",
+        "channel",
+        "period"
+      ],
+      "outliers": [],
+      "commonGeometry": {
+        "width": 240,
+        "height": 38
+      },
+      "commonSpacing": 24,
+      "evidence": [
+        "three fields of the same size and style on one row, 24 px apart, each with a label above"
+      ],
+      "assertFrom": "US10"
+    }
+  ],
+  "tokens": {
+    "colors": [
+      {
+        "value": "#dee2e6",
+        "minUses": 5,
+        "evidence": "the stat cards' 1 px border"
+      },
+      {
+        "value": "#ced4da",
+        "minUses": 3,
+        "evidence": "the fields' 1 px border"
+      }
+    ],
+    "radii": [
+      {
+        "value": 12,
+        "minUses": 5
+      },
+      {
+        "value": 6,
+        "minUses": 3
+      }
+    ],
+    "controlHeights": [
+      {
+        "value": 38,
+        "minUses": 3
+      }
+    ],
+    "spacing": [
+      {
+        "value": 24,
+        "minUses": 3
+      }
+    ],
+    "notTokens": [
+      {
+        "kind": "radii",
+        "value": 0,
+        "reason": "used once, by the outlier card"
+      },
+      {
+        "kind": "colors",
+        "value": "#ffc107",
+        "reason": "the outlier's border and bar: twice, below the three uses a token needs"
+      }
+    ],
+    "assertFrom": "US10"
+  },
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

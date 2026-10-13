@@ -1,0 +1,25 @@
+{
+  // Alert (tasks.md T112; FR-074). A bar holding an icon mark followed by a single row of text, usually on a tinted fill.
+  // A tinted bar with a short word and no icon keeps the reading without confirming it. A search field looks the same (a
+  // mark at the left, one line, a fill): the label above it counts against an alert (its magnifier does not tell them apart:
+  // the feature also reads an alert's round icon as a ring). Evidence weights sum
+  // to 1.
+  "id": "alert",
+  "version": "1.0.0",
+  "target": "Alert",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "CompositeRegion", "Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "leadingIcon", "weight": 0.40 },
+    { "feature": "singleRowContent", "weight": 0.30 },
+    { "feature": "sharedBackground", "weight": 0.30 }
+  ],
+  "counterEvidence": [
+    { "feature": "labelAbove", "weight": 0.40 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "An alert: a tinted bar holding an icon and a line of text."
+}

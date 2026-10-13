@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>white-minimal-form</title>
+  <!--
+    Synthetic golden "white-minimal-form" (tasks.md T097; spec US3 Recognize White-on-White and Borderless Controls;
+    Golden Mock-up Test Matrix "White-on-white"). A white page holding a white card (no border, no shadow: invisible)
+    holding a minimalist form whose fields have no border and the card's own white fill:
+      - three labelled inputs (labels above): one holding a value, one empty (invisible but for its label), one holding a
+        value;
+      - one input with placeholder text and no label;
+      - a labelled textarea, empty and without a resize grip (invisible but for its label and the room it takes);
+      - a primary button as wide as the fields (the only drawn box);
+      - one ambiguous blank region: a field-sized gap in the column with no label and no text, which must not be forced
+        into a control (spec US3 scenario 5); it sits between the placeholder field and the text area's label, so the
+        whitespace under that label is the text area alone, ending one field spacing above the button (T104: below the
+        text area, a blank slot would make its white-on-white height unknowable).
+    Every element is a plain styled block on whole CSS px (no native widgets), so the render is crisp, measurable and
+    independent of platform themes. The mock-up is rendered once from this file with `uxc golden render` at 1x
+    (mockup.png) and 2x (mockup@2x.png) and committed; expected.json boxes are measured from the 1x render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    .card { position: absolute; left: 390px; top: 60px; width: 500px; height: 690px; background: #ffffff; }
+    .card > * { position: absolute; margin: 0; left: 40px; }
+    h1 { top: 40px; font-size: 24px; line-height: 28px; font-weight: 700; }
+    .label { font-size: 14px; line-height: 18px; font-weight: 600; color: #212529; }
+    .field {
+      width: 420px; height: 40px; padding: 0 12px; background: #ffffff;
+      font: 15px/40px Arial, Helvetica, sans-serif; color: #212529; white-space: nowrap; overflow: hidden;
+    }
+    .placeholder { color: #8a9099; }
+    .area { width: 420px; height: 100px; background: #ffffff; }
+    .button {
+      width: 420px; height: 44px; background: #0d6efd; color: #ffffff; border-radius: 6px; text-align: center;
+      font: 600 15px/44px Arial, Helvetica, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1 id="title">Create account</h1>
+
+    <div class="label" id="label-name" style="top: 100px;">Full name</div>
+    <div class="field" id="name" style="top: 124px;">Ada Lovelace</div>
+
+    <div class="label" id="label-email" style="top: 184px;">Email</div>
+    <div class="field" id="email" style="top: 208px;"></div>
+
+    <div class="label" id="label-company" style="top: 268px;">Company</div>
+    <div class="field" id="company" style="top: 292px;">Analytical Engines Ltd</div>
+
+    <div class="field placeholder" id="search" style="top: 356px;">Search projects</div>
+
+    <div id="blank" style="top: 416px; width: 420px; height: 40px;"></div>
+
+    <div class="label" id="label-about" style="top: 476px;">About you</div>
+    <div class="area" id="about" style="top: 500px;"></div>
+
+    <div class="button" id="submit" style="top: 612px;">Create account</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  // Radio button (tasks.md T087; spec FR-043, FR-058, US2 scenario 3). A small circle (required: circleLike and
+  // smallRelativeSize) with its label just to the right, repeated in a vertical or horizontal group of the same circles.
+  // A selected radio has a dot at its centre (state `selected` ⇐ centerDotPresent; FR-102/103). Evidence weights sum to 1.
+  //
+  // appliesTo includes IconRegion: the detector often reports a small control as an opaque icon region, whose roundness
+  // circleLike then judges from its pixels. A check glyph inside counts against it (that is a checkbox, which may also be
+  // drawn round). A large or textured circle is not small and so is never a candidate (an avatar; spec edge case).
+  //
+  // The group is judged by repetition alone: a horizontal group is no form column (alignedFormStructure), and small icon
+  // regions are not boxes for sameWidthAsSiblings. It counts twice at half weight: repeatedSibling for identical circles
+  // and sameSizeSiblings for aligned circles of the same size, selected or not.
+  "id": "radio-button",
+  "version": "1.2.0",
+  "target": "RadioButton",
+  "kind": "control",
+  "appliesTo": ["Circle", "Ellipse", "RoundedRectangle", "IconRegion"],
+  "requires": [{ "feature": "circleLike" }, { "feature": "smallRelativeSize" }],
+  "evidence": [
+    { "feature": "adjacentTextRight", "weight": 0.30 },
+    { "feature": "repeatedSibling", "weight": 0.15 },
+    { "feature": "sameSizeSiblings", "weight": 0.15 },
+    { "feature": "circleLike", "weight": 0.25 },
+    { "feature": "smallRelativeSize", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "checkGlyphInside", "weight": 0.30 },
+    { "feature": "indeterminateBar", "weight": 0.30 },
+    { "feature": "photographicTexture", "weight": 0.50 }
+  ],
+  "states": [
+    { "state": "selected", "when": { "feature": "centerDotPresent" } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A radio button: a small circle labelled to its right, one of a group; selected when it has a centre dot."
+}

@@ -1,0 +1,39 @@
+{
+  // List box, single- and multi-select (tasks.md T092; spec FR-218, FR-043). A box of option rows stacked at a regular
+  // pitch and left-aligned (required: optionRowsStacked, which scores two lines, a textarea's, 0), with rows on a
+  // selection highlight, a scrollbar at its right edge, and form context (a label above, an aligned form column).
+  // Evidence weights sum to 1: stacked rows with no highlight and no scrollbar stay below Confirmed (a list box or a
+  // textarea holding lines; spec edge case).
+  //
+  // Counter-evidence (FR-218): a select indicator at the right is a select, and a single line of text is a field, not a
+  // list.
+  //
+  // State `multiple` (FR-102/103) ⇐ two or more highlighted rows (rowSelectionHighlight with minRows 2); the options'
+  // text is read by the state evaluator's built-in selectedOptions (T084). appliesTo includes CompositeRegion (a box the
+  // detector kept whole with its rows) and Latent (a white-on-white list inferred by US3).
+  "id": "list-box",
+  "version": "1.0.0",
+  "target": "ListBox",
+  "kind": "control",
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "CompositeRegion", "Latent"],
+  "requires": [{ "feature": "optionRowsStacked" }],
+  "evidence": [
+    { "feature": "optionRowsStacked", "weight": 0.25 },
+    { "feature": "rowSelectionHighlight", "weight": 0.20 },
+    { "feature": "scrollbarAffordance", "weight": 0.15 },
+    { "feature": "visibleBoundary", "weight": 0.10 },
+    { "feature": "labelAbove", "weight": 0.15 },
+    { "feature": "alignedFormStructure", "weight": 0.10 },
+    { "feature": "multiLineGeometry", "weight": 0.05 }
+  ],
+  "counterEvidence": [
+    { "feature": "selectIndicatorRight", "weight": 0.40 },
+    { "feature": "singleTextLine", "weight": 0.30 }
+  ],
+  "states": [
+    { "state": "multiple", "when": { "feature": "rowSelectionHighlight", "params": { "minRows": 2 } } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A list box: a box of stacked option rows, some highlighted as selected, often with a scrollbar."
+}

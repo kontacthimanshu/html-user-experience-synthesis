@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Generation.Css: PXR-derived CSS rule model and emitter, consolidation, custom properties, source-map comments, positioning policy, raster region export, text effects (contracts/generated-output.md section 4).
+
+    Project references point only downward (plan.md, Structure Decision):
+    Core -> Ingestion -> Primitives -> Vom -> Spatial -> Text -> Grammar -> Containers -> Layout -> Semantic
+    -> Generation.{Bootstrap, Html, Css} -> Rendering -> Validation -> Correction -> Cli.
+    Shared build settings (determinism, warnings as errors, C# 14) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Generation.Css</RootNamespace>
+    <AssemblyName>Uxc.Generation.Css</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Uxc.Semantic\Uxc.Semantic.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PNG encoding of raster region crops; the repository's single pinned ImageSharp (see Uxc.Ingestion). -->
+    <PackageReference Include="SixLabors.ImageSharp" Version="[3.1.12]" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,26 @@
+{
+  // Accordion (tasks.md T112; FR-074, FR-102). Stacked headers each holding a disclosure chevron at the right, repeated.
+  // A single header keeps the reading without confirming it. Labelled form fields count against it (select fields stacked
+  // in a form carry chevrons at the right too). State openItem: an item's body is open under its header (all
+  // collapsed when not). Applies to inferred groups (T114). Evidence weights sum to 1.
+  "id": "accordion",
+  "version": "1.0.0",
+  "target": "Accordion",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "stackedChevronHeaders", "weight": 0.70 },
+    { "feature": "repeatedChildArrangement", "weight": 0.30 }
+  ],
+  "counterEvidence": [
+    { "feature": "labelledFieldCount", "weight": 0.50 }
+  ],
+  "states": [
+    { "state": "openItem", "when": { "feature": "openItem" } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "An accordion: stacked headers with chevrons, items open or collapsed."
+}

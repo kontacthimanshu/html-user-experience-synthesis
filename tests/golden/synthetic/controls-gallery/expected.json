@@ -1,0 +1,109 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'controls-gallery' (tasks.md T080; spec US2 Control Recognition). Boxes are in source pixels",
+    "of the 1x mockup.png and were MEASURED from it, as rendered from fixture.html by 'uxc golden render': controls = border boxes from the",
+    "fixture's whole-px layout (checked against the drawn edges); text, glyphs and icons = ink bounds scanned from the PNG. A control whose",
+    "only visible mark is its text (the link-style button, the link) has its ink box as its box. mockup@2x.png is the same page at device",
+    "scale 2 (every box x2) for the 1x/2x rule matrix. Matching uses IoU >= 0.7 (tasks.md T047). Before its 'assertFrom' story an item",
+    "only has to be preserved (present in the render with no missing-region hard-gate failure). Checkbox, radio and toggle captions are",
+    "recorded as each control's 'text' and 'labelBox'."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-06)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the state vocabulary (checked, indeterminate, selected, on, selectedValue, multiple), the button variants, the link-style button and the link as distinct types, the slider and progress boxes (track plus thumb; track only), and the decorative rectangle as an Unknown preserved region."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "mockup2x": { "file": "mockup@2x.png", "width": 2560, "height": 1600, "scaleFactor": 2, "sha256": "sha256:b88a201f8ba99391db6d14e5890ff3def6b26b726a30de342102b5cd10dbb47f" },
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:8c5f44c6014b0e2e32fe29f621a6270dcbb02ea1500846b18af56b2f3f6a3e83"
+  },
+  "controls": [
+    { "id": "inputs-title", "type": "Heading", "text": "Inputs", "box": { "x": 66, "y": 65, "width": 59, "height": 19 }, "assertFrom": "US1" },
+    { "id": "label-name", "type": "Label", "text": "Full name", "labelFor": "name", "box": { "x": 65, "y": 109, "width": 66, "height": 10 }, "assertFrom": "US1" },
+    { "id": "name", "type": "TextInput", "text": "Ada Lovelace", "box": { "x": 65, "y": 127, "width": 332, "height": 38 }, "valueBox": { "x": 77, "y": 141, "width": 86, "height": 10 }, "assertFrom": "US1" },
+    { "id": "label-password", "type": "Label", "text": "Password", "labelFor": "password", "box": { "x": 65, "y": 185, "width": 66, "height": 10 }, "assertFrom": "US1" },
+    { "id": "password", "type": "PasswordInput", "evidence": ["eight masked dots"], "box": { "x": 65, "y": 203, "width": 332, "height": 38 }, "valueBox": { "x": 78, "y": 220, "width": 64, "height": 4 }, "assertFrom": "US2" },
+    { "id": "label-search", "type": "Label", "text": "Search", "labelFor": "search", "box": { "x": 66, "y": 261, "width": 46, "height": 10 }, "assertFrom": "US1" },
+    { "id": "search", "type": "SearchInput", "placeholder": "Search projects", "evidence": ["magnifier icon left of placeholder text"], "box": { "x": 65, "y": 279, "width": 332, "height": 38 }, "iconBox": { "x": 79, "y": 292, "width": 14, "height": 14 }, "valueBox": { "x": 102, "y": 293, "width": 98, "height": 13 }, "assertFrom": "US2" },
+    { "id": "label-quantity", "type": "Label", "text": "Quantity", "labelFor": "quantity", "box": { "x": 65, "y": 337, "width": 57, "height": 13 }, "assertFrom": "US1" },
+    { "id": "quantity", "type": "NumericInput", "text": "3", "evidence": ["up/down spinner at the right"], "box": { "x": 65, "y": 355, "width": 332, "height": 38 }, "valueBox": { "x": 78, "y": 369, "width": 8, "height": 10 }, "spinnerBox": { "x": 379, "y": 365, "width": 10, "height": 18 }, "assertFrom": "US2" },
+    { "id": "label-notes", "type": "Label", "text": "Notes", "labelFor": "notes", "box": { "x": 65, "y": 413, "width": 39, "height": 10 }, "assertFrom": "US1" },
+    { "id": "notes", "type": "TextArea", "text": "First line of notes\nSecond line", "evidence": ["two text lines", "resize grip bottom-right"], "box": { "x": 65, "y": 431, "width": 332, "height": 110 }, "valueBox": { "x": 78, "y": 445, "width": 107, "height": 30 }, "resizeBox": { "x": 387, "y": 531, "width": 9, "height": 9 }, "assertFrom": "US2" },
+    { "id": "decor", "type": "Unknown", "role": "decorative", "evidence": ["bare filled rectangle: no border, no text, no context"], "box": { "x": 65, "y": 581, "width": 160, "height": 80 }, "assertFrom": "US2" },
+
+    { "id": "buttons-title", "type": "Heading", "text": "Buttons", "box": { "x": 476, "y": 65, "width": 74, "height": 15 }, "assertFrom": "US1" },
+    { "id": "primary", "type": "Button", "text": "Save", "variant": "primary", "box": { "x": 475, "y": 105, "width": 96, "height": 38 }, "textBox": { "x": 508, "y": 119, "width": 32, "height": 10 }, "assertFrom": "US2" },
+    { "id": "secondary", "type": "Button", "text": "Discard", "variant": "secondary", "box": { "x": 583, "y": 105, "width": 108, "height": 38 }, "textBox": { "x": 612, "y": 119, "width": 50, "height": 10 }, "assertFrom": "US2" },
+    { "id": "danger", "type": "Button", "text": "Delete", "variant": "danger", "box": { "x": 703, "y": 105, "width": 88, "height": 38 }, "textBox": { "x": 726, "y": 119, "width": 42, "height": 10 }, "assertFrom": "US2" },
+    { "id": "outlined", "type": "Button", "text": "Preview", "variant": "outlined", "box": { "x": 475, "y": 159, "width": 104, "height": 38 }, "textBox": { "x": 501, "y": 173, "width": 53, "height": 10 }, "assertFrom": "US2" },
+    { "id": "icon-only", "type": "Button", "variant": "icon-only", "evidence": ["bordered square with a plus glyph, no text"], "box": { "x": 591, "y": 159, "width": 38, "height": 38 }, "iconBox": { "x": 604, "y": 172, "width": 12, "height": 12 }, "assertFrom": "US2" },
+    { "id": "link-button", "type": "Button", "text": "Learn more", "variant": "link-style", "evidence": ["blue text in a button row, no underline, no visible box"], "box": { "x": 654, "y": 173, "width": 71, "height": 10 }, "assertFrom": "US2" },
+
+    { "id": "lists-title", "type": "Heading", "text": "Lists", "box": { "x": 476, "y": 227, "width": 45, "height": 15 }, "assertFrom": "US1" },
+    { "id": "label-size", "type": "Label", "text": "Size", "labelFor": "size", "box": { "x": 476, "y": 267, "width": 27, "height": 10 }, "assertFrom": "US1" },
+    { "id": "size", "type": "ListBox", "state": { "selected": ["Medium"] }, "evidence": ["four stacked rows", "one highlighted row", "scrollbar"], "box": { "x": 475, "y": 285, "width": 160, "height": 114 },
+      "rowBoxes": [
+        { "text": "Small", "box": { "x": 486, "y": 295, "width": 35, "height": 10 } },
+        { "text": "Medium", "box": { "x": 486, "y": 323, "width": 50, "height": 10 } },
+        { "text": "Large", "box": { "x": 486, "y": 351, "width": 36, "height": 13 } },
+        { "text": "X-Large", "box": { "x": 485, "y": 379, "width": 51, "height": 13 } }
+      ], "assertFrom": "US2" },
+    { "id": "label-colours", "type": "Label", "text": "Colours", "labelFor": "colours", "box": { "x": 647, "y": 267, "width": 53, "height": 10 }, "assertFrom": "US1" },
+    { "id": "colours", "type": "ListBox", "state": { "selected": ["Green", "Blue"], "multiple": true }, "evidence": ["four stacked rows", "two highlighted rows", "scrollbar"], "box": { "x": 647, "y": 285, "width": 160, "height": 114 },
+      "rowBoxes": [
+        { "text": "Red", "box": { "x": 658, "y": 295, "width": 26, "height": 10 } },
+        { "text": "Green", "box": { "x": 658, "y": 323, "width": 39, "height": 10 } },
+        { "text": "Blue", "box": { "x": 659, "y": 351, "width": 27, "height": 10 } },
+        { "text": "Yellow", "box": { "x": 657, "y": 379, "width": 42, "height": 10 } }
+      ], "assertFrom": "US2" },
+    { "id": "label-country", "type": "Label", "text": "Country", "labelFor": "country", "box": { "x": 475, "y": 437, "width": 54, "height": 13 }, "assertFrom": "US1" },
+    { "id": "country", "type": "Select", "state": { "selectedValue": "Germany" }, "evidence": ["input-like body", "chevron at the right"], "box": { "x": 475, "y": 455, "width": 332, "height": 38 }, "valueBox": { "x": 488, "y": 469, "width": 58, "height": 13 }, "chevronBox": { "x": 780, "y": 472, "width": 12, "height": 8 }, "assertFrom": "US2" },
+
+    { "id": "choices-title", "type": "Heading", "text": "Choices", "box": { "x": 885, "y": 65, "width": 78, "height": 15 }, "assertFrom": "US1" },
+    { "id": "check-email", "type": "Checkbox", "text": "Email me", "state": { "checked": true }, "box": { "x": 885, "y": 106, "width": 16, "height": 16 }, "labelBox": { "x": 911, "y": 109, "width": 58, "height": 10 }, "assertFrom": "US2" },
+    { "id": "check-sms", "type": "Checkbox", "text": "Text me", "state": { "checked": false }, "box": { "x": 885, "y": 136, "width": 16, "height": 16 }, "labelBox": { "x": 911, "y": 139, "width": 49, "height": 10 }, "assertFrom": "US2" },
+    { "id": "check-all", "type": "Checkbox", "text": "All notifications", "state": { "indeterminate": true }, "box": { "x": 885, "y": 166, "width": 16, "height": 16 }, "labelBox": { "x": 910, "y": 169, "width": 95, "height": 10 }, "assertFrom": "US2" },
+    { "id": "radio-monthly", "type": "RadioButton", "text": "Monthly", "group": "billing", "state": { "selected": true }, "box": { "x": 885, "y": 214, "width": 16, "height": 16 }, "labelBox": { "x": 911, "y": 217, "width": 49, "height": 13 }, "assertFrom": "US2" },
+    { "id": "radio-yearly", "type": "RadioButton", "text": "Yearly", "group": "billing", "state": { "selected": false }, "box": { "x": 885, "y": 244, "width": 16, "height": 16 }, "labelBox": { "x": 910, "y": 247, "width": 40, "height": 13 }, "assertFrom": "US2" },
+    { "id": "radio-light", "type": "RadioButton", "text": "Light", "group": "theme", "state": { "selected": true }, "box": { "x": 885, "y": 292, "width": 16, "height": 16 }, "labelBox": { "x": 911, "y": 295, "width": 31, "height": 13 }, "assertFrom": "US2" },
+    { "id": "radio-dark", "type": "RadioButton", "text": "Dark", "group": "theme", "state": { "selected": false }, "box": { "x": 981, "y": 292, "width": 16, "height": 16 }, "labelBox": { "x": 1007, "y": 295, "width": 30, "height": 10 }, "assertFrom": "US2" },
+    { "id": "toggle-wifi", "type": "Toggle", "text": "Wi-Fi", "state": { "on": true }, "box": { "x": 885, "y": 340, "width": 34, "height": 18 }, "labelBox": { "x": 929, "y": 344, "width": 33, "height": 10 }, "assertFrom": "US2" },
+    { "id": "toggle-bluetooth", "type": "Toggle", "text": "Bluetooth", "state": { "on": false }, "box": { "x": 885, "y": 374, "width": 34, "height": 18 }, "labelBox": { "x": 929, "y": 378, "width": 59, "height": 10 }, "assertFrom": "US2" },
+    { "id": "label-volume", "type": "Label", "text": "Volume", "labelFor": "volume", "box": { "x": 884, "y": 427, "width": 51, "height": 10 }, "assertFrom": "US1" },
+    { "id": "volume", "type": "Slider", "evidence": ["long thin track", "round thumb at 60 %", "filled portion left of the thumb"], "box": { "x": 885, "y": 446, "width": 260, "height": 20 }, "trackBox": { "x": 885, "y": 453, "width": 260, "height": 6 }, "thumbBox": { "x": 1031, "y": 446, "width": 20, "height": 20 }, "assertFrom": "US2" },
+    { "id": "label-upload", "type": "Label", "text": "Upload", "labelFor": "upload", "box": { "x": 885, "y": 491, "width": 47, "height": 13 }, "assertFrom": "US1" },
+    { "id": "upload", "type": "ProgressBar", "evidence": ["rounded track, 40 % filled, no thumb"], "box": { "x": 885, "y": 511, "width": 260, "height": 12 }, "fillBox": { "x": 885, "y": 511, "width": 104, "height": 12 }, "assertFrom": "US2" },
+    { "id": "badge", "type": "Badge", "text": "New", "box": { "x": 885, "y": 553, "width": 45, "height": 22 }, "textBox": { "x": 895, "y": 559, "width": 26, "height": 9 }, "assertFrom": "US2" },
+    { "id": "docs", "type": "Link", "text": "View documentation", "evidence": ["blue underlined text"], "box": { "x": 884, "y": 607, "width": 127, "height": 12 }, "assertFrom": "US2" }
+  ],
+  "containers": [
+    { "id": "page", "type": "Page", "box": { "x": 0, "y": 0, "width": 1280, "height": 800 }, "children": ["inputs", "buttons", "choices"], "assertFrom": "US1" },
+    { "id": "inputs", "type": "Panel", "box": { "x": 40, "y": 40, "width": 380, "height": 720 }, "title": "inputs-title",
+      "children": ["inputs-title", "label-name", "name", "label-password", "password", "label-search", "search", "label-quantity", "quantity", "label-notes", "notes", "decor"], "assertFrom": "US4" },
+    { "id": "buttons", "type": "Panel", "box": { "x": 450, "y": 40, "width": 380, "height": 720 }, "title": "buttons-title",
+      "children": ["buttons-title", "primary", "secondary", "danger", "outlined", "icon-only", "link-button", "lists-title", "label-size", "size", "label-colours", "colours", "label-country", "country"], "assertFrom": "US4" },
+    { "id": "choices", "type": "Panel", "box": { "x": 860, "y": 40, "width": 380, "height": 720 }, "title": "choices-title",
+      "children": ["choices-title", "check-email", "check-sms", "check-all", "radio-monthly", "radio-yearly", "radio-light", "radio-dark", "toggle-wifi", "toggle-bluetooth", "label-volume", "volume", "label-upload", "upload", "badge", "docs"], "assertFrom": "US4" }
+  ],
+  "layouts": [
+    { "id": "panels-row", "kind": "HorizontalLayout", "children": ["inputs", "buttons", "choices"], "assertFrom": "US1" },
+    { "id": "button-row-1", "kind": "HorizontalLayout", "children": ["primary", "secondary", "danger"], "assertFrom": "US5" },
+    { "id": "button-row-2", "kind": "HorizontalLayout", "children": ["outlined", "icon-only", "link-button"], "assertFrom": "US5" },
+    { "id": "list-row", "kind": "HorizontalLayout", "children": ["size", "colours"], "assertFrom": "US5" },
+    { "id": "billing-group", "kind": "VerticalLayout", "children": ["radio-monthly", "radio-yearly"], "assertFrom": "US5" },
+    { "id": "theme-group", "kind": "HorizontalLayout", "children": ["radio-light", "radio-dark"], "assertFrom": "US5" }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": { "missingRegion": 0.0 }
+  }
+}

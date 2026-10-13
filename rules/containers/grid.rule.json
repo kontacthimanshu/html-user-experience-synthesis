@@ -1,0 +1,25 @@
+{
+  // Grid (tasks.md T113; FR-107–FR-109). Equal cells (cards) in rows and columns aligned row to row (required: rowColumnGrid
+  // from 0.6, so ragged rows are no grid), repeated, set apart by whitespace. A header row or striped rows make it a table:
+  // a table keeps the grid reading without confirming it (spec edge case "table resembles CSS grid"). Applies to inferred
+  // groups (T114). Evidence weights sum to 1.
+  "id": "grid",
+  "version": "1.0.0",
+  "target": "Grid",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "containsChildRegions" }, { "feature": "rowColumnGrid", "min": 0.6 }],
+  "evidence": [
+    { "feature": "rowColumnGrid", "weight": 0.50 },
+    { "feature": "repeatedChildArrangement", "weight": 0.30 },
+    { "feature": "whitespaceEnclosure", "weight": 0.20 }
+  ],
+  "counterEvidence": [
+    { "feature": "headerRowDistinct", "weight": 0.30 },
+    { "feature": "stripedRows", "weight": 0.20 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A grid: equal cells in aligned rows and columns."
+}

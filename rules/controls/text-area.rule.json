@@ -1,0 +1,35 @@
+{
+  // Multi-line text area (tasks.md T085; spec FR-043, FR-055). A text area is a field box several lines tall, wider than
+  // tall, usually labelled above and lined up with the form's other fields, padded like a control, often with a resize
+  // grip in its bottom-right corner. Evidence weights sum to 1; no single characteristic decides (FR-044).
+  //
+  // Counter-evidence: control-like boxes inside it (a card of inputs, a list box's highlighted rows) make it a container
+  // or a list; stacked option rows with a selection highlight make it a list box (FR-218). Centred content is not counted
+  // against it: a resize grip is often detected as a small text mark in the corner, which makes any content look centred;
+  // a tall box with one centred word stays below Confirmed without it, lacking the grip and the form evidence.
+  //
+  // appliesTo includes Latent: a white-on-white text area is inferred by US3 and then classified here.
+  "id": "text-area",
+  "version": "1.0.0",
+  "target": "TextArea",
+  "kind": "control",
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "Latent"],
+  "evidence": [
+    { "feature": "multiLineGeometry", "weight": 0.25 },
+    { "feature": "aspectRatio", "weight": 0.10, "params": { "min": 1.5 } },
+    { "feature": "visibleBoundary", "weight": 0.10 },
+    { "feature": "labelAbove", "weight": 0.15 },
+    { "feature": "alignedFormStructure", "weight": 0.10 },
+    { "feature": "resizeAffordance", "weight": 0.15 },
+    { "feature": "sameWidthAsSiblings", "weight": 0.10 },
+    { "feature": "expectedPadding", "weight": 0.05 }
+  ],
+  "counterEvidence": [
+    { "feature": "containsChildControls", "weight": 0.40 },
+    { "feature": "optionRowsStacked", "weight": 0.25 },
+    { "feature": "rowSelectionHighlight", "weight": 0.25 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A multi-line text field: a box several lines tall, usually labelled above, often with a resize grip."
+}

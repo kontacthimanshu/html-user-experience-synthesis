@@ -1,0 +1,602 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'styled-text-gallery' (tasks.md T181; spec US15 Preserve Styled Non-Interactive Text Semantics).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us15_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the tags, chip and status pills as Tag/StatusLabel (never buttons), the × glyph as the chip's only button named \"Remove Berlin\", \"Approve\" as the only other button, the eyebrow as EyebrowText (FEATURED), the ribbon as a rotated overlay Ribbon, DRAFT as decorative text hidden from assistive technology, the caption as text (not a link), and each recorded text effect reproduced in CSS or raster-preserved with a reported reason."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:ee80d6d25d25c8213e3f4b04c5ecd4382d486678a82bbe036090c201fa0cf678"
+  },
+  "controls": [
+    {
+      "id": "hero",
+      "type": "Heading",
+      "text": "Welcome back",
+      "headingLevel": 1,
+      "textEffects": {
+        "shadow": {
+          "dx": 2,
+          "dy": 2,
+          "blur": 4,
+          "color": "#00000059"
+        }
+      },
+      "evidence": [
+        "largest text on the page",
+        "text-shadow 2px 2px 4px"
+      ],
+      "box": {
+        "x": 94,
+        "y": 38,
+        "width": 285,
+        "height": 39
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "watermark",
+      "type": "DecorativeText",
+      "text": "DRAFT",
+      "ariaHidden": true,
+      "evidence": [
+        "120 px letters at contrast ~1.1:1 on white: decorative, hidden from assistive technology (FR-216)"
+      ],
+      "box": {
+        "x": 805,
+        "y": 55,
+        "width": 398,
+        "height": 86
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "sidebar-text",
+      "type": "Paragraph",
+      "text": "Collections",
+      "notType": [
+        "Label",
+        "Heading"
+      ],
+      "textEffects": {
+        "writingMode": "vertical-rl"
+      },
+      "evidence": [
+        "glyphs stacked top to bottom, rotated 90°"
+      ],
+      "box": {
+        "x": 36,
+        "y": 181,
+        "width": 13,
+        "height": 79
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "eyebrow",
+      "type": "EyebrowText",
+      "text": "FEATURED",
+      "precedes": "heading",
+      "textEffects": {
+        "uppercase": true
+      },
+      "evidence": [
+        "small spaced capitals directly above the heading; emitted as displayed (FR-217), never a heading"
+      ],
+      "box": {
+        "x": 120,
+        "y": 139,
+        "width": 75,
+        "height": 9
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "heading",
+      "type": "Heading",
+      "text": "Summer collection",
+      "box": {
+        "x": 120,
+        "y": 161,
+        "width": 196,
+        "height": 16
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "tag-design",
+      "type": "Tag",
+      "text": "Design",
+      "interactive": false,
+      "style": {
+        "fill": "#e7f1ff",
+        "color": "#0a58ca",
+        "radius": 12
+      },
+      "evidence": [
+        "short pill repeated with varied non-action wording in a card body (FR-211)"
+      ],
+      "box": {
+        "x": 120,
+        "y": 200,
+        "width": 72,
+        "height": 24
+      },
+      "textBox": {
+        "x": 136,
+        "y": 206,
+        "width": 40,
+        "height": 13
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "tag-research",
+      "type": "Tag",
+      "text": "Research",
+      "interactive": false,
+      "style": {
+        "fill": "#e7f1ff",
+        "color": "#0a58ca",
+        "radius": 12
+      },
+      "evidence": [
+        "short pill repeated with varied non-action wording in a card body (FR-211)"
+      ],
+      "box": {
+        "x": 200,
+        "y": 200,
+        "width": 84,
+        "height": 24
+      },
+      "textBox": {
+        "x": 215,
+        "y": 206,
+        "width": 55,
+        "height": 10
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "tag-remote",
+      "type": "Tag",
+      "text": "Remote",
+      "interactive": false,
+      "style": {
+        "fill": "#e7f1ff",
+        "color": "#0a58ca",
+        "radius": 12
+      },
+      "evidence": [
+        "short pill repeated with varied non-action wording in a card body (FR-211)"
+      ],
+      "box": {
+        "x": 292,
+        "y": 200,
+        "width": 76,
+        "height": 24
+      },
+      "textBox": {
+        "x": 308,
+        "y": 206,
+        "width": 45,
+        "height": 10
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "chip",
+      "type": "Tag",
+      "text": "Berlin",
+      "interactive": false,
+      "dismiss": "chip-dismiss",
+      "evidence": [
+        "a pill holding a word and a dismiss glyph: the text stays non-interactive (FR-213)"
+      ],
+      "box": {
+        "x": 120,
+        "y": 236,
+        "width": 92,
+        "height": 24
+      },
+      "textBox": {
+        "x": 132,
+        "y": 242,
+        "width": 33,
+        "height": 10
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "chip-dismiss",
+      "type": "Button",
+      "accessibleName": "Remove Berlin",
+      "role": "dismiss",
+      "insideOf": "chip",
+      "evidence": [
+        "the × glyph inside the chip: the chip's only button, named \"Remove Berlin\" (FR-213)"
+      ],
+      "box": {
+        "x": 190,
+        "y": 244,
+        "width": 8,
+        "height": 7
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "old-price",
+      "type": "Paragraph",
+      "text": "$120",
+      "textEffects": {
+        "decoration": [
+          "line-through"
+        ]
+      },
+      "evidence": [
+        "a line through the glyphs, beside the sale price"
+      ],
+      "box": {
+        "x": 120,
+        "y": 282,
+        "width": 36,
+        "height": 14
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "sale-price",
+      "type": "Paragraph",
+      "text": "$89",
+      "box": {
+        "x": 176,
+        "y": 281,
+        "width": 33,
+        "height": 18
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "caption",
+      "type": "Paragraph",
+      "text": "Terms apply to all bookings",
+      "notType": [
+        "Link",
+        "Button"
+      ],
+      "textEffects": {
+        "decoration": [
+          "underline"
+        ]
+      },
+      "evidence": [
+        "underlined and link-coloured, but a caption: no link target, emitted as text (FR-210)"
+      ],
+      "box": {
+        "x": 120,
+        "y": 319,
+        "width": 157,
+        "height": 13
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "approve",
+      "type": "Button",
+      "text": "Approve",
+      "interactive": true,
+      "looksLike": "status-1042",
+      "evidence": [
+        "styled exactly like the \"Approved\" pill, but an action word in the card footer (FR-211)"
+      ],
+      "box": {
+        "x": 120,
+        "y": 368,
+        "width": 88,
+        "height": 28
+      },
+      "textBox": {
+        "x": 137,
+        "y": 376,
+        "width": 54,
+        "height": 13
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "ribbon",
+      "type": "Ribbon",
+      "text": "NEW",
+      "overlay": true,
+      "interactive": false,
+      "textEffects": {
+        "rotation": 45
+      },
+      "evidence": [
+        "a band rotated 45° across the card corner: an overlay, the card keeps its flow layout (US15 scenario 7)"
+      ],
+      "box": {
+        "x": 550,
+        "y": 113,
+        "width": 85,
+        "height": 85
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "status-1042",
+      "type": "StatusLabel",
+      "text": "Approved",
+      "interactive": false,
+      "evidence": [
+        "pills in the table's status column with varied non-action wording (FR-211)"
+      ],
+      "box": {
+        "x": 476,
+        "y": 492,
+        "width": 88,
+        "height": 28
+      },
+      "textBox": {
+        "x": 489,
+        "y": 500,
+        "width": 61,
+        "height": 13
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "status-1043",
+      "type": "StatusLabel",
+      "text": "Pending",
+      "interactive": false,
+      "evidence": [
+        "pills in the table's status column with varied non-action wording (FR-211)"
+      ],
+      "box": {
+        "x": 476,
+        "y": 530,
+        "width": 88,
+        "height": 28
+      },
+      "textBox": {
+        "x": 495,
+        "y": 538,
+        "width": 51,
+        "height": 13
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "status-1044",
+      "type": "StatusLabel",
+      "text": "Archived",
+      "interactive": false,
+      "evidence": [
+        "pills in the table's status column with varied non-action wording (FR-211)"
+      ],
+      "box": {
+        "x": 476,
+        "y": 568,
+        "width": 88,
+        "height": 28
+      },
+      "textBox": {
+        "x": 492,
+        "y": 576,
+        "width": 56,
+        "height": 10
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "gradient",
+      "type": "Heading",
+      "text": "Gradient title",
+      "textEffects": {
+        "gradientFill": {
+          "angle": 90,
+          "stops": [
+            "#6f42c1",
+            "#d63384"
+          ]
+        }
+      },
+      "evidence": [
+        "glyphs filled with a left-to-right purple-to-pink gradient"
+      ],
+      "box": {
+        "x": 701,
+        "y": 243,
+        "width": 269,
+        "height": 32
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "outlined",
+      "type": "Heading",
+      "text": "Outlined",
+      "textEffects": {
+        "stroke": {
+          "width": 2,
+          "color": "#212529"
+        }
+      },
+      "evidence": [
+        "transparent glyphs with a 2 px dark outline"
+      ],
+      "box": {
+        "x": 700,
+        "y": 329,
+        "width": 239,
+        "height": 41
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "newsletter",
+      "type": "Heading",
+      "text": "Newsletter",
+      "notLabelFor": "newsletter-email",
+      "evidence": [
+        "bold 20 px text directly above the input: it ranks as a section heading, so it is not the label of the input (FR-215)"
+      ],
+      "box": {
+        "x": 701,
+        "y": 437,
+        "width": 101,
+        "height": 15
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "newsletter-email",
+      "type": "TextInput",
+      "placeholder": "you@example.com",
+      "label": null,
+      "evidence": [
+        "a bordered field with placeholder text and no label of its own"
+      ],
+      "box": {
+        "x": 700,
+        "y": 466,
+        "width": 360,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 713,
+        "y": 479,
+        "width": 128,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "subscribe",
+      "type": "Button",
+      "text": "Subscribe",
+      "variant": "primary",
+      "box": {
+        "x": 700,
+        "y": 520,
+        "width": 120,
+        "height": 38
+      },
+      "textBox": {
+        "x": 725,
+        "y": 533,
+        "width": 71,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "sidebar-text",
+        "hero",
+        "watermark",
+        "card",
+        "orders",
+        "gradient",
+        "outlined",
+        "newsletter",
+        "newsletter-email",
+        "subscribe"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card",
+      "type": "Card",
+      "evidence": [
+        "1 px #dee2e6 border, radius 8 px",
+        "a footer rule above the button"
+      ],
+      "box": {
+        "x": 96,
+        "y": 112,
+        "width": 540,
+        "height": 300
+      },
+      "children": [
+        "eyebrow",
+        "heading",
+        "tag-design",
+        "tag-research",
+        "tag-remote",
+        "chip",
+        "old-price",
+        "sale-price",
+        "caption",
+        "approve",
+        "ribbon"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "orders",
+      "type": "Table",
+      "evidence": [
+        "a header row and three rows in three columns; the status column holds pills"
+      ],
+      "box": {
+        "x": 96,
+        "y": 440,
+        "width": 540,
+        "height": 168
+      },
+      "children": [
+        "status-1042",
+        "status-1043",
+        "status-1044"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "card",
+      "kind": "AbsoluteOverlayLayout",
+      "children": [
+        "ribbon"
+      ],
+      "overlayOnly": true,
+      "assertFrom": "US15",
+      "evidence": [
+        "only the ribbon is an overlay; the card's other children keep their flow layout"
+      ]
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

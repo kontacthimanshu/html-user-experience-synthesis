@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Ingestion: Image to PixelMatrix (cssimg decoder plus the WEBP/BMP/GIF/TIFF adapter) to PXR, and direct PXR input (research R-001, R-003, R-004).
+
+    Project references point only downward (plan.md, Structure Decision):
+    Core -> Ingestion -> Primitives -> Vom -> Spatial -> Text -> Grammar -> Containers -> Layout -> Semantic
+    -> Generation.{Bootstrap, Html, Css} -> Rendering -> Validation -> Correction -> Cli.
+    Shared build settings (determinism, warnings as errors, C# 14) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Ingestion</RootNamespace>
+    <AssemblyName>Uxc.Ingestion</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Uxc.Core\Uxc.Core.csproj" />
+    <ProjectReference Include="..\..\external\cssimg\src\Cssimg.Core\Cssimg.Core.csproj" />
+    <ProjectReference Include="..\..\external\cssimg\src\Cssimg.Pxr\Cssimg.Pxr.csproj" />
+    <ProjectReference Include="..\..\external\cssimg\src\Cssimg.Decoding\Cssimg.Decoding.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The same exact pin as Cssimg.Decoding (research R-003): the WEBP/BMP/GIF/TIFF adapter must decode
+         with the very library version that decides PNG/JPEG pixels, and that version is recorded in
+         every adapter matrix's decoderVersion. Bracket notation means "exactly", not "at least". -->
+    <PackageReference Include="SixLabors.ImageSharp" Version="[3.1.12]" />
+  </ItemGroup>
+
+  <!--
+    The cssimg commit and repository URL, embedded as AssemblyMetadata("CssimgCommit"/"CssimgRepository") so
+    every PXRDocument and run manifest can name the exact converter that produced it (FR-008, FR-187;
+    data-model §3). They are read from git's files, not by running git, so a build needs no git on PATH:
+
+      external/cssimg/.git   either a directory or (for a submodule) a "gitdir: <path>" file
+      <gitdir>/HEAD          a commit hash, or "ref: refs/heads/<branch>" resolved through the ref
+                             file or packed-refs
+
+    The value is what is actually checked out and compiled, which is what the artefacts must record. A
+    build without git metadata (e.g. a source export) can pass -p:CssimgCommit=<40-hex> explicitly.
+  -->
+  <PropertyGroup Condition="'$(CssimgCommit)' == ''">
+    <_CssimgDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\external\cssimg'))</_CssimgDir>
+    <_CssimgDotGit>$([System.IO.Path]::Combine('$(_CssimgDir)', '.git'))</_CssimgDotGit>
+    <_CssimgGitDir Condition="Exists('$(_CssimgDotGit)\HEAD')">$(_CssimgDotGit)</_CssimgGitDir>
+    <_CssimgGitDir Condition="'$(_CssimgGitDir)' == '' And Exists('$(_CssimgDotGit)')">$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(_CssimgDir)', $([System.IO.File]::ReadAllText('$(_CssimgDotGit)').Replace('gitdir:', '').Trim())))))</_CssimgGitDir>
+    <_CssimgHead Condition="'$(_CssimgGitDir)' != '' And Exists('$(_CssimgGitDir)\HEAD')">$([System.IO.File]::ReadAllText('$(_CssimgGitDir)\HEAD').Trim())</_CssimgHead>
+    <_CssimgRef Condition="$(_CssimgHead.StartsWith('ref:'))">$(_CssimgHead.Substring(4).Trim())</_CssimgRef>
+    <CssimgCommit Condition="'$(_CssimgRef)' == ''">$(_CssimgHead)</CssimgCommit>
+    <CssimgCommit Condition="'$(_CssimgRef)' != '' And Exists('$(_CssimgGitDir)\$(_CssimgRef)')">$([System.IO.File]::ReadAllText('$(_CssimgGitDir)\$(_CssimgRef)').Trim())</CssimgCommit>
+    <CssimgCommit Condition="'$(_CssimgRef)' != '' And '$(CssimgCommit)' == '' And Exists('$(_CssimgGitDir)\packed-refs')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_CssimgGitDir)\packed-refs')), '([0-9a-f]{40}) $(_CssimgRef)\r?\n').Groups[1].Value)</CssimgCommit>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(CssimgRepository)' == '' And Exists('$(MSBuildThisFileDirectory)..\..\.gitmodules')">
+    <CssimgRepository>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\.gitmodules')), 'path\s*=\s*external/cssimg\s+url\s*=\s*(\S+)').Groups[1].Value)</CssimgRepository>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>CssimgCommit</_Parameter1>
+      <_Parameter2>$(CssimgCommit)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>CssimgRepository</_Parameter1>
+      <_Parameter2>$(CssimgRepository)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <Target Name="ValidateCssimgCommit" BeforeTargets="CoreCompile">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(CssimgCommit)', '^[0-9a-f]{40}$'))"
+           Text="Could not determine the cssimg commit (found '$(CssimgCommit)'). Required: a 40-hex commit read from external/cssimg's git metadata. Instead: run 'git submodule update --init', or pass -p:CssimgCommit=&lt;commit&gt;." />
+    <Error Condition="'$(CssimgRepository)' == ''"
+           Text="Could not read the cssimg repository URL from .gitmodules. Instead: pass -p:CssimgRepository=&lt;url&gt;." />
+  </Target>
+
+</Project>

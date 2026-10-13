@@ -1,0 +1,33 @@
+{
+  // Search input (tasks.md T086; spec FR-043, FR-056). A text input with a magnifier at its left, often followed by a muted
+  // placeholder hint: the text-input evidence, scaled to leave room for the distinguishing features. The magnifier is
+  // required, so a plain input (or one with an icon elsewhere) never gets a search candidate. Its priority is above
+  // text-input's; text-input counts the magnifier against itself, so the two readings never sit within the ambiguity
+  // margin. Evidence weights sum to 1.
+  "id": "search-input",
+  "version": "1.1.0",
+  "target": "SearchInput",
+  "kind": "control",
+  "priority": 10,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "Latent"],
+  "requires": [{ "feature": "magnifierIconLeft" }],
+  "evidence": [
+    { "feature": "magnifierIconLeft", "weight": 0.25 },
+    { "feature": "placeholderLikeText", "weight": 0.10 },
+    { "feature": "singleLineHeight", "weight": 0.10 },
+    { "feature": "visibleBoundary", "weight": 0.10 },
+    { "feature": "labelAbove", "weight": 0.15 },
+    { "feature": "alignedFormStructure", "weight": 0.15 },
+    { "feature": "repeatedSibling", "weight": 0.05 },
+    { "feature": "expectedPadding", "weight": 0.10 }
+  ],
+  "counterEvidence": [
+    { "feature": "centeredContent", "weight": 0.20 }
+  ],
+  "states": [
+    { "state": "placeholder", "when": { "feature": "placeholderLikeText", "min": 0.6 } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A search field: a single-line text input with a magnifier at its left, often with a muted placeholder."
+}

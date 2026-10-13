@@ -1,0 +1,23 @@
+{
+  // Baseline label (tasks.md T065; spec FR-104, FR-215). A label is a short, body-sized, single line placed directly
+  // above a control (left-aligned) or just before it. Proximity to a control is the strongest evidence: label-sized text
+  // attached to nothing stays at most Probable. Text drawn inside a control (a value, placeholder or caption) is never
+  // a label. Text rules are non-interactive (research R-021). Evidence weights sum to 1.
+  "id": "label",
+  "version": "1.0.0",
+  "target": "Label",
+  "kind": "text",
+  "appliesTo": ["TextRegion"],
+  "evidence": [
+    { "feature": "labelsControl", "weight": 0.45 },
+    { "feature": "shortText", "weight": 0.25 },
+    { "feature": "bodySizedText", "weight": 0.15 },
+    { "feature": "singleTextLine", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "insideControl", "weight": 0.50 },
+    { "feature": "largerThanBodyText", "weight": 0.30 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "description": "A form label: short body-sized text directly above or before the control it names."
+}

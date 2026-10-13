@@ -1,0 +1,421 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'radio-form' (tasks.md T199; spec Golden Mock-up Test Matrix).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/matrix_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: each legend as a level-2 Heading titling its Fieldset (there is no Legend type), the three groups' selection states (express, card-pay, none in gift), and Back as a secondary button."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:2961c0c7c2c5cc33c7f6cc9dca0b02c3267981c037879bc8769c66c2ef1fc6a1"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Shipping options",
+      "headingLevel": 1,
+      "box": {
+        "x": 372,
+        "y": 157,
+        "width": 195,
+        "height": 22
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "delivery-legend",
+      "type": "Heading",
+      "text": "Delivery speed",
+      "headingLevel": 2,
+      "role": "legend",
+      "box": {
+        "x": 372,
+        "y": 207,
+        "width": 113,
+        "height": 15
+      },
+      "assertFrom": "US4"
+    },
+    {
+      "id": "standard",
+      "type": "RadioButton",
+      "text": "Standard (3-5 days)",
+      "group": "delivery",
+      "state": {
+        "selected": false
+      },
+      "box": {
+        "x": 372,
+        "y": 236,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 398,
+        "y": 239,
+        "width": 124,
+        "height": 13
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "express",
+      "type": "RadioButton",
+      "text": "Express (1-2 days)",
+      "group": "delivery",
+      "state": {
+        "selected": true
+      },
+      "box": {
+        "x": 372,
+        "y": 272,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 398,
+        "y": 275,
+        "width": 118,
+        "height": 13
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "overnight",
+      "type": "RadioButton",
+      "text": "Overnight",
+      "group": "delivery",
+      "state": {
+        "selected": false
+      },
+      "box": {
+        "x": 372,
+        "y": 308,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 398,
+        "y": 311,
+        "width": 61,
+        "height": 13
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "payment-legend",
+      "type": "Heading",
+      "text": "Payment method",
+      "headingLevel": 2,
+      "role": "legend",
+      "box": {
+        "x": 372,
+        "y": 367,
+        "width": 129,
+        "height": 15
+      },
+      "assertFrom": "US4"
+    },
+    {
+      "id": "card-pay",
+      "type": "RadioButton",
+      "text": "Card",
+      "group": "payment",
+      "state": {
+        "selected": true
+      },
+      "box": {
+        "x": 372,
+        "y": 396,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 398,
+        "y": 399,
+        "width": 30,
+        "height": 10
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "paypal",
+      "type": "RadioButton",
+      "text": "PayPal",
+      "group": "payment",
+      "state": {
+        "selected": false
+      },
+      "box": {
+        "x": 492,
+        "y": 396,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 518,
+        "y": 399,
+        "width": 44,
+        "height": 13
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "invoice",
+      "type": "RadioButton",
+      "text": "Invoice",
+      "group": "payment",
+      "state": {
+        "selected": false
+      },
+      "box": {
+        "x": 612,
+        "y": 396,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 638,
+        "y": 399,
+        "width": 44,
+        "height": 10
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "gift-legend",
+      "type": "Heading",
+      "text": "Gift wrapping",
+      "headingLevel": 2,
+      "role": "legend",
+      "box": {
+        "x": 372,
+        "y": 455,
+        "width": 103,
+        "height": 15
+      },
+      "assertFrom": "US4"
+    },
+    {
+      "id": "gift-yes",
+      "type": "RadioButton",
+      "text": "Yes",
+      "group": "gift",
+      "state": {
+        "selected": false
+      },
+      "box": {
+        "x": 372,
+        "y": 484,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 397,
+        "y": 487,
+        "width": 24,
+        "height": 10
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "gift-no",
+      "type": "RadioButton",
+      "text": "No",
+      "group": "gift",
+      "state": {
+        "selected": false
+      },
+      "box": {
+        "x": 492,
+        "y": 484,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 518,
+        "y": 487,
+        "width": 18,
+        "height": 10
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "back",
+      "type": "Button",
+      "text": "Back",
+      "variant": "secondary",
+      "box": {
+        "x": 372,
+        "y": 550,
+        "width": 100,
+        "height": 40
+      },
+      "textBox": {
+        "x": 404,
+        "y": 564,
+        "width": 36,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "continue",
+      "type": "Button",
+      "text": "Continue",
+      "variant": "primary",
+      "box": {
+        "x": 808,
+        "y": 550,
+        "width": 100,
+        "height": 40
+      },
+      "textBox": {
+        "x": 826,
+        "y": 564,
+        "width": 65,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "card"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card",
+      "type": "Card",
+      "title": "title",
+      "box": {
+        "x": 340,
+        "y": 120,
+        "width": 600,
+        "height": 502
+      },
+      "children": [
+        "title",
+        "delivery-group",
+        "payment-group",
+        "gift-group",
+        "actions"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "delivery-group",
+      "type": "Fieldset",
+      "title": "delivery-legend",
+      "evidence": [
+        "a bold legend above a set of radio buttons, at most one of them selected"
+      ],
+      "children": [
+        "delivery-legend",
+        "standard",
+        "express",
+        "overnight"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "payment-group",
+      "type": "Fieldset",
+      "title": "payment-legend",
+      "evidence": [
+        "a bold legend above a set of radio buttons, at most one of them selected"
+      ],
+      "children": [
+        "payment-legend",
+        "card-pay",
+        "paypal",
+        "invoice"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "gift-group",
+      "type": "Fieldset",
+      "title": "gift-legend",
+      "evidence": [
+        "a bold legend above a set of radio buttons, at most one of them selected"
+      ],
+      "children": [
+        "gift-legend",
+        "gift-yes",
+        "gift-no"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "actions",
+      "type": "Row",
+      "role": "button-group",
+      "children": [
+        "back",
+        "continue"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "delivery-group",
+      "kind": "VerticalLayout",
+      "evidence": [
+        "three radios 36 px apart on one left edge"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "container": "payment-group",
+      "kind": "HorizontalLayout",
+      "evidence": [
+        "three radios 120 px apart on one row"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "container": "gift-group",
+      "kind": "HorizontalLayout",
+      "assertFrom": "US5"
+    },
+    {
+      "container": "actions",
+      "kind": "HorizontalLayout",
+      "alignment": "space-between",
+      "assertFrom": "US5"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

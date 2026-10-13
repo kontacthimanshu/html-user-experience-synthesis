@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>large-text-form</title>
+  <!--
+    Synthetic golden "large-text-form" (tasks.md T199; Golden Mock-up Test Matrix "Large text form": textarea vs
+    container). A feedback form: a labelled single-line Subject field, a labelled 600x240 Message text area holding four
+    lines of text (the native textarea's resize grip bottom-right) and a primary Send button; beside it a bordered #f8f9fa
+    panel of about the text area's size (440x230 beside 600x240) holding a heading, three lines of text and a link, which is a container and must not
+    be read as a text area. Plain styled blocks on whole CSS px. Rendered once with `uxc golden render` at 1x (mockup.png)
+    and 2x (mockup@2x.png) and committed; expected.json text boxes are measured from the 1x render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    textarea { white-space: pre-wrap; resize: both; overflow: hidden; display: block; }
+  </style>
+</head>
+<body>
+  <div id="title" style="left: 80px; top: 56px; width: 500px; height: 28px; font: 700 24px/28px Arial, Helvetica, sans-serif; color: #212529;">Send us feedback</div>
+  <form id="form" style="left: 80px; top: 112px; width: 600px; height: 410px;">
+    <div id="label-subject" style="left: 0px; top: 0px; width: 300px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Subject</div>
+    <div id="subject" style="left: 0px; top: 22px; width: 600px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">Login page loads slowly</div>
+    <div id="label-message" style="left: 0px; top: 84px; width: 300px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Message</div>
+    <textarea id="message" style="left: 0px; top: 106px; width: 600px; height: 240px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 10px 12px; font: 15px/22px Arial, Helvetica, sans-serif; color: #212529;">Since the last update the login page takes
+about ten seconds to load on my laptop.
+It happens in both Chrome and Firefox.
+Thanks for looking into it.</textarea>
+    <button id="send" style="left: 0px; top: 370px; width: 160px; height: 40px; background: #0d6efd; border: 1px solid #0d6efd; color: #ffffff; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">Send feedback</button>
+  </form>
+  <aside id="help" style="left: 760px; top: 134px; width: 440px; height: 230px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px;">
+    <div id="help-title" style="left: 23px; top: 23px; width: 300px; height: 24px; font: 700 18px/24px Arial, Helvetica, sans-serif; color: #212529;">Before you write</div>
+    <div id="tip-1" style="left: 23px; top: 63px; width: 380px; height: 22px; font: 400 15px/22px Arial, Helvetica, sans-serif; color: #212529;">Check the status page for known issues.</div>
+    <div id="tip-2" style="left: 23px; top: 95px; width: 380px; height: 22px; font: 400 15px/22px Arial, Helvetica, sans-serif; color: #212529;">Include the browser and device you use.</div>
+    <div id="tip-3" style="left: 23px; top: 127px; width: 380px; height: 22px; font: 400 15px/22px Arial, Helvetica, sans-serif; color: #212529;">We reply within two working days.</div>
+    <div id="status-link" style="left: 23px; top: 175px; width: 220px; height: 22px; font: 15px/22px Arial, Helvetica, sans-serif; color: #0d6efd; text-decoration: underline;">Open the status page</div>
+  </aside>
+</body>
+</html>

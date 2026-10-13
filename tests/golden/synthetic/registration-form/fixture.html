@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>registration-form</title>
+  <!--
+    Synthetic golden "registration-form" (tasks.md T199; Golden Mock-up Test Matrix "Registration form": repeated form
+    groups). A white card on a light page: a heading and a subtitle over a form of repeated label-above-field groups (first
+    and last name side by side, then email with a placeholder, password and confirm password with masking dots), a terms
+    checkbox (unchecked), a full-width primary "Create account" button, and a "Sign in instead" link below the form. Plain
+    styled blocks on whole CSS px. Rendered once with `uxc golden render` at 1x (mockup.png) and 2x (mockup@2x.png) and
+    committed; expected.json text boxes are measured from the 1x render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #f3f4f6; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    .check { border: 1px solid #adb5bd; border-radius: 4px; background: #ffffff; }
+    .check.on { background: #0d6efd; border-color: #0d6efd; }
+    .radio { border: 1px solid #adb5bd; border-radius: 50%; background: #ffffff; }
+    .radio.on { background: #0d6efd; border-color: #0d6efd; }
+    .radio.on::after { content: ""; position: absolute; left: 4px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: #ffffff; }
+    .toggle { border: 1px solid #adb5bd; border-radius: 9px; background: #ffffff; }
+    .toggle::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #adb5bd; }
+    .toggle.on { background: #0d6efd; border-color: #0d6efd; }
+    .toggle.on::after { left: 18px; background: #ffffff; }
+  </style>
+</head>
+<body>
+  <main id="card" style="left: 390px; top: 100px; width: 500px; height: 598px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 8px;">
+    <div id="title" style="left: 31px; top: 31px; width: 400px; height: 28px; font: 700 24px/28px Arial, Helvetica, sans-serif; color: #212529;">Create your account</div>
+    <div id="subtitle" style="left: 31px; top: 65px; width: 400px; height: 20px; font: 400 14px/20px Arial, Helvetica, sans-serif; color: #6c757d;">It takes less than a minute.</div>
+    <form id="form" style="left: 31px; top: 107px; width: 436px; height: 414px;">
+      <div id="names-row" style="left: 0px; top: 0px; width: 436px; height: 62px;">
+        <div id="group-first" style="left: 0px; top: 0px; width: 212px; height: 62px;">
+          <div id="label-first" style="left: 0px; top: 0px; width: 180px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">First name</div>
+          <div id="first" style="left: 0px; top: 24px; width: 212px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">Ada</div>
+        </div>
+        <div id="group-last" style="left: 224px; top: 0px; width: 212px; height: 62px;">
+          <div id="label-last" style="left: 0px; top: 0px; width: 180px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Last name</div>
+          <div id="last" style="left: 0px; top: 24px; width: 212px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">Lovelace</div>
+        </div>
+      </div>
+      <div id="group-email" style="left: 0px; top: 80px; width: 436px; height: 62px;">
+        <div id="label-email" style="left: 0px; top: 0px; width: 300px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Email</div>
+        <div id="email" style="left: 0px; top: 24px; width: 436px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #6c757d;">you@example.com</div>
+      </div>
+      <div id="group-password" style="left: 0px; top: 160px; width: 436px; height: 62px;">
+        <div id="label-password" style="left: 0px; top: 0px; width: 300px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Password</div>
+        <div id="password" style="left: 0px; top: 24px; width: 436px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;"><span style="position: static; letter-spacing: 2px; font-size: 18px;">&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;</span></div>
+      </div>
+      <div id="group-confirm" style="left: 0px; top: 240px; width: 436px; height: 62px;">
+        <div id="label-confirm" style="left: 0px; top: 0px; width: 300px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Confirm password</div>
+        <div id="confirm" style="left: 0px; top: 24px; width: 436px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;"><span style="position: static; letter-spacing: 2px; font-size: 18px;">&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;</span></div>
+      </div>
+      <div id="terms" class="check" style="left: 0px; top: 330px; width: 16px; height: 16px;"></div>
+      <div id="label-terms" style="left: 26px; top: 329px; width: 260px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">I agree to the terms of service</div>
+      <button id="create" style="left: 0px; top: 372px; width: 436px; height: 42px; background: #0d6efd; border: 1px solid #0d6efd; color: #ffffff; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">Create account</button>
+    </form>
+    <div id="signin" style="left: 31px; top: 547px; width: 200px; height: 18px; font: 14px/18px Arial, Helvetica, sans-serif; color: #0d6efd; text-decoration: underline;">Sign in instead</div>
+  </main>
+</body>
+</html>

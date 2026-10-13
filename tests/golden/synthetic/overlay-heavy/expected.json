@@ -1,0 +1,501 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'overlay-heavy' (tasks.md T117; spec US5 Infer Layout Independently from Control Type).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us5_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the five layered elements (count badge, status dot, ribbon, tooltip, floating button) as AbsoluteOverlayLayouts with their anchors, the page as a VerticalLayout in flow, the status dot as Unknown (there is no StatusIndicator type), and the bell as an icon-only Button."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:bbbd725dfbbbe874bd9370857efc9c80cefb19e8e78cb081e13a8fc8ad3a8de0"
+  },
+  "controls": [
+    {
+      "id": "dashboard-title",
+      "type": "Heading",
+      "text": "Dashboard",
+      "box": {
+        "x": 25,
+        "y": 24,
+        "width": 103,
+        "height": 15
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "bell",
+      "type": "Button",
+      "variant": "icon-only",
+      "evidence": [
+        "a 40 px outlined square holding only an icon"
+      ],
+      "box": {
+        "x": 1144,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "avatar",
+      "type": "Avatar",
+      "text": "AL",
+      "box": {
+        "x": 1200,
+        "y": 10,
+        "width": 44,
+        "height": 44
+      },
+      "textBox": {
+        "x": 1212,
+        "y": 27,
+        "width": 20,
+        "height": 10
+      },
+      "assertFrom": "US9"
+    },
+    {
+      "id": "bell-count",
+      "type": "Badge",
+      "text": "3",
+      "zOrder": 1,
+      "overlays": "bell",
+      "box": {
+        "x": 1170,
+        "y": 6,
+        "width": 20,
+        "height": 20
+      },
+      "textBox": {
+        "x": 1177,
+        "y": 12,
+        "width": 6,
+        "height": 8
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "avatar-status",
+      "type": "Unknown",
+      "role": "status-dot",
+      "zOrder": 1,
+      "overlays": "avatar",
+      "evidence": [
+        "a 14 px green dot with a white ring over the avatar"
+      ],
+      "box": {
+        "x": 1232,
+        "y": 42,
+        "width": 14,
+        "height": 14
+      },
+      "assertFrom": "US8"
+    },
+    {
+      "id": "hero-title",
+      "type": "Heading",
+      "text": "Quarterly review",
+      "box": {
+        "x": 73,
+        "y": 181,
+        "width": 220,
+        "height": 26
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "hero-body",
+      "type": "Paragraph",
+      "text": "Revenue, retention and the roadmap for next quarter",
+      "box": {
+        "x": 73,
+        "y": 223,
+        "width": 373,
+        "height": 15
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "ribbon",
+      "type": "Ribbon",
+      "text": "Featured",
+      "zOrder": 1,
+      "overlays": "hero",
+      "box": {
+        "x": 24,
+        "y": 112,
+        "width": 96,
+        "height": 24
+      },
+      "textBox": {
+        "x": 47,
+        "y": 119,
+        "width": 50,
+        "height": 9
+      },
+      "assertFrom": "US15"
+    },
+    {
+      "id": "who-1",
+      "type": "Paragraph",
+      "text": "Ada Lovelace",
+      "box": {
+        "x": 63,
+        "y": 366,
+        "width": 98,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "what-1",
+      "type": "Paragraph",
+      "text": "Commented on the roadmap",
+      "box": {
+        "x": 64,
+        "y": 390,
+        "width": 179,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "who-2",
+      "type": "Paragraph",
+      "text": "Charles Babbage",
+      "box": {
+        "x": 64,
+        "y": 438,
+        "width": 123,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "what-2",
+      "type": "Paragraph",
+      "text": "Uploaded the revised drawings",
+      "box": {
+        "x": 64,
+        "y": 462,
+        "width": 193,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "who-3",
+      "type": "Paragraph",
+      "text": "Grace Hopper",
+      "box": {
+        "x": 64,
+        "y": 510,
+        "width": 100,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "what-3",
+      "type": "Paragraph",
+      "text": "Moved the compiler review to Friday",
+      "box": {
+        "x": 64,
+        "y": 534,
+        "width": 225,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "who-4",
+      "type": "Paragraph",
+      "text": "Alan Turing",
+      "box": {
+        "x": 63,
+        "y": 582,
+        "width": 83,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "what-4",
+      "type": "Paragraph",
+      "text": "Closed three issues",
+      "box": {
+        "x": 64,
+        "y": 606,
+        "width": 123,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "tooltip",
+      "type": "TooltipLike",
+      "text": "Copy link",
+      "zOrder": 1,
+      "overlays": "activity",
+      "box": {
+        "x": 560,
+        "y": 404,
+        "width": 132,
+        "height": 32
+      },
+      "textBox": {
+        "x": 599,
+        "y": 414,
+        "width": 54,
+        "height": 13
+      },
+      "assertFrom": "US4"
+    },
+    {
+      "id": "fab",
+      "type": "Button",
+      "text": "+",
+      "variant": "primary",
+      "zOrder": 1,
+      "overlays": "item-4",
+      "box": {
+        "x": 1176,
+        "y": 600,
+        "width": 56,
+        "height": 56
+      },
+      "textBox": {
+        "x": 1197,
+        "y": 621,
+        "width": 14,
+        "height": 13
+      },
+      "assertFrom": "US2"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "zOrder": 0,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "header",
+        "hero",
+        "activity",
+        "bell-count",
+        "avatar-status",
+        "ribbon",
+        "tooltip",
+        "fab"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "header",
+      "type": "Toolbar",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 64
+      },
+      "children": [
+        "dashboard-title",
+        "bell",
+        "avatar"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "hero",
+      "type": "Section",
+      "box": {
+        "x": 40,
+        "y": 96,
+        "width": 1200,
+        "height": 220
+      },
+      "children": [
+        "hero-title",
+        "hero-body"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "activity",
+      "type": "List",
+      "box": {
+        "x": 40,
+        "y": 348,
+        "width": 1200,
+        "height": 288
+      },
+      "children": [
+        "item-1",
+        "item-2",
+        "item-3",
+        "item-4"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "item-1",
+      "type": "Row",
+      "box": {
+        "x": 40,
+        "y": 348,
+        "width": 1200,
+        "height": 72
+      },
+      "children": [
+        "who-1",
+        "what-1"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "item-2",
+      "type": "Row",
+      "box": {
+        "x": 40,
+        "y": 420,
+        "width": 1200,
+        "height": 72
+      },
+      "children": [
+        "who-2",
+        "what-2"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "item-3",
+      "type": "Row",
+      "box": {
+        "x": 40,
+        "y": 492,
+        "width": 1200,
+        "height": 72
+      },
+      "children": [
+        "who-3",
+        "what-3"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "item-4",
+      "type": "Row",
+      "box": {
+        "x": 40,
+        "y": 564,
+        "width": 1200,
+        "height": 72
+      },
+      "children": [
+        "who-4",
+        "what-4"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "page",
+      "kind": "VerticalLayout",
+      "children": [
+        "header",
+        "hero",
+        "activity"
+      ],
+      "absolute": false,
+      "evidence": [
+        "header, hero and list stacked in flow; only the five layered elements are overlays"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "container": "header",
+      "kind": "HorizontalLayout",
+      "assertFrom": "US5"
+    },
+    {
+      "container": "activity",
+      "kind": "VerticalLayout",
+      "gap": 0,
+      "assertFrom": "US5"
+    },
+    {
+      "id": "bell-count-overlay",
+      "kind": "AbsoluteOverlayLayout",
+      "children": [
+        "bell-count"
+      ],
+      "anchor": "bell",
+      "assertFrom": "US5"
+    },
+    {
+      "id": "avatar-status-overlay",
+      "kind": "AbsoluteOverlayLayout",
+      "children": [
+        "avatar-status"
+      ],
+      "anchor": "avatar",
+      "assertFrom": "US5"
+    },
+    {
+      "id": "ribbon-overlay",
+      "kind": "AbsoluteOverlayLayout",
+      "children": [
+        "ribbon"
+      ],
+      "anchor": "hero",
+      "assertFrom": "US5"
+    },
+    {
+      "id": "tooltip-overlay",
+      "kind": "AbsoluteOverlayLayout",
+      "children": [
+        "tooltip"
+      ],
+      "anchor": "activity",
+      "assertFrom": "US5"
+    },
+    {
+      "id": "fab-overlay",
+      "kind": "AbsoluteOverlayLayout",
+      "children": [
+        "fab"
+      ],
+      "anchor": "item-4",
+      "assertFrom": "US5"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

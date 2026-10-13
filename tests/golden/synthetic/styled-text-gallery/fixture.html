@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>styled-text-gallery</title>
+  <!--
+    Synthetic golden "styled-text-gallery" (tasks.md T181; spec US15 Preserve Styled Non-Interactive Text Semantics,
+    independent test; quickstart Scenario H). Styled non-interactive text beside look-alike controls: tag chips and a
+    dismissible chip (its × glyph a real button), an uppercase eyebrow over the card heading, a struck-through price beside a
+    sale price, an underlined link-coloured caption that is not a link, a red ribbon rotated 45° across the card corner, and
+    a real "Approve" button styled exactly like the table's "Approved" status pill; a table whose status column holds pills;
+    a text-shadowed hero title, a low-contrast DRAFT watermark, a gradient-filled heading, outlined text and vertical
+    sidebar text. Plain styled blocks on whole CSS px. Rendered once with `uxc golden render` and committed; expected.json
+    text boxes are measured from that render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    button { padding: 0; border: 0; }
+    #card { overflow: hidden; }
+  </style>
+</head>
+<body>
+  <div id="sidebar-text" style="left: 28px; top: 120px; width: 28px; height: 200px; writing-mode: vertical-rl; font: 600 15px/28px Arial, Helvetica, sans-serif; color: #6c757d; text-align: center;">Collections</div>
+  <div id="hero" style="left: 96px; top: 28px; width: 620px; height: 56px; font: 700 40px/56px Arial, Helvetica, sans-serif; color: #212529; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.35);">Welcome back</div>
+  <div id="watermark" style="left: 760px; top: 24px; width: 480px; height: 150px; font: 700 120px/150px Arial, Helvetica, sans-serif; color: #eef0f2; text-align: center;">DRAFT</div>
+  <div id="card" style="left: 96px; top: 112px; width: 540px; height: 300px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 8px;">
+    <div id="eyebrow" style="left: 23px; top: 23px; width: 240px; height: 16px; font: 600 12px/16px Arial, Helvetica, sans-serif; color: #6c757d; letter-spacing: 1.5px; text-transform: uppercase;">Featured</div>
+    <div id="heading" style="left: 23px; top: 43px; width: 400px; height: 28px; font: 700 22px/28px Arial, Helvetica, sans-serif; color: #212529;">Summer collection</div>
+    <div id="tag-design" style="left: 23px; top: 87px; width: 72px; height: 24px; background: #e7f1ff; color: #0a58ca; border-radius: 12px; text-align: center; font: 500 13px/24px Arial, Helvetica, sans-serif;">Design</div>
+    <div id="tag-research" style="left: 103px; top: 87px; width: 84px; height: 24px; background: #e7f1ff; color: #0a58ca; border-radius: 12px; text-align: center; font: 500 13px/24px Arial, Helvetica, sans-serif;">Research</div>
+    <div id="tag-remote" style="left: 195px; top: 87px; width: 76px; height: 24px; background: #e7f1ff; color: #0a58ca; border-radius: 12px; text-align: center; font: 500 13px/24px Arial, Helvetica, sans-serif;">Remote</div>
+    <div id="chip" style="left: 23px; top: 123px; width: 92px; height: 24px; background: #e7f1ff; border-radius: 12px;">
+      <div id="chip-text" style="left: 12px; top: 0px; width: 48px; height: 24px; font: 500 13px/24px Arial, Helvetica, sans-serif; color: #0a58ca;">Berlin</div>
+      <button id="chip-dismiss" style="left: 66px; top: 4px; width: 16px; height: 16px; font: 700 14px/16px Arial, Helvetica, sans-serif; color: #0a58ca; text-align: center; background: transparent;">&#215;</button>
+    </div>
+    <div id="old-price" style="left: 23px; top: 165px; width: 48px; height: 24px; font: 400 16px/24px Arial, Helvetica, sans-serif; color: #6c757d; text-decoration: line-through;">$120</div>
+    <div id="sale-price" style="left: 79px; top: 163px; width: 60px; height: 28px; font: 700 20px/28px Arial, Helvetica, sans-serif; color: #dc3545;">$89</div>
+    <div id="caption" style="left: 23px; top: 203px; width: 260px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #0d6efd; text-decoration: underline;">Terms apply to all bookings</div>
+    <div id="footer-rule" style="left: 0px; top: 239px; width: 538px; height: 1px; background: #dee2e6;"></div>
+    <button id="approve" style="left: 23px; top: 255px; width: 88px; height: 28px; background: #d1e7dd; color: #0f5132; border-radius: 14px; text-align: center; font: 600 13px/28px Arial, Helvetica, sans-serif;">Approve</button>
+    <div id="ribbon" style="left: 435px; top: 21px; width: 140px; height: 26px; background: #dc3545; color: #ffffff; font: 700 12px/26px Arial, Helvetica, sans-serif; text-align: center; transform: rotate(45deg);">NEW</div>
+  </div>
+  <div id="orders" style="left: 96px; top: 440px; width: 540px; height: 168px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 8px;">
+    <div id="th-order" style="left: 15px; top: 11px; width: 160px; height: 20px; font: 700 13px/20px Arial, Helvetica, sans-serif; color: #6c757d;">Order</div>
+    <div id="th-customer" style="left: 135px; top: 11px; width: 160px; height: 20px; font: 700 13px/20px Arial, Helvetica, sans-serif; color: #6c757d;">Customer</div>
+    <div id="th-status" style="left: 379px; top: 11px; width: 160px; height: 20px; font: 700 13px/20px Arial, Helvetica, sans-serif; color: #6c757d;">Status</div>
+    <div id="orders-rule" style="left: 0px; top: 39px; width: 538px; height: 1px; background: #dee2e6;"></div>
+    <div id="order-1042" style="left: 15px; top: 55px; width: 100px; height: 20px; font: 400 14px/20px Arial, Helvetica, sans-serif; color: #212529;">#1042</div>
+    <div id="customer-1042" style="left: 135px; top: 55px; width: 200px; height: 20px; font: 400 14px/20px Arial, Helvetica, sans-serif; color: #212529;">Ada Lovelace</div>
+    <div id="status-1042" style="left: 379px; top: 51px; width: 88px; height: 28px; background: #d1e7dd; color: #0f5132; border-radius: 14px; text-align: center; font: 600 13px/28px Arial, Helvetica, sans-serif;">Approved</div>
+    <div id="order-1043" style="left: 15px; top: 93px; width: 100px; height: 20px; font: 400 14px/20px Arial, Helvetica, sans-serif; color: #212529;">#1043</div>
+    <div id="customer-1043" style="left: 135px; top: 93px; width: 200px; height: 20px; font: 400 14px/20px Arial, Helvetica, sans-serif; color: #212529;">Alan Turing</div>
+    <div id="status-1043" style="left: 379px; top: 89px; width: 88px; height: 28px; background: #fff3cd; color: #664d03; border-radius: 14px; text-align: center; font: 600 13px/28px Arial, Helvetica, sans-serif;">Pending</div>
+    <div id="order-1044" style="left: 15px; top: 131px; width: 100px; height: 20px; font: 400 14px/20px Arial, Helvetica, sans-serif; color: #212529;">#1044</div>
+    <div id="customer-1044" style="left: 135px; top: 131px; width: 200px; height: 20px; font: 400 14px/20px Arial, Helvetica, sans-serif; color: #212529;">Grace Hopper</div>
+    <div id="status-1044" style="left: 379px; top: 127px; width: 88px; height: 28px; background: #e2e3e5; color: #41464b; border-radius: 14px; text-align: center; font: 600 13px/28px Arial, Helvetica, sans-serif;">Archived</div>
+  </div>
+  <div id="gradient" style="left: 700px; top: 232px; width: 280px; height: 56px; font: 700 44px/56px Arial, Helvetica, sans-serif; background: linear-gradient(90deg, #6f42c1, #d63384); -webkit-background-clip: text; background-clip: text; color: transparent;">Gradient title</div>
+  <div id="outlined" style="left: 700px; top: 316px; width: 520px; height: 64px; font: 800 52px/64px Arial, Helvetica, sans-serif; color: transparent; -webkit-text-stroke: 2px #212529;">Outlined</div>
+  <div id="newsletter" style="left: 700px; top: 432px; width: 360px; height: 26px; font: 700 20px/26px Arial, Helvetica, sans-serif; color: #212529;">Newsletter</div>
+  <div id="newsletter-email" style="left: 700px; top: 466px; width: 360px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #6c757d;">you@example.com</div>
+  <button id="subscribe" style="left: 700px; top: 520px; width: 120px; height: 38px; background: #0d6efd; color: #ffffff; border-radius: 6px; text-align: center; font: 600 15px/38px Arial, Helvetica, sans-serif;">Subscribe</button>
+</body>
+</html>

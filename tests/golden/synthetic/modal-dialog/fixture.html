@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>modal-dialog</title>
+  <!--
+    Synthetic golden "modal-dialog" (tasks.md T107; spec US4 scenario 5; Golden Mock-up Test Matrix "Modal dialog":
+    z-order and backdrop). An inbox page (a header with a title and a Compose button, three message rows) under a
+    semitransparent black backdrop (rgba 0,0,0,.5: everything behind shows through at half lightness), and over it a white
+    modal with a shadow: a title, a message and a Cancel/Delete button row. z-order: page 0, backdrop 1, modal 2. Plain
+    styled blocks on whole CSS px. Rendered once with `uxc golden render` and committed; expected.json text boxes are
+    measured from that render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+
+  </style>
+</head>
+<body>
+  <header id="header" style="left: 0px; top: 0px; width: 1280px; height: 64px; background: #ffffff; border-bottom: 1px solid #dee2e6;">
+    <div id="inbox-title" style="left: 24px; top: 20px; width: 200px; height: 24px; font: 700 20px/24px Arial, Helvetica, sans-serif; color: #212529;">Inbox</div>
+    <div id="compose" style="left: 1136px; top: 13px; width: 120px; height: 38px; background: #0d6efd; border: 1px solid #0d6efd; color: #ffffff; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">Compose</div>
+  </header>
+  <ul id="inbox" style="left: 0px; top: 65px; width: 1280px; height: 240px;">
+    <li id="message-1" style="left: 0px; top: 0px; width: 1280px; height: 72px; border-bottom: 1px solid #dee2e6;">
+      <div id="sender-1" style="left: 24px; top: 14px; width: 300px; height: 20px; font: 600 15px/20px Arial, Helvetica, sans-serif; color: #212529;">Ada Lovelace</div>
+      <div id="subject-1" style="left: 24px; top: 38px; width: 380px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Notes on the Analytical Engine</div>
+    </li>
+    <li id="message-2" style="left: 0px; top: 72px; width: 1280px; height: 72px; border-bottom: 1px solid #dee2e6;">
+      <div id="sender-2" style="left: 24px; top: 14px; width: 300px; height: 20px; font: 600 15px/20px Arial, Helvetica, sans-serif; color: #212529;">Charles Babbage</div>
+      <div id="subject-2" style="left: 24px; top: 38px; width: 380px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Difference engine: revised drawings</div>
+    </li>
+    <li id="message-3" style="left: 0px; top: 144px; width: 1280px; height: 72px; border-bottom: 1px solid #dee2e6;">
+      <div id="sender-3" style="left: 24px; top: 14px; width: 300px; height: 20px; font: 600 15px/20px Arial, Helvetica, sans-serif; color: #212529;">Grace Hopper</div>
+      <div id="subject-3" style="left: 24px; top: 38px; width: 380px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Compiler meeting moved to Friday</div>
+    </li>
+  </ul>
+  <div id="backdrop" style="left: 0px; top: 0px; width: 1280px; height: 800px; background: rgba(0, 0, 0, 0.5);"></div>
+  <section id="modal" style="left: 440px; top: 240px; width: 400px; height: 232px; background: #ffffff; border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);">
+    <div id="modal-title" style="left: 24px; top: 24px; width: 300px; height: 24px; font: 600 20px/24px Arial, Helvetica, sans-serif; color: #212529;">Delete message?</div>
+    <div id="modal-body" style="left: 24px; top: 64px; width: 352px; height: 22px; font: 400 15px/22px Arial, Helvetica, sans-serif; color: #212529;">This message will be permanently deleted.</div>
+    <div id="modal-actions" style="left: 168px; top: 170px; width: 208px; height: 38px;">
+      <div id="cancel" style="left: 0px; top: 0px; width: 100px; height: 38px; background: #ffffff; border: 1px solid #6c757d; color: #6c757d; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">Cancel</div>
+      <div id="delete" style="left: 112px; top: 0px; width: 96px; height: 38px; background: #dc3545; border: 1px solid #dc3545; color: #ffffff; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">Delete</div>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,530 @@
+{
+  "$comment": [
+    "Vendored third-party assets copied into every uxc output (research R-010, R-009).",
+    "Each package entry is { name, version, source, sourceIntegrity, license, files[{path, sha384, bytes}] }.",
+    "sha384 values are Subresource-Integrity strings, used verbatim in generated integrity attributes.",
+    "Paths are relative to vendor/. Never edit vendored files: the hashes must match the upstream release.",
+    "Font files (font-* packages) also carry fontFamily, fontWeight, fontStyle, subset and unicodeRange, copied from the upstream Fontsource stylesheets, for generated @font-face rules."
+  ],
+  "schema": "uxc/vendor-manifest@1",
+  "packages": [
+    {
+      "name": "bootstrap",
+      "version": "5.3.8",
+      "source": "https://registry.npmjs.org/bootstrap/-/bootstrap-5.3.8.tgz",
+      "sourceIntegrity": "sha512-HP1SZDqaLDPwsNiqRqi5NcP0SSXciX2s9E+RyqJIIqGo+vJeN5AJVM98CXmW/Wux0nQ5L7jeWUdplCEf0Ee+tg==",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "bootstrap/LICENSE",
+          "sha384": "sha384-WyeULmOarnkxIWJQ6Byifrdakj+J3Z1ONoIjyqqdmUvfwML66D4izPruHb7zDZbG",
+          "bytes": 1093
+        },
+        {
+          "path": "bootstrap/bootstrap.bundle.min.js",
+          "sha384": "sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI",
+          "bytes": 80496
+        },
+        {
+          "path": "bootstrap/bootstrap.min.css",
+          "sha384": "sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB",
+          "bytes": 232111
+        }
+      ]
+    },
+    {
+      "name": "bootstrap-icons",
+      "version": "1.13.1",
+      "source": "https://registry.npmjs.org/bootstrap-icons/-/bootstrap-icons-1.13.1.tgz",
+      "sourceIntegrity": "sha512-ijombt4v6bv5CLeXvRWKy7CuM3TRTuPEuGaGKvTV5cz65rQSY8RQ2JcHt6b90cBBAC7s8fsf2EkQDldzCoXUjw==",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "bootstrap-icons/LICENSE",
+          "sha384": "sha384-LfT9QJSWg5rdFgGpoZQZYmAgmK8qoIufiu7WaZdEtHliNaP0yBEkDhBsr0PFCk4S",
+          "bytes": 1093
+        },
+        {
+          "path": "bootstrap-icons/bootstrap-icons.min.css",
+          "sha384": "sha384-CK2SzKma4jA5H/MXDUU7i1TqZlCFaD4T01vtyDFvPlD97JQyS+IsSh1nI2EFbpyk",
+          "bytes": 87008
+        },
+        {
+          "path": "bootstrap-icons/fonts/bootstrap-icons.woff2",
+          "sha384": "sha384-xEoI56EFpIZiDZZKBZxsn3gO3u/FvXtOpHbtkMWmSdfzDw3x9XdVc3i70O9hm4SC",
+          "bytes": 134044
+        }
+      ]
+    },
+    {
+      "name": "font-arimo",
+      "version": "5.3.0",
+      "source": "https://registry.npmjs.org/@fontsource/arimo/-/arimo-5.3.0.tgz",
+      "sourceIntegrity": "sha512-nhxZ2sTVZYX8DJBgLuyX360B5vE4mxqpmjlKTRfucIqfcWRVx9vOYzWBc1IgEX0ist48VMC10PRKbFyH+4QFvQ==",
+      "license": "OFL-1.1",
+      "files": [
+        {
+          "path": "fonts/arimo/LICENSE",
+          "sha384": "sha384-M/1F65sVrQWm4o/yPJYa3tTbF9CYcn0bLUt2V0fg9l5E8AC9BTaM+IC22MHGNMIz",
+          "bytes": 4486
+        },
+        {
+          "path": "fonts/arimo/arimo-latin-400-normal.woff2",
+          "sha384": "sha384-uoUa2721gpd3gbmFosvJ0K6fgxNRJhOSVOHW/ATcC+NF/bIuugCS/SbBTQJjjY+d",
+          "bytes": 11456,
+          "fontFamily": "Arimo",
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/arimo/arimo-latin-500-normal.woff2",
+          "sha384": "sha384-3a2iniQe7jt9DVRHRJRdjCn9P30z9D3KRazjuWBy7JPy8JWSVqD+U3iK+Bm8dM0U",
+          "bytes": 11796,
+          "fontFamily": "Arimo",
+          "fontWeight": 500,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/arimo/arimo-latin-600-normal.woff2",
+          "sha384": "sha384-BiwGFHc4U1LUbf58KEj7WXIext/69b3DFdaPTBhKVB94O6rZO86NM4qdjOWtuXik",
+          "bytes": 11788,
+          "fontFamily": "Arimo",
+          "fontWeight": 600,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/arimo/arimo-latin-700-normal.woff2",
+          "sha384": "sha384-M0CnROalYRTu3CmK6E7dbl/7hwJ6s0OEu3vvaNilhkgHiThEfZqc3pVthY5AUPkO",
+          "bytes": 11484,
+          "fontFamily": "Arimo",
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/arimo/arimo-latin-ext-400-normal.woff2",
+          "sha384": "sha384-AvB9x9/2SRjiFlaXk/bYc+CNQ/2r61Xo1H4PFOVVa85yIzL60AdyByYJMCU9ODmo",
+          "bytes": 52128,
+          "fontFamily": "Arimo",
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/arimo/arimo-latin-ext-500-normal.woff2",
+          "sha384": "sha384-k5zrLOfwSTAsXsxyyc6GZsAU8KzLxbdszS+RbpKdZevD5PCYYGzTX+m0210AoFCI",
+          "bytes": 55160,
+          "fontFamily": "Arimo",
+          "fontWeight": 500,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/arimo/arimo-latin-ext-600-normal.woff2",
+          "sha384": "sha384-lYH9cDyrfnXikIS0iS9hYjadsTFcddiBTQhTwQNDW4hz6AVOuUYzvSGdzQsjkLPq",
+          "bytes": 55188,
+          "fontFamily": "Arimo",
+          "fontWeight": 600,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/arimo/arimo-latin-ext-700-normal.woff2",
+          "sha384": "sha384-G/7Uloz2l6NexbPEHNRyWSb3oYUdyLGAg3lURcDkcMIsF7DB9LWOHU6i3LPDjaWJ",
+          "bytes": 51840,
+          "fontFamily": "Arimo",
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        }
+      ]
+    },
+    {
+      "name": "font-inter",
+      "version": "5.3.0",
+      "source": "https://registry.npmjs.org/@fontsource/inter/-/inter-5.3.0.tgz",
+      "sourceIntegrity": "sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==",
+      "license": "OFL-1.1",
+      "files": [
+        {
+          "path": "fonts/inter/LICENSE",
+          "sha384": "sha384-kj3ws+qnzjazxsLTzPAVaXquIFuyNRYVaSXX024NG79Z2vDskAWFDhnsJYazAo0C",
+          "bytes": 4477
+        },
+        {
+          "path": "fonts/inter/inter-latin-400-normal.woff2",
+          "sha384": "sha384-tqh0FAOjwwo8QcrfmptsbU/OH9394dupGj2d2zJQ7lFJdE5ouzRr13+2JlwV7vrE",
+          "bytes": 23664,
+          "fontFamily": "Inter",
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/inter/inter-latin-500-normal.woff2",
+          "sha384": "sha384-Gc+Y0nUDn4VNPctUxm7fGeC3IzQQsdpCE/TGf0SWGmMNnKzTF/W9wSUX2A3SjV3o",
+          "bytes": 24272,
+          "fontFamily": "Inter",
+          "fontWeight": 500,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/inter/inter-latin-600-normal.woff2",
+          "sha384": "sha384-PgPe7nbXjfWJ+EXT7W6+yMgP76I2DtUpq/Nz+F/CJWQulrcJf6dhnYpmHoPgh0CQ",
+          "bytes": 24452,
+          "fontFamily": "Inter",
+          "fontWeight": 600,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/inter/inter-latin-700-normal.woff2",
+          "sha384": "sha384-NGcYd/FCvDHllHDMcTSfVMPboX0S7euHIaQdNCSO2Bz/MkHMbUyYg7dtiwvrEX1E",
+          "bytes": 24356,
+          "fontFamily": "Inter",
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/inter/inter-latin-ext-400-normal.woff2",
+          "sha384": "sha384-AtxCA3c2rTL2rqfJRpv64wlAehxLJPq0hBpREhnlNU3cJYA1ps2+y2wQEDJJBptt",
+          "bytes": 35000,
+          "fontFamily": "Inter",
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/inter/inter-latin-ext-500-normal.woff2",
+          "sha384": "sha384-uCeevLtFlB+/1DTAYmP0x/pFDeOg/2W0FhGwgjTPuW6jKEKgRJ/p6jLcG+s6Ryb3",
+          "bytes": 36024,
+          "fontFamily": "Inter",
+          "fontWeight": 500,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/inter/inter-latin-ext-600-normal.woff2",
+          "sha384": "sha384-JxPbtGp5o+MMXh4ApRxH7vLzrleLhJQPlNfcxTLWLz87cEbxprrKLh92VENuJRUw",
+          "bytes": 36260,
+          "fontFamily": "Inter",
+          "fontWeight": 600,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/inter/inter-latin-ext-700-normal.woff2",
+          "sha384": "sha384-AFF9GNcFYcF1JOrdvb+bGHsSW8BqoO7lGUMHCNjSRIBPNTt5qP5HIEyK6T8XdAr3",
+          "bytes": 36244,
+          "fontFamily": "Inter",
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        }
+      ]
+    },
+    {
+      "name": "font-jetbrains-mono",
+      "version": "5.3.0",
+      "source": "https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-5.3.0.tgz",
+      "sourceIntegrity": "sha512-fqDfB5I9f1p1TV486aUgB9t8zP84P0O1FtQR5Ol9vjwPy+S+EIGlVYm1cvj2W5shcZMTg2nZFdVMoH5wFu8a1A==",
+      "license": "OFL-1.1",
+      "files": [
+        {
+          "path": "fonts/jetbrains-mono/LICENSE",
+          "sha384": "sha384-cXrFk7ckdVLFljOAA3CAG9Rl/sbe26UnoLQcQxnPvrh9BEV1+cnRzg+ILMFzfNm6",
+          "bytes": 4524
+        },
+        {
+          "path": "fonts/jetbrains-mono/jetbrains-mono-latin-400-normal.woff2",
+          "sha384": "sha384-/4dCc3INKaFZBsZMku6bd44i8Gr1uXW1GYvdcNjsbHXHh2nGnk9G4RAhHf8hx3GT",
+          "bytes": 21168,
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/jetbrains-mono/jetbrains-mono-latin-500-normal.woff2",
+          "sha384": "sha384-3iyOQaeJXnQxIW20oqgpGwfOVKUBAjMsLqvIIwa7iIJ+b/4hcIy0H8MDF8CKlE2b",
+          "bytes": 21832,
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 500,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/jetbrains-mono/jetbrains-mono-latin-600-normal.woff2",
+          "sha384": "sha384-CJcnMceWe1sniaYjmkgYIY3CKU5deQQZc389ekYG19zjKrIwnEmdCyVrjyXxdad+",
+          "bytes": 21860,
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 600,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/jetbrains-mono/jetbrains-mono-latin-700-normal.woff2",
+          "sha384": "sha384-mg/pkjNA9eLJVX8ce3tsbQ7963f+mELwy+qc4tkUWzaKsGrpDezHN+XtDMwZMj9A",
+          "bytes": 21908,
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/jetbrains-mono/jetbrains-mono-latin-ext-400-normal.woff2",
+          "sha384": "sha384-E1WjAekX0jixTGufYdFaoed7qOtaE1fF43ZvIs2C2D1IGhT8T2cjgEQ2Dd+1IjdS",
+          "bytes": 7336,
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/jetbrains-mono/jetbrains-mono-latin-ext-500-normal.woff2",
+          "sha384": "sha384-2eXrjTEbp46k5ZofMwh/Ha5g9R5He1spdzkNjlg+aLo//cSNdlRDy6PORrrNhb/7",
+          "bytes": 7528,
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 500,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/jetbrains-mono/jetbrains-mono-latin-ext-600-normal.woff2",
+          "sha384": "sha384-oNXDgOFgzOJzGS7Ghm+ooFqKI92LIY0NSxyEDge9Bqsa6Pde9rZU2TnS0Pf8LOr2",
+          "bytes": 7512,
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 600,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/jetbrains-mono/jetbrains-mono-latin-ext-700-normal.woff2",
+          "sha384": "sha384-SUxUzo4ymfhGdY5pgwiv+dA272sA6qcP7qTB/mMFZoiZ6rb2NiVbrs8EMw0h2J/O",
+          "bytes": 7472,
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        }
+      ]
+    },
+    {
+      "name": "font-roboto",
+      "version": "5.3.0",
+      "source": "https://registry.npmjs.org/@fontsource/roboto/-/roboto-5.3.0.tgz",
+      "sourceIntegrity": "sha512-BapRJOWYP+LZ21zp+wBQjfpPYKRoxc4LspJ/RLuI+HSMBD5u/X4O+ESDrSvEqDSy0rAl7GwBJ+09mdc16cVQ1Q==",
+      "license": "OFL-1.1",
+      "files": [
+        {
+          "path": "fonts/roboto/LICENSE",
+          "sha384": "sha384-5uwu8CmOgzepQocrdieLBuCbP64sYcu9LtLge1BKP81hIRSD2Lll/mdp8csl2+AR",
+          "bytes": 4512
+        },
+        {
+          "path": "fonts/roboto/roboto-latin-400-normal.woff2",
+          "sha384": "sha384-cL8xRHWIL6DOapsGZvH0PmgY8FHJfx1/oZFwZsJdZtGrbgWNFiUSs6P2RQldUJuZ",
+          "bytes": 21884,
+          "fontFamily": "Roboto",
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/roboto/roboto-latin-500-normal.woff2",
+          "sha384": "sha384-HA+MCoKizgY/oeB3c1B99inZ74TMd43Yx5dqEiMTKGa4RmXoFlANZ8vTAkhvZ7If",
+          "bytes": 22200,
+          "fontFamily": "Roboto",
+          "fontWeight": 500,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/roboto/roboto-latin-600-normal.woff2",
+          "sha384": "sha384-DN/ml04zzZoaVL7lf3StWkSgkQ8e3UcStXVTSB+v4oTr9hezdrSooM2Gz42mrTkR",
+          "bytes": 22240,
+          "fontFamily": "Roboto",
+          "fontWeight": 600,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/roboto/roboto-latin-700-normal.woff2",
+          "sha384": "sha384-bTDppfV4VAOcuUxn3201O1rULlQ09l6ckN17Lx4Sk0VyswIMrx9r88zaQxsUffUp",
+          "bytes": 22240,
+          "fontFamily": "Roboto",
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/roboto/roboto-latin-ext-400-normal.woff2",
+          "sha384": "sha384-24oPyZkFaW1Ulgu1jAgxKiiOx+VLw+neWNBrrpgi6Fgs06K6hEeRIBpqKQ+Qnjna",
+          "bytes": 15040,
+          "fontFamily": "Roboto",
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/roboto/roboto-latin-ext-500-normal.woff2",
+          "sha384": "sha384-J9/4AalF1HN56w4JA7vJhhxlojPr9NikNCIAtvlDotCJf7PYKlez31DnqPdNepba",
+          "bytes": 15160,
+          "fontFamily": "Roboto",
+          "fontWeight": 500,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/roboto/roboto-latin-ext-600-normal.woff2",
+          "sha384": "sha384-u58DqjnTrNiP5TCaDnUtykCHHl8ptvF2Ouu3zUyttOnXexw1pNA5WzwkgNaXudAR",
+          "bytes": 15188,
+          "fontFamily": "Roboto",
+          "fontWeight": 600,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/roboto/roboto-latin-ext-700-normal.woff2",
+          "sha384": "sha384-ffHESs7uc2UpjewwcI/PpGyIol9aXm3t0mtk/KxW8Kry79/DO+V/HQ58yX1Un8zD",
+          "bytes": 15196,
+          "fontFamily": "Roboto",
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        }
+      ]
+    },
+    {
+      "name": "font-source-serif-4",
+      "version": "5.3.0",
+      "source": "https://registry.npmjs.org/@fontsource/source-serif-4/-/source-serif-4-5.3.0.tgz",
+      "sourceIntegrity": "sha512-yQz8xmIgMzks8zQbpuca3UYtjxK798XCyQAGdDXmzBgvV7sdoK6d0YvE9F9kiYxORCEMRBgGZDZsSYcXj5KvwA==",
+      "license": "OFL-1.1",
+      "files": [
+        {
+          "path": "fonts/source-serif-4/LICENSE",
+          "sha384": "sha384-SBZx/9BZ16w4UhHNp8yeyXPgeNVjp2LKgIb2rzyiLzPl3Q+h+9ongbnHA+Hsrdtq",
+          "bytes": 4314
+        },
+        {
+          "path": "fonts/source-serif-4/source-serif-4-latin-400-normal.woff2",
+          "sha384": "sha384-QH8kQ1dp35FXXdgaYtl6lRIMtjT62fMRls72L4GH5Apv6brOezk4QZWWj/Sam95h",
+          "bytes": 20088,
+          "fontFamily": "Source Serif 4",
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/source-serif-4/source-serif-4-latin-500-normal.woff2",
+          "sha384": "sha384-dMJFzyS6XTOQSmVPw1LUVYfVLf74gH/tc3w51bffEULdLzEZCeQTKYe7PUfTBCja",
+          "bytes": 21528,
+          "fontFamily": "Source Serif 4",
+          "fontWeight": 500,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/source-serif-4/source-serif-4-latin-600-normal.woff2",
+          "sha384": "sha384-L5iHvialTpQ6MhRxJDObkEDLET6CRM/vQVbheXGrcJToX7+VHK4ZkWkqpCtB60yj",
+          "bytes": 21532,
+          "fontFamily": "Source Serif 4",
+          "fontWeight": 600,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/source-serif-4/source-serif-4-latin-700-normal.woff2",
+          "sha384": "sha384-cewfVyws9oXz58vEMcKjWN3BavuSqIRYVbaN4L2e7VaIQiniGDLsw5kwXsU74wh3",
+          "bytes": 21716,
+          "fontFamily": "Source Serif 4",
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "subset": "latin",
+          "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+        },
+        {
+          "path": "fonts/source-serif-4/source-serif-4-latin-ext-400-normal.woff2",
+          "sha384": "sha384-3CxyO1LLT79dYnbrICCzUGYeqcKXv5iaGex+8l2XhQWwNfMmvnTftPTneQN7DIJ4",
+          "bytes": 17828,
+          "fontFamily": "Source Serif 4",
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/source-serif-4/source-serif-4-latin-ext-500-normal.woff2",
+          "sha384": "sha384-gmJrLxkAlXh31ZlRCaiMuBNyxLV0WEbDx3CjxhzB8vYOm4oVLUTOfweytG1UE2zG",
+          "bytes": 18356,
+          "fontFamily": "Source Serif 4",
+          "fontWeight": 500,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/source-serif-4/source-serif-4-latin-ext-600-normal.woff2",
+          "sha384": "sha384-1/kxVjX8qXD3atgw9U3bMMQGnvhenri16gbMsLHOhas/Rg+IYD1vX/O3BfKyp6L5",
+          "bytes": 18376,
+          "fontFamily": "Source Serif 4",
+          "fontWeight": 600,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        },
+        {
+          "path": "fonts/source-serif-4/source-serif-4-latin-ext-700-normal.woff2",
+          "sha384": "sha384-NfhAh5mEzPsLbiUFk8+iQKkgaxzF+UoRA9k6GRm8ZoiBtC7Kv5/KzKfRBu6SjIRQ",
+          "bytes": 18496,
+          "fontFamily": "Source Serif 4",
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "subset": "latin-ext",
+          "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+        }
+      ]
+    }
+  ]
+}

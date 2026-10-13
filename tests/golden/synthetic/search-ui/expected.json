@@ -1,0 +1,376 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'search-ui' (tasks.md T199; spec Golden Mock-up Test Matrix).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/matrix_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: both fields as SearchInput with the embedded magnifier's iconBox (left in the header, right in the filter), the result titles as Links, the brand as a Link, and the results as a List of Rows."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:0641d0b15ddd3cdea897d5e6f228d7c4fa7463d78c153e777b122271cf377739"
+  },
+  "controls": [
+    {
+      "id": "brand",
+      "type": "Link",
+      "text": "Docs",
+      "role": "brand",
+      "box": {
+        "x": 33,
+        "y": 28,
+        "width": 48,
+        "height": 15
+      },
+      "assertFrom": "US4"
+    },
+    {
+      "id": "search",
+      "type": "SearchInput",
+      "placeholder": "Search the documentation",
+      "evidence": [
+        "magnifier icon embedded at the left of the field, before the placeholder"
+      ],
+      "box": {
+        "x": 200,
+        "y": 17,
+        "width": 560,
+        "height": 38
+      },
+      "iconBox": {
+        "x": 214,
+        "y": 29,
+        "width": 15,
+        "height": 14
+      },
+      "valueBox": {
+        "x": 238,
+        "y": 30,
+        "width": 175,
+        "height": 11
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "search-button",
+      "type": "Button",
+      "text": "Search",
+      "variant": "primary",
+      "box": {
+        "x": 772,
+        "y": 17,
+        "width": 100,
+        "height": 38
+      },
+      "textBox": {
+        "x": 798,
+        "y": 31,
+        "width": 49,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "summary",
+      "type": "Paragraph",
+      "text": "3 results for \"layout\"",
+      "box": {
+        "x": 200,
+        "y": 105,
+        "width": 125,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "result-1-title",
+      "type": "Link",
+      "text": "Grid layout",
+      "box": {
+        "x": 200,
+        "y": 145,
+        "width": 88,
+        "height": 17
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "result-1-url",
+      "type": "Paragraph",
+      "text": "docs.example.com/layout/grid",
+      "box": {
+        "x": 200,
+        "y": 173,
+        "width": 172,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "result-1-snippet",
+      "type": "Paragraph",
+      "text": "Arrange content in rows and columns with a twelve-column grid.",
+      "box": {
+        "x": 199,
+        "y": 199,
+        "width": 397,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "result-2-title",
+      "type": "Link",
+      "text": "Flex utilities",
+      "box": {
+        "x": 200,
+        "y": 241,
+        "width": 95,
+        "height": 15
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "result-2-url",
+      "type": "Paragraph",
+      "text": "docs.example.com/layout/flex",
+      "box": {
+        "x": 200,
+        "y": 269,
+        "width": 171,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "result-2-snippet",
+      "type": "Paragraph",
+      "text": "Align and distribute items along one axis.",
+      "box": {
+        "x": 199,
+        "y": 295,
+        "width": 255,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "result-3-title",
+      "type": "Link",
+      "text": "Breakpoints",
+      "box": {
+        "x": 200,
+        "y": 337,
+        "width": 96,
+        "height": 17
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "result-3-url",
+      "type": "Paragraph",
+      "text": "docs.example.com/layout/breakpoints",
+      "box": {
+        "x": 200,
+        "y": 365,
+        "width": 218,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "result-3-snippet",
+      "type": "Paragraph",
+      "text": "Change the layout at the sm, md, lg and xl widths.",
+      "box": {
+        "x": 200,
+        "y": 391,
+        "width": 309,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-filter",
+      "type": "Label",
+      "text": "Filter by section",
+      "labelFor": "filter",
+      "box": {
+        "x": 920,
+        "y": 104,
+        "width": 107,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "filter",
+      "type": "SearchInput",
+      "placeholder": "Type to filter",
+      "evidence": [
+        "magnifier icon embedded at the right end of the field"
+      ],
+      "box": {
+        "x": 920,
+        "y": 140,
+        "width": 280,
+        "height": 38
+      },
+      "iconBox": {
+        "x": 1172,
+        "y": 152,
+        "width": 15,
+        "height": 14
+      },
+      "valueBox": {
+        "x": 932,
+        "y": 153,
+        "width": 83,
+        "height": 14
+      },
+      "assertFrom": "US2"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "header",
+        "summary",
+        "results",
+        "label-filter",
+        "filter"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "header",
+      "type": "Toolbar",
+      "evidence": [
+        "a full-width white bar with a 1 px rule below: brand, search field and button on one row"
+      ],
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 72
+      },
+      "children": [
+        "brand",
+        "search",
+        "search-button"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "results",
+      "type": "List",
+      "evidence": [
+        "three results of the same structure (title link, url, snippet), 96 px apart"
+      ],
+      "box": {
+        "x": 200,
+        "y": 140,
+        "width": 640,
+        "height": 288
+      },
+      "children": [
+        "result-1",
+        "result-2",
+        "result-3"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "result-1",
+      "type": "Row",
+      "children": [
+        "result-1-title",
+        "result-1-url",
+        "result-1-snippet"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "result-2",
+      "type": "Row",
+      "children": [
+        "result-2-title",
+        "result-2-url",
+        "result-2-snippet"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "result-3",
+      "type": "Row",
+      "children": [
+        "result-3-title",
+        "result-3-url",
+        "result-3-snippet"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "header",
+      "kind": "HorizontalLayout",
+      "assertFrom": "US5"
+    },
+    {
+      "container": "results",
+      "kind": "VerticalLayout",
+      "evidence": [
+        "three 84 px results 12 px apart"
+      ],
+      "assertFrom": "US5"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "search-results",
+      "members": [
+        "result-1",
+        "result-2",
+        "result-3"
+      ],
+      "outliers": [],
+      "commonGeometry": {
+        "width": 640,
+        "height": 84
+      },
+      "commonSpacing": 12,
+      "evidence": [
+        "three results of the same size and structure"
+      ],
+      "assertFrom": "US10"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

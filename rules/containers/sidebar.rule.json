@@ -1,0 +1,23 @@
+{
+  // Sidebar (tasks.md T112; FR-074). A narrow column spanning the page's height against its left or right edge (the evidence
+  // that decides it), holding stacked items. A short column holding items keeps the reading without confirming it. State
+  // activeItem: one item stands out (a highlighted entry). Evidence weights sum to 1.
+  "id": "sidebar",
+  "version": "1.0.0",
+  "target": "Sidebar",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "CompositeRegion", "Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "spansHeightSide", "weight": 0.60 },
+    { "feature": "containsChildRegions", "weight": 0.20 },
+    { "feature": "singleColumnStack", "weight": 0.20 }
+  ],
+  "states": [
+    { "state": "activeItem", "when": { "feature": "activeItem" } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A sidebar: a full-height narrow column at a side of the page holding stacked items."
+}

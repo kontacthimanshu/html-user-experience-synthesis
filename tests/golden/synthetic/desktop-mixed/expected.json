@@ -1,0 +1,67 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'desktop-mixed' (tasks.md T057; spec US1 Independent Test: text fields, labels, buttons,",
+    "panels, icons and images on one desktop mock-up). Boxes are in source pixels and were MEASURED from the committed mockup.png,",
+    "rendered from fixture.html by 'uxc golden render': controls, panels and the photograph = border boxes from the browser layout;",
+    "text and icons = ink bounds scanned from the PNG. Matching uses IoU >= 0.7 (tasks.md T047). Before its 'assertFrom' story an",
+    "item only has to be preserved (present in the render with no missing-region hard-gate failure)."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-05)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the brand 'Acme Studio' as a Heading, the outlined Cancel/Replace buttons as Buttons (variant secondary), the icons and photograph asserted only from US9, and the containers from US4."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "assets": { "assets/photo.png": "sha256:64139842e7711778637e053b8feb818bb238df676efc855e73ae4f038b8a5bfe" },
+    "width": 1440,
+    "height": 900,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:21c5d8559990ba071ad1fd924d21ba060cad18c96eb4d675f4e342a2638f7538"
+  },
+  "controls": [
+    { "id": "brand", "type": "Heading", "role": "brand", "text": "Acme Studio", "box": { "x": 39, "y": 23, "width": 135, "height": 16 }, "assertFrom": "US1" },
+    { "id": "bell", "type": "Icon", "evidence": ["24 px stroke glyph, no text"], "box": { "x": 1378, "y": 21, "width": 20, "height": 22 }, "assertFrom": "US9" },
+
+    { "id": "profile-title", "type": "Heading", "text": "Profile", "box": { "x": 74, "y": 137, "width": 61, "height": 15 }, "assertFrom": "US1" },
+    { "id": "label-first", "type": "Label", "text": "First name", "labelFor": "first", "box": { "x": 73, "y": 197, "width": 71, "height": 10 }, "assertFrom": "US1" },
+    { "id": "first", "type": "TextInput", "text": "Ada", "box": { "x": 73, "y": 217, "width": 364, "height": 38 }, "valueBox": { "x": 86, "y": 229, "width": 28, "height": 12 }, "assertFrom": "US1" },
+    { "id": "label-last", "type": "Label", "text": "Last name", "labelFor": "last", "box": { "x": 461, "y": 197, "width": 70, "height": 10 }, "assertFrom": "US1" },
+    { "id": "last", "type": "TextInput", "text": "Lovelace", "box": { "x": 461, "y": 217, "width": 364, "height": 38 }, "valueBox": { "x": 475, "y": 229, "width": 63, "height": 12 }, "assertFrom": "US1" },
+    { "id": "label-email", "type": "Label", "text": "Email", "labelFor": "email", "box": { "x": 73, "y": 285, "width": 37, "height": 10 }, "assertFrom": "US1" },
+    { "id": "email", "type": "TextInput", "placeholder": "ada@example.com", "box": { "x": 73, "y": 305, "width": 752, "height": 38 }, "valueBox": { "x": 86, "y": 317, "width": 138, "height": 15 }, "assertFrom": "US1" },
+    { "id": "cancel", "type": "Button", "text": "Cancel", "variant": "secondary", "box": { "x": 573, "y": 593, "width": 96, "height": 40 }, "textBox": { "x": 596, "y": 608, "width": 49, "height": 11 }, "assertFrom": "US1" },
+    { "id": "save", "type": "Button", "text": "Save changes", "variant": "primary", "box": { "x": 681, "y": 593, "width": 144, "height": 40 }, "textBox": { "x": 704, "y": 608, "width": 99, "height": 14 }, "assertFrom": "US1" },
+
+    { "id": "cover-title", "type": "Heading", "text": "Cover photo", "box": { "x": 971, "y": 137, "width": 118, "height": 19 }, "assertFrom": "US1" },
+    { "id": "camera", "type": "Icon", "evidence": ["24 px stroke glyph, no text"], "box": { "x": 1307, "y": 135, "width": 24, "height": 20 }, "assertFrom": "US9" },
+    { "id": "photo", "type": "Image", "role": "photograph", "evidence": ["thousands of colours, smooth gradients and grain"], "box": { "x": 971, "y": 225, "width": 360, "height": 240 }, "assertFrom": "US9" },
+    { "id": "caption", "type": "Paragraph", "text": "Shown at the top of your public profile.", "box": { "x": 971, "y": 485, "width": 238, "height": 13 }, "assertFrom": "US1" },
+    { "id": "replace", "type": "Button", "text": "Replace photo", "variant": "secondary", "box": { "x": 971, "y": 593, "width": 150, "height": 40 }, "textBox": { "x": 995, "y": 608, "width": 103, "height": 14 }, "assertFrom": "US1" }
+  ],
+  "containers": [
+    { "id": "page", "type": "Page", "box": { "x": 0, "y": 0, "width": 1440, "height": 900 }, "children": ["topbar", "profile", "cover"], "assertFrom": "US1" },
+    { "id": "topbar", "type": "Navbar", "box": { "x": 0, "y": 0, "width": 1440, "height": 64 }, "children": ["brand", "bell"], "assertFrom": "US4" },
+    { "id": "profile", "type": "Panel", "box": { "x": 40, "y": 104, "width": 820, "height": 560 }, "children": ["profile-title", "profile-form"], "title": "profile-title", "assertFrom": "US4" },
+    { "id": "profile-form", "type": "Form", "children": ["group-first", "group-last", "group-email", "cancel", "save"], "assertFrom": "US4" },
+    { "id": "group-first", "type": "FormGroup", "children": ["label-first", "first"], "assertFrom": "US4" },
+    { "id": "group-last", "type": "FormGroup", "children": ["label-last", "last"], "assertFrom": "US4" },
+    { "id": "group-email", "type": "FormGroup", "children": ["label-email", "email"], "assertFrom": "US4" },
+    { "id": "cover", "type": "Panel", "box": { "x": 900, "y": 104, "width": 500, "height": 560 }, "children": ["cover-title", "camera", "photo", "caption", "replace"], "title": "cover-title", "assertFrom": "US4" }
+  ],
+  "layouts": [
+    { "id": "panels-row", "kind": "HorizontalLayout", "children": ["profile", "cover"], "assertFrom": "US1" },
+    { "id": "name-row", "kind": "HorizontalLayout", "children": ["group-first", "group-last"], "equalColumns": 2, "assertFrom": "US1" },
+    { "container": "profile", "kind": "VerticalLayout", "assertFrom": "US1" },
+    { "id": "actions", "kind": "HorizontalLayout", "children": ["cancel", "save"], "alignment": { "main": "end" }, "assertFrom": "US5" }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": { "missingRegion": 0.0 }
+  }
+}

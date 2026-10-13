@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>low-contrast-ui</title>
+  <!--
+    Synthetic golden "low-contrast-ui" (tasks.md T098; spec US3 Recognize White-on-White and Borderless Controls, scenarios
+    3 and 4; Golden Mock-up Test Matrix "Low contrast"). Everything is white or nearly so:
+      - inputs: white fill with a 1 px #f7f7f7 border, ΔE00 1.60 from the white around and inside it (≈ 1.5: below what a
+        fixed contrast threshold sees, above zero);
+      - nested panels of identical fill: a white "Account settings" panel on the white page, holding a white
+        "Notifications" panel; each is told from what surrounds it only by a soft shadow (no border, no fill change);
+      - a primary button, the one strong mark, as wide as the left column's inputs.
+    Every element is a plain styled block on whole CSS px (no native widgets). The mock-up is rendered once from this file
+    with `uxc golden render` at 1x (mockup.png) and 2x (mockup@2x.png) and committed; expected.json boxes are measured from
+    the 1x render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    .panel { position: absolute; background: #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10); }
+    .panel > * { position: absolute; margin: 0; }
+    #settings { left: 160px; top: 60px; width: 960px; height: 680px; }
+    #notifications { left: 520px; top: 120px; width: 400px; height: 300px; }
+    h1 { left: 40px; top: 40px; font-size: 24px; line-height: 28px; font-weight: 700; }
+    h2 { left: 32px; top: 28px; font-size: 18px; line-height: 22px; font-weight: 700; }
+    .label { font-size: 14px; line-height: 18px; font-weight: 600; color: #212529; }
+    .field {
+      height: 40px; padding: 0 12px; background: #ffffff; border: 1px solid #f7f7f7;
+      font: 15px/38px Arial, Helvetica, sans-serif; color: #212529; white-space: nowrap; overflow: hidden;
+    }
+    .button {
+      height: 44px; background: #0d6efd; color: #ffffff; border-radius: 6px; text-align: center;
+      font: 600 15px/44px Arial, Helvetica, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel" id="settings">
+    <h1 id="title">Account settings</h1>
+
+    <div class="label" id="label-display" style="left: 40px; top: 120px;">Display name</div>
+    <div class="field" id="display" style="left: 40px; top: 144px; width: 400px;">Ada Lovelace</div>
+
+    <div class="label" id="label-timezone" style="left: 40px; top: 216px;">Time zone</div>
+    <div class="field" id="timezone" style="left: 40px; top: 240px; width: 400px;">Europe/London</div>
+
+    <div class="button" id="save" style="left: 40px; top: 328px; width: 400px;">Save changes</div>
+
+    <div class="panel" id="notifications">
+      <h2 id="notifications-title">Notifications</h2>
+
+      <div class="label" id="label-digest" style="left: 32px; top: 84px;">Email digest</div>
+      <div class="field" id="digest" style="left: 32px; top: 108px; width: 336px;">Weekly</div>
+
+      <div class="label" id="label-quiet" style="left: 32px; top: 180px;">Quiet hours</div>
+      <div class="field" id="quiet" style="left: 32px; top: 204px; width: 336px;">22:00 to 07:00</div>
+    </div>
+  </div>
+</body>
+</html>

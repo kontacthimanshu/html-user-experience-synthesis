@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Generation.Bootstrap: Maps the Semantic UI Model to Bootstrap structure (mapper profile "bootstrap-5.3") and responsive policy. Produces Uxc.Generation.Html nodes carrying Uxc.Generation.Css class hooks.
+
+    Project references point only downward (plan.md, Structure Decision):
+    Core -> Ingestion -> Primitives -> Vom -> Spatial -> Text -> Grammar -> Containers -> Layout -> Semantic
+    -> Generation.{Bootstrap, Html, Css} -> Rendering -> Validation -> Correction -> Cli.
+    Shared build settings (determinism, warnings as errors, C# 14) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Generation.Bootstrap</RootNamespace>
+    <AssemblyName>Uxc.Generation.Bootstrap</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Uxc.Generation.Html\Uxc.Generation.Html.csproj" />
+    <ProjectReference Include="..\Uxc.Generation.Css\Uxc.Generation.Css.csproj" />
+  </ItemGroup>
+
+</Project>

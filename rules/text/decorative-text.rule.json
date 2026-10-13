@@ -1,0 +1,23 @@
+{
+  // Decorative text (tasks.md T187; spec FR-210, FR-216). Oversized lettering at very low contrast with its background
+  // (lowContrastOversizedText: at least 1.6× the body x-height, contrast at most 1.8:1): a watermark or background word. It is
+  // kept visually and hidden from assistive technology (aria-hidden, generation T191). The same letters in the ink colour are
+  // a display heading; large mid-grey letters keep this reading below Probable. Evidence weights sum to 1.
+  "id": "decorative-text",
+  "version": "1.0.0",
+  "target": "DecorativeText",
+  "kind": "text",
+  "interactive": false,
+  "appliesTo": ["TextRegion"],
+  "evidence": [
+    { "feature": "lowContrastOversizedText", "weight": 0.60 },
+    { "feature": "largerThanBodyText", "weight": 0.25 },
+    { "feature": "singleTextLine", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "labelsControl", "weight": 0.50 },
+    { "feature": "insideControl", "weight": 0.50 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "description": "Decorative text: oversized lettering at very low contrast, such as a watermark; hidden from assistive technology."
+}

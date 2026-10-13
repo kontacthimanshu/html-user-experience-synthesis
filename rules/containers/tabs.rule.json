@@ -1,0 +1,22 @@
+{
+  // Tabs (tasks.md T112; FR-074, FR-102). A row of labels standing on a rule, one of them active (its own colour, usually
+  // underlined). Labels on a rule with none active keep the reading without confirming it. State activeItem: the active tab.
+  // Applies to inferred groups (T114). Evidence weights sum to 1.
+  "id": "tabs",
+  "version": "1.0.0",
+  "target": "Tabs",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "itemsOnRule", "weight": 0.60 },
+    { "feature": "activeItem", "weight": 0.40 }
+  ],
+  "states": [
+    { "state": "activeItem", "when": { "feature": "activeItem" } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "Tabs: a row of labels on a rule, one active."
+}

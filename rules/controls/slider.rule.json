@@ -1,0 +1,31 @@
+{
+  // Slider / range (tasks.md T091; spec FR-072, FR-073, FR-043). A long, thin horizontal track with a thumb on it, both
+  // required: a long line with no thumb is never a slider (FR-073), and a progress bar has none. A filled portion before
+  // the thumb and a label add evidence (FR-072, both optional). Evidence weights sum to 1.
+  //
+  // The thumb carries most of the weight: thumbOnTrack scores a round thumb 1 and a square marker 0.6, so a filled track
+  // with a square marker (slider or progress; 0.6 at most) keeps its slider reading at most Probable (1 − 0.4 × 0.55 =
+  // 0.78), never Confirmed (spec edge case). The thumb is required at min 0.25, not the default 0.5: what is required
+  // is that a thumb is there; how thumb-like it is (round, tall enough) is weighed as evidence.
+  //
+  // The optional numeric label of FR-072 is weighed only as a label above: grammar scoring runs before OCR, so whether
+  // the text is numeric is not known here.
+  //
+  // appliesTo is broad: the detector may report the track as a line, a thin box or an opaque region, and may split it at
+  // the thumb; any part spanning the track is classified.
+  "id": "slider",
+  "version": "1.0.0",
+  "target": "Slider",
+  "kind": "control",
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Line", "Polygon", "IconRegion", "CompositeRegion", "UnknownRegion"],
+  "requires": [{ "feature": "longThinTrack" }, { "feature": "thumbOnTrack", "min": 0.25 }],
+  "evidence": [
+    { "feature": "thumbOnTrack", "weight": 0.55 },
+    { "feature": "longThinTrack", "weight": 0.20 },
+    { "feature": "filledProgressPortion", "weight": 0.10 },
+    { "feature": "labelAbove", "weight": 0.15 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A slider: a long thin track with a thumb on it, often filled up to the thumb and labelled above."
+}

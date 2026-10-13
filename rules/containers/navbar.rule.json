@@ -1,0 +1,23 @@
+{
+  // Navbar (tasks.md T112; FR-074, FR-131). A bar spanning the page's width at its top (the evidence that decides it), holding
+  // a brand and a row of links. A full-width bar at the bottom (a footer) keeps the reading without confirming it. State
+  // activeItem: one link stands out by its colour (FR-102). Evidence weights sum to 1.
+  "id": "navbar",
+  "version": "1.0.0",
+  "target": "Navbar",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "CompositeRegion", "Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "spansPageWidthTop", "weight": 0.60 },
+    { "feature": "containsChildRegions", "weight": 0.20 },
+    { "feature": "repeatedChildArrangement", "weight": 0.20 }
+  ],
+  "states": [
+    { "state": "activeItem", "when": { "feature": "activeItem" } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A navbar: a full-width bar at the top holding a brand and links."
+}

@@ -1,0 +1,29 @@
+{
+  // Unknown control: the fallback (tasks.md T095; spec FR-110–FR-113, FR-044, user story 1 scenario 7). This rule
+  // documents what the engine does when no rule reaches its Probable threshold; it recognises nothing itself:
+  //
+  //   - The scorer never evaluates a rule whose target is Unknown (CandidateScorer.FallbackTarget), so it adds no
+  //     candidate and can never win, let alone make an element credible. Its single evidence entry carries weight 0 only
+  //     because the schema requires one; the validator does not warn about it.
+  //   - The engine leaves an element Unknown when no candidate reaches Probable (or two credible readings are within the
+  //     ambiguity margin). Only Confirmed winners are specialised: everything else is preserved generically
+  //     (research R-007).
+  //   - SemanticModelBuilder emits every such leaf as a ControlType.Unknown element and lists it among the model's
+  //     unknown regions with its reason and its kind: an UnknownControl when its geometry is control-like (its best
+  //     reading an interactive control rule scoring 0.3 or more: some evidence for a control), otherwise an
+  //     UnknownVisualRegion (decoration, shapes, pictures). It is rendered as a pxr-visual-region and never dropped.
+  //
+  // To recognise a new kind of control, add a rule for it; do not give this one evidence.
+  "id": "unknown-control",
+  "version": "1.0.0",
+  "target": "Unknown",
+  "kind": "control",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Circle", "Ellipse", "Line", "Polygon", "IconRegion", "ImageRegion", "GradientRegion", "CompositeRegion", "UnknownRegion", "Latent"],
+  "evidence": [
+    { "feature": "visibleBoundary", "weight": 0 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "The fallback: documents that an element no rule recognises stays Unknown (UnknownControl or UnknownVisualRegion). Never scored."
+}

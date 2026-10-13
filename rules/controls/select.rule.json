@@ -1,0 +1,42 @@
+{
+  // Select / drop-down (tasks.md T089; spec FR-066–FR-068, FR-043, US2 scenario 5). An input-like body (a single-line box
+  // with a visible or latent boundary and control padding) holding a value, with a select indicator (arrow, chevron or
+  // triangle; FR-067) at its right, required, and usually in form context: labelled above and lined up with the form's
+  // other fields (FR-068). Evidence weights sum to 1; the indicator alone is short of Probable.
+  //
+  // Counter-evidence: centred content is how a drop-down button looks (spec edge case: a centred caption with a chevron
+  // stays ambiguous, never Confirmed), and the variant marks of other fields (masked dots, a left magnifier, a spinner)
+  // belong to their own rules.
+  //
+  // State `selectedValue` (FR-102/103) is grounded by text inside the body; its value is the OCR text of those lines,
+  // supplied by the state evaluator's built-in reading (T084). appliesTo includes Latent: a white-on-white select is
+  // inferred by US3 and then classified here.
+  "id": "select",
+  "version": "1.0.0",
+  "target": "Select",
+  "kind": "control",
+  "priority": 10,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "Latent"],
+  "requires": [{ "feature": "selectIndicatorRight" }],
+  "evidence": [
+    { "feature": "selectIndicatorRight", "weight": 0.30 },
+    { "feature": "singleLineHeight", "weight": 0.10 },
+    { "feature": "visibleBoundary", "weight": 0.10 },
+    { "feature": "labelAbove", "weight": 0.15 },
+    { "feature": "innerText", "weight": 0.10 },
+    { "feature": "alignedFormStructure", "weight": 0.15 },
+    { "feature": "expectedPadding", "weight": 0.10 }
+  ],
+  "counterEvidence": [
+    { "feature": "centeredContent", "weight": 0.30 },
+    { "feature": "maskedDots", "weight": 0.25 },
+    { "feature": "magnifierIconLeft", "weight": 0.25 },
+    { "feature": "numericSpinner", "weight": 0.25 }
+  ],
+  "states": [
+    { "state": "selectedValue", "when": { "feature": "innerText" } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A select: an input-like box holding a value with a chevron or arrow at its right, usually labelled in a form."
+}

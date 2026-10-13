@@ -1,0 +1,15 @@
+{
+  "schema": "uxc/overrides@1",
+  "overrides": [
+    { "target": "vom:00002", "anchor": { "x": 80, "y": 116, "width": 169, "height": 15 },
+      "kind": "text", "value": "<script>alert(1)</script>", "note": "T132: must be emitted encoded, never as an element" },
+    { "target": "vom:00009", "anchor": { "x": 79, "y": 152, "width": 124, "height": 15 },
+      "kind": "text", "value": "javascript:alert(4)", "note": "T132: must never become a URL" },
+    { "target": "vom:00019", "anchor": { "x": 80, "y": 220, "width": 420, "height": 38 },
+      "kind": "controlType", "value": "TextInput", "note": "T132: a field, so its value lands in an attribute" },
+    { "target": "vom:00019", "anchor": { "x": 80, "y": 220, "width": 420, "height": 38 },
+      "kind": "text", "value": "\" onfocus=\"alert(3)", "note": "T132: an attribute break-out attempt in value=" },
+    { "target": "vom:00022", "anchor": { "x": 80, "y": 282, "width": 220, "height": 38 },
+      "kind": "text", "value": "onclick=alert(2)", "note": "T132: must stay caption text, never an attribute" }
+  ]
+}

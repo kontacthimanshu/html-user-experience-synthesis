@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>radio-form</title>
+  <!--
+    Synthetic golden "radio-form" (tasks.md T199; Golden Mock-up Test Matrix "Radio form": selected/unselected states).
+    A white card: a heading and three radio groups, each a bold legend above its options - Delivery speed (vertical, the
+    second option selected), Payment method (horizontal, the first selected) and Gift wrapping (horizontal, none selected) -
+    and a Back / Continue button row at the card's two edges. Radios are the controls gallery's drawing (a 16 px circle,
+    selected: blue with a white dot). Plain styled blocks on whole CSS px. Rendered once with `uxc golden render` at 1x
+    (mockup.png) and 2x (mockup@2x.png) and committed; expected.json text boxes are measured from the 1x render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #f3f4f6; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    .check { border: 1px solid #adb5bd; border-radius: 4px; background: #ffffff; }
+    .check.on { background: #0d6efd; border-color: #0d6efd; }
+    .radio { border: 1px solid #adb5bd; border-radius: 50%; background: #ffffff; }
+    .radio.on { background: #0d6efd; border-color: #0d6efd; }
+    .radio.on::after { content: ""; position: absolute; left: 4px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: #ffffff; }
+    .toggle { border: 1px solid #adb5bd; border-radius: 9px; background: #ffffff; }
+    .toggle::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #adb5bd; }
+    .toggle.on { background: #0d6efd; border-color: #0d6efd; }
+    .toggle.on::after { left: 18px; background: #ffffff; }
+  </style>
+</head>
+<body>
+  <main id="card" style="left: 340px; top: 120px; width: 600px; height: 502px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 8px;">
+    <div id="title" style="left: 31px; top: 31px; width: 400px; height: 28px; font: 700 24px/28px Arial, Helvetica, sans-serif; color: #212529;">Shipping options</div>
+    <fieldset id="delivery-group" style="left: 31px; top: 83px; width: 536px; height: 120px; border: 0; padding: 0;">
+      <div id="delivery-legend" style="left: 0px; top: 0px; width: 300px; height: 20px; font: 700 16px/20px Arial, Helvetica, sans-serif; color: #212529;">Delivery speed</div>
+      <div id="standard" class="radio" style="left: 0px; top: 32px; width: 16px; height: 16px;"></div>
+      <div id="label-standard" style="left: 26px; top: 31px; width: 168px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Standard (3-5 days)</div>
+      <div id="express" class="radio on" style="left: 0px; top: 68px; width: 16px; height: 16px;"></div>
+      <div id="label-express" style="left: 26px; top: 67px; width: 160px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Express (1-2 days)</div>
+      <div id="overnight" class="radio" style="left: 0px; top: 104px; width: 16px; height: 16px;"></div>
+      <div id="label-overnight" style="left: 26px; top: 103px; width: 88px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Overnight</div>
+    </fieldset>
+    <fieldset id="payment-group" style="left: 31px; top: 243px; width: 536px; height: 48px; border: 0; padding: 0;">
+      <div id="payment-legend" style="left: 0px; top: 0px; width: 300px; height: 20px; font: 700 16px/20px Arial, Helvetica, sans-serif; color: #212529;">Payment method</div>
+      <div id="card-pay" class="radio on" style="left: 0px; top: 32px; width: 16px; height: 16px;"></div>
+      <div id="label-card-pay" style="left: 26px; top: 31px; width: 80px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Card</div>
+      <div id="paypal" class="radio" style="left: 120px; top: 32px; width: 16px; height: 16px;"></div>
+      <div id="label-paypal" style="left: 146px; top: 31px; width: 80px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">PayPal</div>
+      <div id="invoice" class="radio" style="left: 240px; top: 32px; width: 16px; height: 16px;"></div>
+      <div id="label-invoice" style="left: 266px; top: 31px; width: 80px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Invoice</div>
+    </fieldset>
+    <fieldset id="gift-group" style="left: 31px; top: 331px; width: 536px; height: 48px; border: 0; padding: 0;">
+      <div id="gift-legend" style="left: 0px; top: 0px; width: 300px; height: 20px; font: 700 16px/20px Arial, Helvetica, sans-serif; color: #212529;">Gift wrapping</div>
+      <div id="gift-yes" class="radio" style="left: 0px; top: 32px; width: 16px; height: 16px;"></div>
+      <div id="label-gift-yes" style="left: 26px; top: 31px; width: 80px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Yes</div>
+      <div id="gift-no" class="radio" style="left: 120px; top: 32px; width: 16px; height: 16px;"></div>
+      <div id="label-gift-no" style="left: 146px; top: 31px; width: 80px; height: 18px; font: 400 14px/18px Arial, Helvetica, sans-serif; color: #212529;">No</div>
+    </fieldset>
+    <div id="actions" style="left: 31px; top: 429px; width: 536px; height: 40px;">
+      <button id="back" style="left: 0px; top: 0px; width: 100px; height: 40px; background: #ffffff; border: 1px solid #6c757d; color: #6c757d; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">Back</button>
+      <button id="continue" style="left: 436px; top: 0px; width: 100px; height: 40px; background: #0d6efd; border: 1px solid #0d6efd; color: #ffffff; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">Continue</button>
+    </div>
+  </main>
+</body>
+</html>

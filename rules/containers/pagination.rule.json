@@ -1,0 +1,22 @@
+{
+  // Pagination (tasks.md T112; FR-074). A row of equal page boxes, one of them active (its own fill): the active page is
+  // what tells it from a toolbar. Page boxes with none active keep the reading without confirming it. State activeItem: the
+  // active page. Applies to inferred groups (T114). Evidence weights sum to 1.
+  "id": "pagination",
+  "version": "1.0.0",
+  "target": "Pagination",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "activeItem", "weight": 0.60 },
+    { "feature": "rowOfEqualBoxes", "weight": 0.40 }
+  ],
+  "states": [
+    { "state": "activeItem", "when": { "feature": "activeItem" } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "Pagination: a row of page boxes, one active."
+}

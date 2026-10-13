@@ -1,0 +1,21 @@
+{
+  // Dialog (tasks.md T112; FR-074). A box floating over page content (content cut off at its edges) with no backdrop,
+  // holding a title and buttons. A floating box holding one word keeps the reading without confirming it. Evidence weights
+  // sum to 1.
+  "id": "dialog",
+  "version": "1.0.0",
+  "target": "Dialog",
+  "kind": "container",
+  "interactive": false,
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "CompositeRegion", "Latent"],
+  "requires": [{ "feature": "containsChildRegions" }],
+  "evidence": [
+    { "feature": "cutsContent", "weight": 0.50 },
+    { "feature": "titleAtTop", "weight": 0.20 },
+    { "feature": "containsChildControls", "weight": 0.20 },
+    { "feature": "containsChildRegions", "weight": 0.10 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A dialog: a box floating over page content, holding a title and buttons."
+}

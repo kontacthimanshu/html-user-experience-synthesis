@@ -1,0 +1,133 @@
+# CI for the PXR UX-to-HTML Compiler (uxc) — specs/001-pxr-ux-to-html/tasks.md T013.
+#
+# Every guard below is staged so CI is green from the first commit and never trusts an unverified
+# input (tasks.md, "CI staging"):
+#   * Chrome hash guard: a platform whose pinned Chrome for Testing hash is empty in
+#     external/cssimg/tools/chrome-version.json is excluded from the matrix, with a notice.
+#     Windows (win64) is pinned today; the Linux leg activates once the submodule contains the
+#     linux64 hash.
+#   * Linux OCR natives: installed from tools/tessdata-version.json "linuxPackages" (apt name=version
+#     pins). While that list is empty, OCR-dependent tests are skipped on Linux via
+#     UXC_OCR_NATIVES=unavailable. The Linux leg runs on ubuntu-26.04, the Ubuntu release whose Tesseract
+#     (5.5.0) is the engine the Windows natives report (tasks.md T067; docs/dependencies.md, OCR engine).
+#   * OCR version guard: warns while "engineVersion" is empty, then runs OcrEngineVersionTests, which
+#     fail if the runner's Tesseract differs from the pin.
+#
+# CI=true enables ContinuousIntegrationBuild (Directory.Build.props). OMP_THREAD_LIMIT=1 keeps
+# Tesseract single-threaded and deterministic (research.md R-009).
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: 'true'
+  OMP_THREAD_LIMIT: '1'
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  prepare:
+    name: Chrome hash guard
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Build the matrix from pinned Chrome hashes
+        id: matrix
+        shell: pwsh
+        run: |
+          $pin = Get-Content external/cssimg/tools/chrome-version.json -Raw | ConvertFrom-Json
+          $candidates = @(
+            [ordered]@{ os = 'windows-latest'; chrome = 'win64' },
+            [ordered]@{ os = 'ubuntu-26.04';   chrome = 'linux64' }
+          )
+          $include = @()
+          foreach ($c in $candidates) {
+            $hash = $pin.platforms.($c.chrome).sha256
+            if ([string]::IsNullOrWhiteSpace($hash)) {
+              # Never run with an unverified browser: leave this platform out, visibly.
+              Write-Output "::notice title=Chrome hash not pinned::$($c.chrome) Chrome hash not yet pinned - $($c.os) leg skipped"
+            } else {
+              $include += $c
+            }
+          }
+          if ($include.Count -eq 0) { throw 'No matrix platform has a pinned Chrome hash; nothing can be verified.' }
+          $json = ConvertTo-Json -InputObject @{ include = $include } -Compress -Depth 4
+          "matrix=$json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Output "Matrix: $json"
+
+  build:
+    name: Build and test (${{ matrix.os }})
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Install Linux OCR natives (pinned)
+        if: runner.os == 'Linux'
+        shell: pwsh
+        run: |
+          $pin = Get-Content tools/tessdata-version.json -Raw | ConvertFrom-Json
+          $packages = @($pin.linuxPackages)
+          if ($packages.Count -eq 0) {
+            Write-Output '::notice title=OCR natives not pinned::linuxPackages is empty in tools/tessdata-version.json (filled by T067) - OCR-dependent tests are skipped on Linux'
+            'UXC_OCR_NATIVES=unavailable' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          } else {
+            # Entries are apt "name=version" pins, e.g. "libtesseract5=5.3.4-1build5".
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends @packages
+            'UXC_OCR_NATIVES=available' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          }
+
+      - name: Fetch pinned Chrome for Testing
+        shell: pwsh
+        run: ./external/cssimg/tools/fetch-chrome.ps1 -Platform ${{ matrix.chrome }}
+
+      - name: Fetch pinned OCR traineddata
+        shell: pwsh
+        run: ./tools/fetch-tessdata.ps1
+
+      - name: Build
+        run: dotnet build Uxc.slnx -c Release
+
+      - name: Test
+        run: dotnet test Uxc.slnx -c Release --no-build
+
+      - name: OCR version guard
+        shell: pwsh
+        run: |
+          $pin = Get-Content tools/tessdata-version.json -Raw | ConvertFrom-Json
+          if ([string]::IsNullOrWhiteSpace($pin.engineVersion)) {
+            Write-Output '::warning title=OCR engine version not yet pinned::engineVersion is empty in tools/tessdata-version.json (filled by T067); the cross-platform OCR check is deferred'
+          } elseif ($env:UXC_OCR_NATIVES -eq 'unavailable') {
+            Write-Output '::notice title=OCR version guard skipped::OCR natives are not installed on this runner'
+          } else {
+            dotnet test Uxc.slnx -c Release --no-build --filter "FullyQualifiedName~OcrEngineVersionTests"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

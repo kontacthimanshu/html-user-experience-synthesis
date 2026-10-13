@@ -1,0 +1,23 @@
+{
+  // Link (tasks.md T092; spec FR-043). A line of text underlined in its own colour (underlinedText carries half the
+  // weight), short, body-sized and of regular weight. Accent-coloured text with no underline (a link or a link-style
+  // button, which T093 records as a button variant) therefore keeps its link reading below Probable. Text that labels a
+  // control is a label, not a link. Evidence weights sum to 1.
+  "id": "link",
+  "version": "1.0.0",
+  "target": "Link",
+  "kind": "control",
+  "appliesTo": ["TextRegion"],
+  "evidence": [
+    { "feature": "underlinedText", "weight": 0.50 },
+    { "feature": "shortText", "weight": 0.20 },
+    { "feature": "bodySizedText", "weight": 0.15 },
+    { "feature": "regularWeightText", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "labelsControl", "weight": 0.40 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A link: a short line of body text underlined in its own colour."
+}

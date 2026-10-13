@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uxc.local/schemas/grammar-rule/1.0.0",
+  "title": "UXC Grammar Rule",
+  "description": "One data-driven recognition rule (Constitution: Data-Driven Grammar Rules; spec FR-188..FR-191; research R-007). Files are named *.rule.json; comments and trailing commas are permitted by the loader.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "target", "appliesTo", "evidence", "thresholds"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Unique across the rule set" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "target": {
+      "type": "string",
+      "description": "Candidate type produced. Must be a control or container type known to the Semantic UI Model, or a new type registered by the rule set.",
+      "examples": ["TextInput", "TextArea", "Button", "Checkbox", "RadioButton", "Select", "Toggle", "Slider", "Card", "FormGroup", "Tag", "StatusLabel", "Ribbon", "EyebrowText", "DecorativeText"]
+    },
+    "kind": { "enum": ["control", "container", "text", "media"], "default": "control" },
+    "priority": { "type": "integer", "default": 0, "description": "Tie-breaker only; higher wins equal confidence" },
+    "interactive": { "type": "boolean", "default": true, "description": "Whether the target type is interactive. When interactive and non-interactive candidates are within ambiguityMargin, the non-interactive candidate wins (FR-212, research R-021). Rules of kind text default to false." },
+    "appliesTo": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "enum": ["Rectangle", "RoundedRectangle", "Circle", "Ellipse", "Line", "Polygon", "TextRegion", "IconRegion", "ImageRegion", "GradientRegion", "CompositeRegion", "UnknownRegion", "Latent"] }
+    },
+    "requires": {
+      "type": "array",
+      "description": "Hard predicates. All must hold or the rule produces no candidate.",
+      "items": { "$ref": "#/$defs/featureRef" }
+    },
+    "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/weightedFeature" } },
+    "counterEvidence": { "type": "array", "items": { "$ref": "#/$defs/weightedFeature" } },
+    "thresholds": {
+      "type": "object", "additionalProperties": false, "required": ["probable", "confirmed"],
+      "properties": {
+        "probable": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "confirmed": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "ambiguityMargin": { "type": "number", "minimum": 0, "maximum": 0.5, "default": 0.05 }
+      }
+    },
+    "tolerances": {
+      "type": "object",
+      "description": "Named tolerances consumed by features, expressed relative to 'resolution.relativeTo' unless suffixed Px.",
+      "additionalProperties": { "type": "number", "minimum": 0 }
+    },
+    "resolution": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "relativeTo": { "enum": ["fontXHeight", "siblingMedian", "pageWidth", "localDensity"], "default": "fontXHeight" },
+        "allowAbsolutePx": { "type": "boolean", "default": true, "description": "Absolute px features are secondary evidence only (FR-117)" }
+      }
+    },
+    "states": {
+      "type": "array",
+      "description": "Visually grounded state rules (FR-102/103).",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["state", "when"],
+        "properties": {
+          "state": { "type": "string", "examples": ["checked", "selected", "on", "off", "disabled", "indeterminate", "error"] },
+          "when": { "$ref": "#/$defs/featureRef" },
+          "value": { "type": ["string", "boolean", "number"] }
+        }
+      }
+    },
+    "propagation": {
+      "type": "object", "additionalProperties": false,
+      "description": "Repetition propagation (FR-079/080).",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "minSimilarity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.9 },
+        "bonus": { "type": "number", "minimum": 0, "maximum": 0.3, "default": 0.1 },
+        "maxCounterEvidence": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.2 }
+      }
+    },
+    "description": { "type": "string" }
+  },
+  "$defs": {
+    "featureRef": {
+      "type": "object", "additionalProperties": false, "required": ["feature"],
+      "properties": {
+        "feature": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$", "description": "Name in the feature-extractor registry" },
+        "params": { "type": "object" },
+        "min": { "type": "number", "description": "Predicate threshold on the feature value [0,1]; default 0.5" }
+      }
+    },
+    "weightedFeature": {
+      "allOf": [
+        { "$ref": "#/$defs/featureRef" },
+        { "type": "object", "required": ["weight"], "properties": { "weight": { "type": "number", "minimum": 0, "maximum": 1 } } }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "id": "text-input",
+      "version": "1.0.0",
+      "target": "TextInput",
+      "appliesTo": ["Rectangle", "RoundedRectangle", "Latent"],
+      "requires": [{ "feature": "rectangleLike" }],
+      "evidence": [
+        { "feature": "singleLineHeight", "weight": 0.15 },
+        { "feature": "visibleBoundary", "weight": 0.15 },
+        { "feature": "labelAbove", "weight": 0.15 },
+        { "feature": "innerText", "weight": 0.10 },
+        { "feature": "repeatedSibling", "weight": 0.15 },
+        { "feature": "alignedFormStructure", "weight": 0.20 },
+        { "feature": "expectedPadding", "weight": 0.10 }
+      ],
+      "counterEvidence": [
+        { "feature": "centeredContent", "weight": 0.20 },
+        { "feature": "selectIndicatorRight", "weight": 0.25 }
+      ],
+      "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+      "resolution": { "relativeTo": "fontXHeight" }
+    }
+  ]
+}

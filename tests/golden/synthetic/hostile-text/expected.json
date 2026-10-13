@@ -1,0 +1,146 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'hostile-text' (tasks.md T129; spec US7 Generate Semantic Bootstrap-Based HTML).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us7_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the four hostile strings as the texts of a Paragraph, a Paragraph (blue line), a TextInput value and a Button caption; they are test data for encoding, not behaviour."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:ec78648ce337009fede4741406dda126a6a0615c0fe61a647ecb5df6a594222a"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Security check",
+      "box": {
+        "x": 80,
+        "y": 61,
+        "width": 170,
+        "height": 22
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "script-text",
+      "type": "Paragraph",
+      "text": "<script>alert(1)</script>",
+      "hostile": true,
+      "box": {
+        "x": 80,
+        "y": 116,
+        "width": 169,
+        "height": 15
+      },
+      "assertFrom": "US7"
+    },
+    {
+      "id": "url-text",
+      "type": "Paragraph",
+      "text": "javascript:alert(4)",
+      "hostile": true,
+      "box": {
+        "x": 79,
+        "y": 152,
+        "width": 124,
+        "height": 15
+      },
+      "assertFrom": "US7"
+    },
+    {
+      "id": "label-quote",
+      "type": "Label",
+      "text": "Nickname",
+      "labelFor": "quote",
+      "box": {
+        "x": 80,
+        "y": 200,
+        "width": 66,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "quote",
+      "type": "TextInput",
+      "text": "\" onfocus=\"alert(3)",
+      "hostile": true,
+      "box": {
+        "x": 80,
+        "y": 220,
+        "width": 420,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 93,
+        "y": 233,
+        "width": 124,
+        "height": 14
+      },
+      "assertFrom": "US7"
+    },
+    {
+      "id": "handler",
+      "type": "Button",
+      "text": "onclick=alert(2)",
+      "variant": "primary",
+      "hostile": true,
+      "box": {
+        "x": 80,
+        "y": 282,
+        "width": 220,
+        "height": 38
+      },
+      "textBox": {
+        "x": 135,
+        "y": 295,
+        "width": 110,
+        "height": 14
+      },
+      "assertFrom": "US7"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "title",
+        "script-text",
+        "url-text",
+        "label-quote",
+        "quote",
+        "handler"
+      ],
+      "assertFrom": "US1"
+    }
+  ],
+  "layouts": [],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

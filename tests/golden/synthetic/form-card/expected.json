@@ -1,0 +1,291 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'form-card' (tasks.md T107; spec US4 Infer Containers and Hierarchical Structure).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us4_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the white bordered panel as a Card holding a Form, each label-input pair as a FormGroup, the Cancel/Save row as a Row (a horizontal layout row, data-model §8; there is no ButtonGroup type), and Cancel as a secondary (outline) button."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:f8ddb66007e154159c66d5d9d27bc7643743cf869bb6deef40410ee7c0e19aad"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Contact details",
+      "box": {
+        "x": 422,
+        "y": 157,
+        "width": 172,
+        "height": 17
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-name",
+      "type": "Label",
+      "text": "Full name",
+      "labelFor": "name",
+      "box": {
+        "x": 422,
+        "y": 212,
+        "width": 66,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "name",
+      "type": "TextInput",
+      "text": "Ada Lovelace",
+      "box": {
+        "x": 422,
+        "y": 232,
+        "width": 436,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 434,
+        "y": 245,
+        "width": 92,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-email",
+      "type": "Label",
+      "text": "Email",
+      "labelFor": "email",
+      "box": {
+        "x": 422,
+        "y": 292,
+        "width": 37,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "email",
+      "type": "TextInput",
+      "text": "ada@example.com",
+      "box": {
+        "x": 422,
+        "y": 312,
+        "width": 436,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 435,
+        "y": 325,
+        "width": 129,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-phone",
+      "type": "Label",
+      "text": "Phone",
+      "labelFor": "phone",
+      "box": {
+        "x": 422,
+        "y": 372,
+        "width": 43,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "phone",
+      "type": "TextInput",
+      "placeholder": "+44 20 7946 0000",
+      "box": {
+        "x": 422,
+        "y": 392,
+        "width": 436,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 435,
+        "y": 405,
+        "width": 121,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "cancel",
+      "type": "Button",
+      "text": "Cancel",
+      "variant": "secondary",
+      "box": {
+        "x": 646,
+        "y": 464,
+        "width": 100,
+        "height": 38
+      },
+      "textBox": {
+        "x": 671,
+        "y": 477,
+        "width": 49,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "save",
+      "type": "Button",
+      "text": "Save",
+      "variant": "primary",
+      "box": {
+        "x": 758,
+        "y": 464,
+        "width": 100,
+        "height": 38
+      },
+      "textBox": {
+        "x": 792,
+        "y": 477,
+        "width": 34,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "card"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card",
+      "type": "Card",
+      "evidence": [
+        "1 px #dee2e6 border, radius 8 px, white on #f3f4f6",
+        "a heading above the content"
+      ],
+      "box": {
+        "x": 390,
+        "y": 120,
+        "width": 500,
+        "height": 414
+      },
+      "children": [
+        "title",
+        "form"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "form",
+      "type": "Form",
+      "evidence": [
+        "three repeated label-input groups and a button group in one column"
+      ],
+      "children": [
+        "group-name",
+        "group-email",
+        "group-phone",
+        "actions"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-name",
+      "type": "FormGroup",
+      "evidence": [
+        "label 6 px above its input, left-aligned"
+      ],
+      "children": [
+        "label-name",
+        "name"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-email",
+      "type": "FormGroup",
+      "evidence": [
+        "label 6 px above its input, left-aligned"
+      ],
+      "children": [
+        "label-email",
+        "email"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-phone",
+      "type": "FormGroup",
+      "evidence": [
+        "label 6 px above its input, left-aligned"
+      ],
+      "children": [
+        "label-phone",
+        "phone"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "actions",
+      "type": "Row",
+      "role": "button-group",
+      "evidence": [
+        "two buttons on one row, right-aligned with the inputs, 12 px apart"
+      ],
+      "children": [
+        "cancel",
+        "save"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "form",
+      "kind": "VerticalLayout",
+      "evidence": [
+        "groups 80 px apart in one 436 px column"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "container": "actions",
+      "kind": "HorizontalLayout",
+      "alignment": "end",
+      "assertFrom": "US5"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

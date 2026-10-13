@@ -1,0 +1,18 @@
+{
+  "$comment": [
+    "The SDK is an input to compilation, so it is pinned like the browser, the OCR data and the PXR",
+    "converter (research.md R-002, R-014). FR-185 and SC-013 require byte-identical artefacts for",
+    "identical inputs, and 'whichever SDK happened to be installed' is the most common reason two",
+    "machines disagree.",
+    "The version matches external/cssimg/global.json, so uxc and the PXR implementation it compiles",
+    "in-process are always built by the same compiler and analyzers.",
+    "rollForward is latestPatch rather than disable: the feature band (10.0.3xx) is fixed, so the",
+    "compiler and analyzers behave identically, while security patches within it remain available.",
+    "A newer feature band (for example 10.0.4xx) is deliberately not selected: a feature band can",
+    "change analyzer behaviour, and warnings are errors here (Directory.Build.props)."
+  ],
+  "sdk": {
+    "version": "10.0.302",
+    "rollForward": "latestPatch"
+  }
+}

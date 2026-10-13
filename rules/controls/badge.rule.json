@@ -1,0 +1,42 @@
+{
+  // Badge (tasks.md T092; spec FR-043, FR-156). A small filled pill or rounded box holding a short caption (required:
+  // captionInside: a text child, or glyph marks inside an opaque region, as a small pill is often detected; this also keeps
+  // a toggle's empty capsule out), set beside a line of text it annotates. Small size and the
+  // text beside it carry most of the weight, which a button lacks: a button is larger and sits among other buttons or at a
+  // form's foot. Evidence weights sum to 1: a lone pill with a caption and nothing beside it stays below Confirmed (a
+  // badge or a small button; spec edge case).
+  //
+  // A toggle's knob, a check glyph or an indeterminate bar inside makes it a choice control, not a badge.
+  //
+  // A badge is twice as wide as a checkbox, so its small band reaches 5.5 x-heights (maxRatio). It is not interactive
+  // (no states); generation maps it to a Bootstrap badge (T096). The non-interactive styled-text family (tags, status
+  // labels; US15) must not overlap it.
+  //
+  // 1.1.0 (T187; FR-210, research R-021). The badge keeps numbers and counts: numericOnlyContent (the recognised caption is a
+  // number, "3", "12+", "99%") is evidence here and counter-evidence in tag-chip and status-label, so the two families never
+  // compete for one region; captionInside, which the rule requires anyway, gives it 0.10 of its weight. A badge is not
+  // interactive, so a close call between it and a button resolves to the badge (FR-212).
+  "id": "badge",
+  "version": "1.1.0",
+  "target": "Badge",
+  "kind": "control",
+  "interactive": false,
+  "appliesTo": ["RoundedRectangle", "Rectangle", "Ellipse", "IconRegion", "CompositeRegion"],
+  "requires": [{ "feature": "captionInside" }],
+  "evidence": [
+    { "feature": "adjacentTextRight", "weight": 0.30 },
+    { "feature": "smallRelativeSize", "weight": 0.25, "params": { "maxRatio": 5.5 } },
+    { "feature": "captionInside", "weight": 0.05 },
+    { "feature": "numericOnlyContent", "weight": 0.10 },
+    { "feature": "fillContrastToParent", "weight": 0.15 },
+    { "feature": "capsuleLike", "weight": 0.15 }
+  ],
+  "counterEvidence": [
+    { "feature": "innerCircleInCapsule", "weight": 0.60 },
+    { "feature": "checkGlyphInside", "weight": 0.50 },
+    { "feature": "indeterminateBar", "weight": 0.50 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A badge: a small filled pill with a short caption, set beside the text it annotates."
+}

@@ -1,0 +1,41 @@
+{
+  // Baseline single-line text input (tasks.md T063; spec FR-052-FR-054; schema example in rules/grammar-rule.schema.json).
+  // Evidence weights are the schema example's and sum to 1. No single characteristic decides (FR-044): a box needs
+  // several of a label above, single-line height, a visible or latent boundary, inner text, repeated siblings, an aligned
+  // form column and control-like padding. Centred content counts against it (that is how buttons look).
+  //
+  // 1.1.0 (T086): the distinguishing marks of its variants count against it (masked dots, a left magnifier, a spinner), so
+  // a password, search or number field is won clearly by its own rule rather than left ambiguous with this one.
+  // 1.2.0 (T089): so does a select indicator at its right (a select).
+  //
+  // There is deliberately no `requires: rectangleLike`: pill-shaped (capsule) inputs are real, and appliesTo already
+  // limits the rule to boxes, convex polygons (a thin capsule outline can be fitted as one) and inferred latent
+  // (white-on-white) elements.
+  "id": "text-input",
+  "version": "1.3.0",
+  "target": "TextInput",
+  "kind": "control",
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Polygon", "Latent"],
+  "evidence": [
+    { "feature": "singleLineHeight", "weight": 0.15 },
+    { "feature": "visibleBoundary", "weight": 0.15 },
+    { "feature": "labelAbove", "weight": 0.15 },
+    { "feature": "innerText", "weight": 0.10 },
+    { "feature": "repeatedSibling", "weight": 0.15 },
+    { "feature": "alignedFormStructure", "weight": 0.20 },
+    { "feature": "expectedPadding", "weight": 0.10 }
+  ],
+  "counterEvidence": [
+    { "feature": "centeredContent", "weight": 0.20 },
+    { "feature": "maskedDots", "weight": 0.25 },
+    { "feature": "magnifierIconLeft", "weight": 0.25 },
+    { "feature": "numericSpinner", "weight": 0.25 },
+    { "feature": "selectIndicatorRight", "weight": 0.25 }
+  ],
+  "states": [
+    { "state": "placeholder", "when": { "feature": "placeholderLikeText", "min": 0.6 } }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A single-line text field: a box sized for one line of text, usually labelled above, often one of a column of similar fields."
+}

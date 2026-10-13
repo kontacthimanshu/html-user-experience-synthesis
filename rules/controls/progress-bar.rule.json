@@ -1,0 +1,28 @@
+{
+  // Progress bar (tasks.md T092; spec FR-043). A long, thin track (required: longThinTrack) filled in two colours up to the
+  // current value, usually labelled above. The fill is strong evidence, not a requirement: a bar at 0 % or 100 % is one
+  // colour, and so is a fill too close to its track's colour to tell apart. A thumb on it makes it a slider instead:
+  // thumbOnTrack counts heavily against it, so a filled track with a square marker (thumbOnTrack about 0.4) keeps its progress reading
+  // at most Probable (1 − 0.6 × 0.4 = 0.76; spec edge case: slider or progress), and one with a round thumb is not
+  // credible. A plain line with no fill scores at most 0.55 (track and label): never credible. Evidence weights sum to 1.
+  //
+  // appliesTo is as broad as the slider's: the detector may split the bar where its fill ends; any part spanning half
+  // the bar is classified.
+  "id": "progress-bar",
+  "version": "1.0.0",
+  "target": "ProgressBar",
+  "kind": "control",
+  "appliesTo": ["Rectangle", "RoundedRectangle", "Line", "Polygon", "IconRegion", "CompositeRegion", "UnknownRegion"],
+  "requires": [{ "feature": "longThinTrack" }],
+  "evidence": [
+    { "feature": "filledProgressPortion", "weight": 0.45 },
+    { "feature": "longThinTrack", "weight": 0.30 },
+    { "feature": "labelAbove", "weight": 0.25 }
+  ],
+  "counterEvidence": [
+    { "feature": "thumbOnTrack", "weight": 0.60 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A progress bar: a long thin track filled up to its value, with no thumb."
+}

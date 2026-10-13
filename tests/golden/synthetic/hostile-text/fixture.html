@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>hostile-text</title>
+  <!--
+    Synthetic golden "hostile-text" (tasks.md T132; FR-205–FR-207, SC-022: generated output is never executable). Text that
+    would run if emitted raw: a paragraph reading <script>alert(1)</script>, a blue line reading javascript:alert(4), a text
+    field whose value reads " onfocus="alert(3) (an attribute break-out), and a button captioned onclick=alert(2). The
+    fixture escapes them, so the mock-up shows the characters; overrides.json supplies the exact strings as text overrides
+    (OCR is not trusted to read angle brackets), and the output must carry them encoded, with nothing executable.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    button { padding: 0; }
+  </style>
+</head>
+<body>
+  <div id="title" style="left: 80px; top: 56px; width: 600px; height: 28px; font: 700 24px/28px Arial, Helvetica, sans-serif; color: #212529;">Security check</div>
+  <div id="script-text" style="left: 80px; top: 112px; width: 700px; height: 22px; font: 400 16px/22px Arial, Helvetica, sans-serif; color: #212529;">&lt;script&gt;alert(1)&lt;/script&gt;</div>
+  <div id="url-text" style="left: 80px; top: 148px; width: 700px; height: 22px; font: 400 16px/22px Arial, Helvetica, sans-serif; color: #0d6efd;">javascript:alert(4)</div>
+  <div id="label-quote" style="left: 80px; top: 196px; width: 300px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Nickname</div>
+  <div id="quote" style="left: 80px; top: 220px; width: 420px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">&quot; onfocus=&quot;alert(3)</div>
+  <button id="handler" style="left: 80px; top: 282px; width: 220px; height: 38px; background: #0d6efd; border: 1px solid #0d6efd; color: #ffffff; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">onclick=alert(2)</button>
+</body>
+</html>

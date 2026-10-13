@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Vom: Visual Object Model builder: containment tree, siblings, z-order, overlaps, inferred (latent) elements.
+
+    Project references point only downward (plan.md, Structure Decision):
+    Core -> Ingestion -> Primitives -> Vom -> Spatial -> Text -> Grammar -> Containers -> Layout -> Semantic
+    -> Generation.{Bootstrap, Html, Css} -> Rendering -> Validation -> Correction -> Cli.
+    Shared build settings (determinism, warnings as errors, C# 14) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Vom</RootNamespace>
+    <AssemblyName>Uxc.Vom</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Uxc.Primitives\Uxc.Primitives.csproj" />
+  </ItemGroup>
+
+  <!-- Test-only fault-injection seams (tasks.md T141) are internal: only the test projects see them. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Uxc.Golden.Tests" />
+    <InternalsVisibleTo Include="Uxc.Vom.Tests" />
+  </ItemGroup>
+
+</Project>

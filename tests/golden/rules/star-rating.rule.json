@@ -1,0 +1,40 @@
+{
+  // Star rating (tasks.md T175; spec US13 independent test, quickstart Scenario E). An extension rule: it is not in the
+  // built-in rules/ and is added with `--rules tests/golden/rules`, using only existing feature extractors, to show that a
+  // new control is recognised through data with no code change (FR-114).
+  //
+  // What the extractors see of a rating widget (unknown-widget and star-rating goldens): the stars are detected as one
+  // short text-like line of coloured marks inside a bordered, tinted, rounded panel. No extractor counts the stars, so the
+  // rule reads the panel: content centred in it (inputs and selects start at the left), marks of low contrast against the
+  // tint (placeholderLikeText: gold on cream, where a button's caption contrasts strongly), a visible boundary, rounded
+  // corners, a fill that differs from its parent, a wide aspect, and a label above in a form.
+  //
+  // requires keeps the rule off everything else: a panel with a boundary and content inside, the content centred and of
+  // low contrast. A dark fill (a filled button) is counter-evidence. Evidence weights sum to 1.
+  "id": "star-rating",
+  "version": "1.0.0",
+  "target": "StarRating",
+  "kind": "control",
+  "appliesTo": ["Rectangle", "RoundedRectangle", "CompositeRegion"],
+  "requires": [
+    { "feature": "visibleBoundary" },
+    { "feature": "innerText" },
+    { "feature": "centeredContent", "min": 0.75 },
+    { "feature": "placeholderLikeText", "min": 0.3 }
+  ],
+  "evidence": [
+    { "feature": "centeredContent", "weight": 0.20 },
+    { "feature": "placeholderLikeText", "weight": 0.20 },
+    { "feature": "visibleBoundary", "weight": 0.15 },
+    { "feature": "labelAbove", "weight": 0.15 },
+    { "feature": "roundedCorners", "weight": 0.10 },
+    { "feature": "sharedBackground", "weight": 0.10 },
+    { "feature": "aspectRatio", "weight": 0.10 }
+  ],
+  "counterEvidence": [
+    { "feature": "darkFill", "weight": 0.20 }
+  ],
+  "thresholds": { "probable": 0.60, "confirmed": 0.80 },
+  "resolution": { "relativeTo": "fontXHeight" },
+  "description": "A star rating: a bordered, tinted, rounded panel of centred low-contrast marks (the stars), labelled above. An extension rule for the US13 extensibility golden."
+}

@@ -1,0 +1,55 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'white-minimal-form' (tasks.md T097; spec US3 Recognize White-on-White and Borderless Controls).",
+    "Boxes are in source pixels of the 1x mockup.png and were MEASURED from it, as rendered from fixture.html by 'uxc golden render':",
+    "controls = border boxes from the fixture's whole-px layout (the card at (390, 60), each child 40 px in); text = ink bounds scanned",
+    "from the PNG. The fields have no border and the card's white fill on a white card on a white page, so most of them show nothing but",
+    "their text: their boxes are the latent boundaries US3 must infer. 'email' and 'about' are empty and invisible; 'search' holds only",
+    "placeholder text and has no label; 'blank' is a field-sized gap in the column with no label and no text that must be preserved",
+    "without a forced class (scenario 5). mockup@2x.png is the same page at device scale 2 (every box x2). Matching uses IoU >= 0.7."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07; re-rendered for T104: the blank slot moved above the text area)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the placeholder input typed TextInput with a placeholder (not a Label), the empty textarea as a TextArea from its label and room alone, the blank slot as Unknown rather than a TextInput, and the invisible card as a Card container."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "mockup2x": { "file": "mockup@2x.png", "width": 2560, "height": 1600, "scaleFactor": 2, "sha256": "sha256:959d081f5ac5db62fd9527b19a3715f77b1d35961df3f0e510cf96180a5dba46" },
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:505cfb129d01f77329b5b8c8179f71fc3bba9fd1b83dcda784d87a0ebd90094a",
+    "colours": { "page": "#ffffff", "card": "#ffffff", "field": "#ffffff", "text": "#212529", "placeholder": "#8a9099", "button": "#0d6efd" }
+  },
+  "controls": [
+    { "id": "title", "type": "Heading", "text": "Create account", "box": { "x": 430, "y": 105, "width": 174, "height": 17 }, "assertFrom": "US1" },
+    { "id": "label-name", "type": "Label", "text": "Full name", "labelFor": "name", "box": { "x": 430, "y": 164, "width": 66, "height": 10 }, "assertFrom": "US3" },
+    { "id": "name", "type": "TextInput", "text": "Ada Lovelace", "evidence": ["label above", "value text inset 11 px", "field-height whitespace", "same width as its siblings"], "box": { "x": 430, "y": 184, "width": 420, "height": 40 }, "valueBox": { "x": 441, "y": 198, "width": 92, "height": 11 }, "latent": true, "assertFrom": "US3" },
+    { "id": "label-email", "type": "Label", "text": "Email", "labelFor": "email", "box": { "x": 430, "y": 248, "width": 37, "height": 10 }, "assertFrom": "US3" },
+    { "id": "email", "type": "TextInput", "evidence": ["label above", "field-height whitespace in the column's rhythm", "same width as its siblings"], "box": { "x": 430, "y": 268, "width": 420, "height": 40 }, "latent": true, "empty": true, "assertFrom": "US3" },
+    { "id": "label-company", "type": "Label", "text": "Company", "labelFor": "company", "box": { "x": 430, "y": 332, "width": 64, "height": 13 }, "assertFrom": "US3" },
+    { "id": "company", "type": "TextInput", "text": "Analytical Engines Ltd", "evidence": ["label above", "value text inset 11 px", "same width as its siblings"], "box": { "x": 430, "y": 352, "width": 420, "height": 40 }, "valueBox": { "x": 441, "y": 366, "width": 148, "height": 14 }, "latent": true, "assertFrom": "US3" },
+    { "id": "search", "type": "TextInput", "text": "Search projects", "state": { "placeholder": true }, "evidence": ["muted text inset 12 px", "same width and inset as the fields above", "no label"], "box": { "x": 430, "y": 416, "width": 420, "height": 40 }, "valueBox": { "x": 442, "y": 430, "width": 105, "height": 14 }, "latent": true, "assertFrom": "US3" },
+    { "id": "blank", "type": "Unknown", "role": "ambiguous", "evidence": ["field-sized whitespace in the column", "no label, no text: not enough to classify"], "box": { "x": 430, "y": 476, "width": 420, "height": 40 }, "latent": true, "assertFrom": "US3" },
+    { "id": "label-about", "type": "Label", "text": "About you", "labelFor": "about", "box": { "x": 429, "y": 540, "width": 70, "height": 13 }, "assertFrom": "US3" },
+    { "id": "about", "type": "TextArea", "evidence": ["label above", "multi-line room below the label", "same width as its siblings"], "box": { "x": 430, "y": 560, "width": 420, "height": 100 }, "latent": true, "empty": true, "assertFrom": "US3" },
+    { "id": "submit", "type": "Button", "text": "Create account", "box": { "x": 430, "y": 672, "width": 420, "height": 44 }, "textBox": { "x": 586, "y": 688, "width": 109, "height": 11 }, "assertFrom": "US1" }
+  ],
+  "containers": [
+    { "id": "card", "type": "Card", "evidence": ["white on white: no border, no shadow; inferred from the column it holds"], "box": { "x": 390, "y": 60, "width": 500, "height": 690 }, "latent": true,
+      "children": ["title", "label-name", "name", "label-email", "email", "label-company", "company", "search", "blank", "label-about", "about", "submit"], "assertFrom": "US4" }
+  ],
+  "layouts": [
+    { "container": "card", "kind": "VerticalLayout", "evidence": ["one left-aligned column at x = 430, 420 px wide"], "assertFrom": "US5" }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": { "missingRegion": 0.0 }
+  }
+}

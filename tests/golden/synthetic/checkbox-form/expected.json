@@ -1,0 +1,321 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'checkbox-form' (tasks.md T199; spec Golden Mock-up Test Matrix).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/matrix_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: \"All alerts\" indeterminate (the bar drawing) over its three indented children, each checkbox's checked state, and the legends as level-2 Headings titling Fieldsets."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:29c7cfad76085330d0d84b91f0a11560c93a476cebfcc2680b97495178fa8460"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Notification preferences",
+      "headingLevel": 1,
+      "box": {
+        "x": 393,
+        "y": 117,
+        "width": 273,
+        "height": 22
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "alerts-legend",
+      "type": "Heading",
+      "text": "Alerts",
+      "headingLevel": 2,
+      "role": "legend",
+      "box": {
+        "x": 391,
+        "y": 167,
+        "width": 46,
+        "height": 12
+      },
+      "assertFrom": "US4"
+    },
+    {
+      "id": "all-alerts",
+      "type": "Checkbox",
+      "text": "All alerts",
+      "state": {
+        "indeterminate": true
+      },
+      "evidence": [
+        "a filled box with a horizontal bar: some, not all, of the three alerts below it are checked"
+      ],
+      "box": {
+        "x": 392,
+        "y": 200,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 417,
+        "y": 203,
+        "width": 55,
+        "height": 10
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "alert-email",
+      "type": "Checkbox",
+      "text": "Email",
+      "state": {
+        "checked": true
+      },
+      "box": {
+        "x": 420,
+        "y": 232,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 446,
+        "y": 235,
+        "width": 35,
+        "height": 10
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "alert-sms",
+      "type": "Checkbox",
+      "text": "SMS",
+      "state": {
+        "checked": false
+      },
+      "box": {
+        "x": 420,
+        "y": 264,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 446,
+        "y": 267,
+        "width": 30,
+        "height": 10
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "alert-push",
+      "type": "Checkbox",
+      "text": "Push notifications",
+      "state": {
+        "checked": true
+      },
+      "box": {
+        "x": 420,
+        "y": 296,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 446,
+        "y": 299,
+        "width": 110,
+        "height": 10
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "topics-legend",
+      "type": "Heading",
+      "text": "Newsletter topics",
+      "headingLevel": 2,
+      "role": "legend",
+      "box": {
+        "x": 392,
+        "y": 351,
+        "width": 132,
+        "height": 15
+      },
+      "assertFrom": "US4"
+    },
+    {
+      "id": "topic-product",
+      "type": "Checkbox",
+      "text": "Product updates",
+      "state": {
+        "checked": false
+      },
+      "box": {
+        "x": 392,
+        "y": 384,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 418,
+        "y": 387,
+        "width": 102,
+        "height": 13
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "topic-events",
+      "type": "Checkbox",
+      "text": "Events and webinars",
+      "state": {
+        "checked": true
+      },
+      "box": {
+        "x": 392,
+        "y": 416,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 418,
+        "y": 419,
+        "width": 130,
+        "height": 10
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "topic-research",
+      "type": "Checkbox",
+      "text": "Research invitations",
+      "state": {
+        "checked": false
+      },
+      "box": {
+        "x": 392,
+        "y": 448,
+        "width": 16,
+        "height": 16
+      },
+      "labelBox": {
+        "x": 418,
+        "y": 451,
+        "width": 126,
+        "height": 10
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "save",
+      "type": "Button",
+      "text": "Save preferences",
+      "variant": "primary",
+      "box": {
+        "x": 392,
+        "y": 482,
+        "width": 180,
+        "height": 40
+      },
+      "textBox": {
+        "x": 421,
+        "y": 496,
+        "width": 123,
+        "height": 14
+      },
+      "assertFrom": "US1"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "card"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "card",
+      "type": "Card",
+      "title": "title",
+      "box": {
+        "x": 360,
+        "y": 80,
+        "width": 560,
+        "height": 464
+      },
+      "children": [
+        "title",
+        "alerts-group",
+        "topics-group",
+        "save"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "alerts-group",
+      "type": "Fieldset",
+      "title": "alerts-legend",
+      "evidence": [
+        "a legend, a parent checkbox and three checkboxes indented 28 px under it"
+      ],
+      "children": [
+        "alerts-legend",
+        "all-alerts",
+        "alert-email",
+        "alert-sms",
+        "alert-push"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "topics-group",
+      "type": "Fieldset",
+      "title": "topics-legend",
+      "children": [
+        "topics-legend",
+        "topic-product",
+        "topic-events",
+        "topic-research"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "alerts-group",
+      "kind": "VerticalLayout",
+      "assertFrom": "US5"
+    },
+    {
+      "container": "topics-group",
+      "kind": "VerticalLayout",
+      "evidence": [
+        "three checkboxes 32 px apart on one left edge"
+      ],
+      "assertFrom": "US5"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}

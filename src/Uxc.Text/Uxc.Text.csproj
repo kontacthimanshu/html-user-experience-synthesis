@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Text: Text-line detection, OCR (ITextRecognizer, Tesseract adapter), font metrics and matching, text effects (research R-009, R-021).
+
+    Project references point only downward (plan.md, Structure Decision):
+    Core -> Ingestion -> Primitives -> Vom -> Spatial -> Text -> Grammar -> Containers -> Layout -> Semantic
+    -> Generation.{Bootstrap, Html, Css} -> Rendering -> Validation -> Correction -> Cli.
+    Shared build settings (determinism, warnings as errors, C# 14) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Text</RootNamespace>
+    <AssemblyName>Uxc.Text</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The committed font metric tables (tasks.md T157), embedded so FontMatcher needs no files beside the assembly. -->
+    <EmbeddedResource Include="Fonts\metrics\*.json" LogicalName="Uxc.Text.Fonts.metrics.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Uxc.Spatial\Uxc.Spatial.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Tesseract 5.5.1 with Leptonica 1.85.0; natives for Windows x64/x86 ship in the package (docs/dependencies.md). -->
+    <PackageReference Include="TesseractOCR" Version="5.5.2" />
+  </ItemGroup>
+
+</Project>

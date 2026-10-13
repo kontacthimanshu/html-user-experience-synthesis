@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>form-card</title>
+  <!--
+    Synthetic golden "form-card" (tasks.md T107; spec US4 Infer Containers and Hierarchical Structure, independent test;
+    Golden Mock-up Test Matrix "Simple card"). A white card with a 1 px border on a light page holds a heading and a form:
+    three repeated form groups (a label 6 px above a bordered input; the third input shows a placeholder) and a right-aligned
+    Cancel/Save button group. Expected hierarchy: Card -> Heading + Form -> FormGroups(Label + Input) + button group.
+    Every element is a plain styled block on whole CSS px (no native widgets). The mock-up is rendered once from this file
+    with `uxc golden render` and committed; expected.json text boxes are measured from that render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #f3f4f6; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+
+  </style>
+</head>
+<body>
+  <main id="card" style="left: 390px; top: 120px; width: 500px; height: 414px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 8px;">
+    <div id="title" style="left: 31px; top: 31px; width: 300px; height: 28px; font: 700 24px/28px Arial, Helvetica, sans-serif; color: #212529;">Contact details</div>
+    <form id="form" style="left: 31px; top: 87px; width: 436px; height: 294px;">
+      <div id="group-name" style="left: 0px; top: 0px; width: 436px; height: 62px;">
+        <div id="label-name" style="left: 0px; top: 0px; width: 200px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Full name</div>
+        <div id="name" style="left: 0px; top: 24px; width: 436px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">Ada Lovelace</div>
+      </div>
+      <div id="group-email" style="left: 0px; top: 80px; width: 436px; height: 62px;">
+        <div id="label-email" style="left: 0px; top: 0px; width: 200px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Email</div>
+        <div id="email" style="left: 0px; top: 24px; width: 436px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">ada@example.com</div>
+      </div>
+      <div id="group-phone" style="left: 0px; top: 160px; width: 436px; height: 62px;">
+        <div id="label-phone" style="left: 0px; top: 0px; width: 200px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Phone</div>
+        <div id="phone" style="left: 0px; top: 24px; width: 436px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #6c757d;">+44 20 7946 0000</div>
+      </div>
+      <div id="actions" style="left: 224px; top: 256px; width: 212px; height: 38px;">
+        <div id="cancel" style="left: 0px; top: 0px; width: 100px; height: 38px; background: #ffffff; border: 1px solid #6c757d; color: #6c757d; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">Cancel</div>
+        <div id="save" style="left: 112px; top: 0px; width: 100px; height: 38px; background: #0d6efd; border: 1px solid #0d6efd; color: #ffffff; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">Save</div>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

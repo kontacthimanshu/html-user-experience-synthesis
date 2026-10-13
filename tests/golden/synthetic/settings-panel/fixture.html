@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>settings-panel</title>
+  <!--
+    Synthetic golden "settings-panel" (tasks.md T199; Golden Mock-up Test Matrix "Settings panel": toggles and labels).
+    A white panel on a light page: a heading over five 72 px rows separated by 1 px rules, each a bold name over a muted
+    description at the left and a toggle at the right end of the row (on: blue track, white knob right; off: white track,
+    grey knob left) - Dark mode off, Notifications on, Automatic updates on, Location access off, Usage analytics on. Each
+    name labels the toggle at the far end of its row. Plain styled blocks on whole CSS px. Rendered once with
+    `uxc golden render` at 1x (mockup.png) and 2x (mockup@2x.png) and committed; expected.json text boxes are measured from
+    the 1x render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #f3f4f6; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    .check { border: 1px solid #adb5bd; border-radius: 4px; background: #ffffff; }
+    .check.on { background: #0d6efd; border-color: #0d6efd; }
+    .radio { border: 1px solid #adb5bd; border-radius: 50%; background: #ffffff; }
+    .radio.on { background: #0d6efd; border-color: #0d6efd; }
+    .radio.on::after { content: ""; position: absolute; left: 4px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: #ffffff; }
+    .toggle { border: 1px solid #adb5bd; border-radius: 9px; background: #ffffff; }
+    .toggle::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #adb5bd; }
+    .toggle.on { background: #0d6efd; border-color: #0d6efd; }
+    .toggle.on::after { left: 18px; background: #ffffff; }
+  </style>
+</head>
+<body>
+  <section id="panel" style="left: 340px; top: 60px; width: 600px; height: 464px; background: #ffffff; border: 1px solid #dee2e6; border-radius: 8px;">
+    <div id="title" style="left: 23px; top: 27px; width: 400px; height: 28px; font: 700 24px/28px Arial, Helvetica, sans-serif; color: #212529;">Settings</div>
+    <div id="row-dark-mode" style="left: 0px; top: 87px; width: 598px; height: 72px; border-top: 1px solid #dee2e6;">
+      <div id="label-dark-mode" style="left: 23px; top: 15px; width: 400px; height: 20px; font: 600 15px/20px Arial, Helvetica, sans-serif; color: #212529;">Dark mode</div>
+      <div id="desc-dark-mode" style="left: 23px; top: 39px; width: 440px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Use a dark colour scheme</div>
+      <div id="toggle-dark-mode" class="toggle" style="left: 541px; top: 27px; width: 34px; height: 18px;"></div>
+    </div>
+    <div id="row-notifications" style="left: 0px; top: 159px; width: 598px; height: 72px; border-top: 1px solid #dee2e6;">
+      <div id="label-notifications" style="left: 23px; top: 15px; width: 400px; height: 20px; font: 600 15px/20px Arial, Helvetica, sans-serif; color: #212529;">Notifications</div>
+      <div id="desc-notifications" style="left: 23px; top: 39px; width: 440px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Get notified about new messages</div>
+      <div id="toggle-notifications" class="toggle on" style="left: 541px; top: 27px; width: 34px; height: 18px;"></div>
+    </div>
+    <div id="row-updates" style="left: 0px; top: 231px; width: 598px; height: 72px; border-top: 1px solid #dee2e6;">
+      <div id="label-updates" style="left: 23px; top: 15px; width: 400px; height: 20px; font: 600 15px/20px Arial, Helvetica, sans-serif; color: #212529;">Automatic updates</div>
+      <div id="desc-updates" style="left: 23px; top: 39px; width: 440px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Install updates when they are available</div>
+      <div id="toggle-updates" class="toggle on" style="left: 541px; top: 27px; width: 34px; height: 18px;"></div>
+    </div>
+    <div id="row-location" style="left: 0px; top: 303px; width: 598px; height: 72px; border-top: 1px solid #dee2e6;">
+      <div id="label-location" style="left: 23px; top: 15px; width: 400px; height: 20px; font: 600 15px/20px Arial, Helvetica, sans-serif; color: #212529;">Location access</div>
+      <div id="desc-location" style="left: 23px; top: 39px; width: 440px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Let apps use your location</div>
+      <div id="toggle-location" class="toggle" style="left: 541px; top: 27px; width: 34px; height: 18px;"></div>
+    </div>
+    <div id="row-analytics" style="left: 0px; top: 375px; width: 598px; height: 72px; border-top: 1px solid #dee2e6;">
+      <div id="label-analytics" style="left: 23px; top: 15px; width: 400px; height: 20px; font: 600 15px/20px Arial, Helvetica, sans-serif; color: #212529;">Usage analytics</div>
+      <div id="desc-analytics" style="left: 23px; top: 39px; width: 440px; height: 18px; font: 400 13px/18px Arial, Helvetica, sans-serif; color: #6c757d;">Share anonymous usage data</div>
+      <div id="toggle-analytics" class="toggle on" style="left: 541px; top: 27px; width: 34px; height: 18px;"></div>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="uxc-viewport" content="1280x800">
+  <title>responsive-two-column</title>
+  <!--
+    Synthetic golden "responsive-two-column" (tasks.md T129; spec US7 Generate Semantic Bootstrap-Based HTML, independent
+    test). A heading; two equal labelled text fields side by side (First name | Last name, 420 px each, 24 px apart), which
+    must become col-12 col-md-6 and stack at a 600 px viewport; a full-width labelled textarea (two lines, with the
+    browser's resize grip) and a primary button. Plain styled blocks on whole CSS px; the textarea is a real textarea for
+    its grip. Rendered once with `uxc golden render` and committed; expected.json text boxes are measured from that render.
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { width: 1280px; height: 800px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #212529; }
+    * { box-sizing: border-box; }
+    body *, body * * { position: absolute; margin: 0; white-space: nowrap; }
+    textarea { resize: both; overflow: auto; white-space: pre-wrap; }
+    button { padding: 0; }
+  </style>
+</head>
+<body>
+  <div id="title" style="left: 80px; top: 56px; width: 500px; height: 28px; font: 700 24px/28px Arial, Helvetica, sans-serif; color: #212529;">Contact us</div>
+  <div id="names" style="left: 80px; top: 112px; width: 864px; height: 62px;">
+    <div id="group-first" style="left: 0px; top: 0px; width: 420px; height: 62px;">
+      <div id="label-first" style="left: 0px; top: 0px; width: 240px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">First name</div>
+      <div id="first" style="left: 0px; top: 24px; width: 420px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">Ada</div>
+    </div>
+    <div id="group-last" style="left: 444px; top: 0px; width: 420px; height: 62px;">
+      <div id="label-last" style="left: 0px; top: 0px; width: 240px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Last name</div>
+      <div id="last" style="left: 0px; top: 24px; width: 420px; height: 38px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 0 12px; font: 15px/36px Arial, Helvetica, sans-serif; color: #212529;">Lovelace</div>
+    </div>
+  </div>
+  <div id="group-message" style="left: 80px; top: 198px; width: 864px; height: 134px;">
+    <div id="label-message" style="left: 0px; top: 0px; width: 240px; height: 18px; font: 600 14px/18px Arial, Helvetica, sans-serif; color: #212529;">Message</div>
+    <textarea id="message" style="left: 0px; top: 24px; width: 864px; height: 110px; background: #ffffff; border: 1px solid #ced4da; border-radius: 6px; padding: 8px 12px; font: 15px/20px Arial, Helvetica, sans-serif; color: #212529;">I would like to hear more about the
+Analytical Engine.</textarea>
+  </div>
+  <button id="send" style="left: 80px; top: 356px; width: 120px; height: 38px; background: #0d6efd; border: 1px solid #0d6efd; color: #ffffff; border-radius: 6px; text-align: center; font: 600 15px/36px Arial, Helvetica, sans-serif;">Send</button>
+</body>
+</html>

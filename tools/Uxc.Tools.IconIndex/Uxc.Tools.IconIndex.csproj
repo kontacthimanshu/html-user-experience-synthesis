@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uxc.Tools.IconIndex: one-time tool (tasks.md T160), run through tools/build-icon-index.ps1. Rasterises every Bootstrap
+    Icons glyph (vendor/bootstrap-icons) in the pinned browser and writes vendor/bootstrap-icons/raster-index.json, the
+    reference IconSubstitution compares icon crops against. Built by CI with the solution; run by hand when the vendored
+    Bootstrap Icons change.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Tools.IconIndex</RootNamespace>
+    <AssemblyName>uxc-icon-index</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Uxc.Rendering\Uxc.Rendering.csproj" />
+  </ItemGroup>
+
+</Project>

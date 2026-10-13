@@ -1,0 +1,250 @@
+{
+  "$comment": [
+    "Ground truth for the synthetic golden 'responsive-two-column' (tasks.md T129; spec US7 Generate Semantic Bootstrap-Based HTML).",
+    "Boxes are in source pixels of mockup.png, rendered from fixture.html by 'uxc golden render': control and container boxes are",
+    "the fixture's whole-px border boxes; text boxes (and valueBox/textBox) are ink bounds MEASURED from the PNG (pixels differing",
+    "from the commonest colour of the element's box). Matching uses IoU >= 0.7. Generated with fixture.html by",
+    "tools/golden/us7_goldens.py from one layout model, so fixture and expectations share one source."
+  ],
+  "review": {
+    "status": "draft",
+    "draftedBy": "Claude (measured from the render, 2026-10-07)",
+    "confirmedBy": null,
+    "note": "Boxes are exact by construction. To confirm: the two side-by-side fields as one Row of two FormGroups with a HorizontalLayout of equal columns (col-12 col-md-6, stacking below md), the message box as a TextArea, and Send as a primary Button."
+  },
+  "source": {
+    "fixture": "fixture.html",
+    "mockup": "mockup.png",
+    "width": 1280,
+    "height": 800,
+    "scaleFactor": 1,
+    "renderedWith": "uxc golden render, Chrome for Testing 153.0.8010.52",
+    "renderedOn": "win-x64",
+    "mockupSha256": "sha256:c807d4cdd55b663d77cfc5334ce677293e83a1502b985eca0bc90f275d26b2aa"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "type": "Heading",
+      "text": "Contact us",
+      "box": {
+        "x": 80,
+        "y": 61,
+        "width": 124,
+        "height": 17
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-first",
+      "type": "Label",
+      "text": "First name",
+      "labelFor": "first",
+      "box": {
+        "x": 80,
+        "y": 116,
+        "width": 71,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "first",
+      "type": "TextInput",
+      "text": "Ada",
+      "box": {
+        "x": 80,
+        "y": 136,
+        "width": 420,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 92,
+        "y": 149,
+        "width": 28,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-last",
+      "type": "Label",
+      "text": "Last name",
+      "labelFor": "last",
+      "box": {
+        "x": 524,
+        "y": 116,
+        "width": 70,
+        "height": 10
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "last",
+      "type": "TextInput",
+      "text": "Lovelace",
+      "box": {
+        "x": 524,
+        "y": 136,
+        "width": 420,
+        "height": 38
+      },
+      "valueBox": {
+        "x": 537,
+        "y": 149,
+        "width": 60,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "label-message",
+      "type": "Label",
+      "text": "Message",
+      "labelFor": "message",
+      "box": {
+        "x": 80,
+        "y": 202,
+        "width": 59,
+        "height": 13
+      },
+      "assertFrom": "US1"
+    },
+    {
+      "id": "message",
+      "type": "TextArea",
+      "text": "I would like to hear more about the\nAnalytical Engine.",
+      "evidence": [
+        "two text lines",
+        "resize grip bottom-right",
+        "label above"
+      ],
+      "box": {
+        "x": 80,
+        "y": 222,
+        "width": 864,
+        "height": 110
+      },
+      "valueBox": {
+        "x": 92,
+        "y": 235,
+        "width": 231,
+        "height": 34
+      },
+      "assertFrom": "US2"
+    },
+    {
+      "id": "send",
+      "type": "Button",
+      "text": "Send",
+      "variant": "primary",
+      "box": {
+        "x": 80,
+        "y": 356,
+        "width": 120,
+        "height": 38
+      },
+      "textBox": {
+        "x": 123,
+        "y": 369,
+        "width": 35,
+        "height": 11
+      },
+      "assertFrom": "US1"
+    }
+  ],
+  "containers": [
+    {
+      "id": "page",
+      "type": "Page",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "children": [
+        "title",
+        "names",
+        "group-message",
+        "send"
+      ],
+      "assertFrom": "US1"
+    },
+    {
+      "id": "names",
+      "type": "Row",
+      "evidence": [
+        "two equal 420 px groups on one row, 24 px apart"
+      ],
+      "box": {
+        "x": 80,
+        "y": 112,
+        "width": 864,
+        "height": 62
+      },
+      "children": [
+        "group-first",
+        "group-last"
+      ],
+      "assertFrom": "US5"
+    },
+    {
+      "id": "group-first",
+      "type": "FormGroup",
+      "children": [
+        "label-first",
+        "first"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-last",
+      "type": "FormGroup",
+      "children": [
+        "label-last",
+        "last"
+      ],
+      "assertFrom": "US4"
+    },
+    {
+      "id": "group-message",
+      "type": "FormGroup",
+      "children": [
+        "label-message",
+        "message"
+      ],
+      "assertFrom": "US4"
+    }
+  ],
+  "layouts": [
+    {
+      "container": "names",
+      "kind": "HorizontalLayout",
+      "equalColumns": true,
+      "responsive": "col-12 col-md-6",
+      "evidence": [
+        "two children of equal width and height on one row: they stack below md"
+      ],
+      "assertFrom": "US7"
+    },
+    {
+      "container": "page",
+      "kind": "VerticalLayout",
+      "children": [
+        "title",
+        "names",
+        "group-message",
+        "send"
+      ],
+      "assertFrom": "US5"
+    }
+  ],
+  "metrics": {
+    "minSimilarity": 0.99,
+    "snapshotSimilarity": 0.999,
+    "maxComponentErrors": {
+      "missingRegion": 0.0
+    }
+  }
+}
