@@ -1,4 +1,4 @@
-# uxc — Image Mock Up UX-to-HTML UX Generator (MVP - Complete)
+# uxc — Image Mock Up UX-to-HTML UX Generator (MVP - Complete (Feature Rich))
 
 **Quick links:** [Quick start](#quick-start) · [Full walk-through](#full-walk-through-mock-up-to-finished-page) ·
 [Commands](#commands) · [Features](#features) · [Output](#what-you-get) · [Reports](#run-reports) · [Exit codes](#exit-codes) ·
