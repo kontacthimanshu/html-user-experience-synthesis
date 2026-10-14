@@ -10,7 +10,7 @@ using Uxc.Text.Lines;
 namespace Uxc.Cli.Pipeline;
 
 /// <summary>
-/// The page's mapping and stylesheet, shared by <c>uxc compile</c> and <c>uxc validate</c> (tasks.md T152), so a correction made
+/// The page's mapping and stylesheet, shared by <c>uxc generate</c> and <c>uxc validate</c> (tasks.md T152), so a correction made
 /// by either regenerates exactly the CSS the other would: the Bootstrap mapping, the unknown regions' crops (T142), the generated
 /// rules, the crops' rules and the responsive overrides below the home breakpoint (T134).
 /// </summary>
@@ -28,7 +28,7 @@ internal static class StylesheetBuilder
 
     /// <summary>
     /// <see cref="Map"/>, also returning the icon decisions made from the pixels (the substituted ones), which a compile keeps in
-    /// <c>generation-inputs.json</c> so <c>uxc generate</c> can regenerate without pixels (T198).
+    /// <c>generation-inputs.json</c> so <c>uxc regenerate</c> can regenerate without pixels (T198).
     /// </summary>
     public static (MappedPage Mapped, RasterExport Raster, IReadOnlyDictionary<ElementId, IconDecision> Icons) MapWithIcons(
         UxcConfig config, SemanticUiModel model, Uxc.Vom.Vom vom, PixelMatrix matrix, IconSubstitution? icons = null)
@@ -46,7 +46,7 @@ internal static class StylesheetBuilder
 
     /// <summary>
     /// The mapping of <paramref name="model"/> from decisions an earlier compile made from the pixels (its crops and icon
-    /// substitutions, <c>generation-inputs.json</c>): <c>uxc generate</c> reads no pixels (T198; FR-122, SC-009).
+    /// substitutions, <c>generation-inputs.json</c>): <c>uxc regenerate</c> reads no pixels (T198; FR-122, SC-009).
     /// </summary>
     public static (MappedPage Mapped, RasterExport Raster) MapRestored(UxcConfig config, SemanticUiModel model, Uxc.Vom.Vom vom,
         IReadOnlyList<RasterAsset> crops, IReadOnlySet<ElementId> covered, IReadOnlyDictionary<ElementId, IconDecision> icons)

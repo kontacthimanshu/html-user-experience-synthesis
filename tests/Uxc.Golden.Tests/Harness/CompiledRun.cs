@@ -9,7 +9,7 @@ using Uxc.Semantic.Serialization;
 namespace Uxc.Golden.Tests.Harness;
 
 /// <summary>
-/// A finished <c>uxc compile</c> output directory (contracts/cli.md §9), loaded into what the golden harness checks.
+/// A finished <c>uxc generate</c> output directory (contracts/cli.md §9), loaded into what the golden harness checks.
 /// It reads only the published artefacts, so it exercises the same files a user gets.
 /// </summary>
 public sealed class CompiledRun
@@ -62,7 +62,7 @@ public sealed class CompiledRun
 
         using JsonDocument report = JsonDocument.Parse(File.ReadAllText(Artifact("validation-report.json")));
         JsonElement validation = report.RootElement.GetProperty("payload").Clone();
-        string render = Path.Combine(directory, "artifacts", "render", "source.png");
+        string render = Path.Combine(directory, "artifacts", "render", "page-at-source-width.png");
 
         PipelineOutput output = new()
         {
@@ -108,7 +108,12 @@ public sealed class CompiledRun
     private static IReadOnlyList<SourceMapEntry> ReadSourceMap(string path)
     {
         using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
-        return [.. doc.RootElement.GetProperty("payload").GetProperty("entries").EnumerateArray().Select(e => new SourceMapEntry(
+        // The traced entries (SC-025), one per semantic element: wrappers and options trace to nothing, rows derived from
+        // layout alone to no VOM element.
+        return [.. doc.RootElement.GetProperty("payload").GetProperty("entries").EnumerateArray()
+            .Where(e => e.TryGetProperty("semanticId", out _) && e.TryGetProperty("vomId", out _))
+            .DistinctBy(e => e.GetProperty("semanticId").GetString())
+            .Select(e => new SourceMapEntry(
             e.GetProperty("node").GetString()!,
             e.TryGetProperty("selector", out JsonElement s) && s.ValueKind == JsonValueKind.String ? s.GetString() : null,
             ElementId.Parse(e.GetProperty("semanticId").GetString()!),

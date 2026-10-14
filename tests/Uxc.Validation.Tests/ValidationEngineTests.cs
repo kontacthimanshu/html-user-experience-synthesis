@@ -46,7 +46,7 @@ public sealed class ValidationEngineTests
         Assert.Empty(m.HardGateFailures);
         Assert.Empty(m.Differences);
 
-        ValidationReport report = Engine.Report(m, "artifacts/source.pxr", "artifacts/render/source.pxr");
+        ValidationReport report = Engine.Report(m, "artifacts/source.pxr", "artifacts/render/page-at-source-width.pxr");
         Assert.True(report.Passed);
         Assert.True(report.Validated);
         Assert.Equal(0.99, report.Threshold);
@@ -95,7 +95,7 @@ public sealed class ValidationEngineTests
         Assert.True(m.Components.MissingRegion > 0);
         Assert.Contains(m.Differences, d => d.Category == DifferenceCategory.MissingRegion && d.SourceVomId == f.VomId);
 
-        ValidationReport report = Engine.Report(m, "artifacts/source.pxr", "artifacts/render/source.pxr");
+        ValidationReport report = Engine.Report(m, "artifacts/source.pxr", "artifacts/render/page-at-source-width.pxr");
         Assert.True(report.VisualSimilarity >= report.Threshold, "the case under test: the score alone would pass");
         Assert.False(report.Passed);
     }
@@ -151,8 +151,8 @@ public sealed class ValidationEngineTests
     {
         PixelMatrix source = Page((10, 10, 60, 30, Blue), (150, 100, 4, 4, Orange));
         PixelMatrix render = Page((14, 10, 60, 30, Blue));
-        byte[] first = ValidationReportArtifact.Serialize(Header, Engine.Report(Measure(source, render), "artifacts/source.pxr", "artifacts/render/source.pxr"));
-        byte[] second = ValidationReportArtifact.Serialize(Header, Engine.Report(Measure(source, render), "artifacts/source.pxr", "artifacts/render/source.pxr"));
+        byte[] first = ValidationReportArtifact.Serialize(Header, Engine.Report(Measure(source, render), "artifacts/source.pxr", "artifacts/render/page-at-source-width.pxr"));
+        byte[] second = ValidationReportArtifact.Serialize(Header, Engine.Report(Measure(source, render), "artifacts/source.pxr", "artifacts/render/page-at-source-width.pxr"));
         Assert.Equal(first, second);
 
         string json = Encoding.UTF8.GetString(first);

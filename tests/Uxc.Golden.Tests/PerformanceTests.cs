@@ -132,7 +132,7 @@ public sealed class PerformanceTests(ITestOutputHelper output) : IDisposable
         // A separate uxc process, so the peak is the compiler's alone (not the test host's); sampled while it runs.
         string exe = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "uxc.exe" : "uxc");
         ProcessStartInfo start = new(exe) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
-        foreach (string arg in new[] { "compile", Input("perf/large-4096"), "--out", Path.Combine(_root, "large"), "--no-validate", "--force" })
+        foreach (string arg in new[] { "generate", Input("perf/large-4096"), "--out", Path.Combine(_root, "large"), "--no-validate", "--force" })
         {
             start.ArgumentList.Add(arg);
         }
@@ -147,7 +147,7 @@ public sealed class PerformanceTests(ITestOutputHelper output) : IDisposable
             peak = Math.Max(peak, process.PeakWorkingSet64);
         }
 
-        Assert.True(process.ExitCode is 0 or 1, $"uxc compile exit {process.ExitCode}: {stdout.Result}{stderr.Result}");
+        Assert.True(process.ExitCode is 0 or 1, $"uxc generate exit {process.ExitCode}: {stdout.Result}{stderr.Result}");
         long mb = peak / (1024 * 1024);
         Report("peak working set 4096x4096 compile", mb, 1536, "MB");
         Assert.InRange(mb, 1, 1536);

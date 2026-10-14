@@ -4,7 +4,7 @@ using Uxc.Testing;
 
 namespace Uxc.Contract.Tests;
 
-// `uxc compile --diagnostics` against contracts/run-artifacts.md §7 and cli.md §9 (tasks.md T173; FR-182/183): the overlays
+// `uxc generate --diagnostics` against contracts/run-artifacts.md §7 and cli.md §9 (tasks.md T173; FR-182/183): the overlays
 // land in diagnostics/ with index.html, the run manifest records them, and nothing of them reaches the production files.
 public sealed class DiagnosticsContractTests : IDisposable
 {
@@ -20,7 +20,7 @@ public sealed class DiagnosticsContractTests : IDisposable
     {
         string output = Path.Combine(_root, name);
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", Mockup, "--out", output, "--no-validate", .. options], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Mockup, "--out", output, "--no-validate", .. options], stdout, stderr);
         Assert.True(exit is 0 or 1, stderr.ToString());
         return output;
     }

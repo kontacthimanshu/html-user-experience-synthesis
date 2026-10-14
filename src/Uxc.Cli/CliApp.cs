@@ -56,9 +56,9 @@ public sealed class CliApp
     /// <summary>The handlers of the shipped build: every command is listed, each with the task that implements it.</summary>
     public static IReadOnlyDictionary<string, ICommandHandler> DefaultHandlers { get; } = new Dictionary<string, ICommandHandler>(StringComparer.Ordinal)
     {
-        ["compile"] = new Commands.CompileCommand(),
+        ["generate"] = new Commands.CompileCommand(),
         ["analyze"] = new Commands.AnalyzeCommand(),
-        ["generate"] = new Commands.GenerateCommand(),
+        ["regenerate"] = new Commands.GenerateCommand(),
         ["validate"] = new Commands.ValidateCommand(),
         ["explain"] = new Commands.ExplainCommand(),
         ["rules list"] = Commands.RulesCommand.List(),

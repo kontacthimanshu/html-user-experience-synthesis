@@ -11,7 +11,7 @@ using Uxc.Vom;
 
 namespace Uxc.Golden.Tests;
 
-// US3 acceptance (tasks.md T099; spec US3 scenarios 1–5 and the white-on-white edge cases): the real `uxc compile` on the
+// US3 acceptance (tasks.md T099; spec US3 scenarios 1–5 and the white-on-white edge cases): the real `uxc generate` on the
 // goldens white-minimal-form (T097: borderless white fields on a white card on a white page, a placeholder field with no
 // label, an ambiguous blank slot) and low-contrast-ui (T098: fields bordered at ΔE00 1.6, nested panels told apart only by a
 // shadow), read back from the published output only (contracts/cli.md §9). Boxes match at IoU ≥ 0.7 (T047).
@@ -53,7 +53,7 @@ public sealed class US3_WhiteOnWhiteTests
         {
             string output = Path.Combine(RunRoot.Value, Path.GetFileName(g) + "-" + Guid.NewGuid().ToString("N"));
             StringWriter stdout = new(), stderr = new();
-            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", Path.Combine(g, "mockup.png"), "--out", output, "--json"], stdout, stderr);
+            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(g, "mockup.png"), "--out", output, "--json"], stdout, stderr);
             return new Compilation(exit, stderr.ToString(), output, GoldenExpectation.Load(g));
         })).Value;
         Assert.True(c.Exit is 0 or 1, c.ToString());

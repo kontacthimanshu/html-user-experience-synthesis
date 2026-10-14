@@ -174,6 +174,26 @@ public sealed class ErrorModelTests
         Assert.Equal(e.Matching.UnmatchedSource.Count(x => x.Bounds.Area >= minArea), e.Measurement.HardGateFailures.Count);
     }
 
+    // An unmatched source region whose pixels the render draws (the render's segmentation joined it to a neighbour through a
+    // corner a level or two off) is not missing; dropped content changes more than 2 % of its perimeter in pixels.
+    [Fact]
+    public void A_region_the_render_draws_although_unmatched_is_not_missing()
+    {
+        Core.Geometry.Box row = new(40, 40, 300, 50);
+        PixelMatrix source = Page((40, 40, 300, 50, Blue, null));
+
+        Rgba nearlyBlue = new((byte)(Blue.R + 2), Blue.G, Blue.B, 255);   // a corner pixel a couple of levels off, as AA differs
+        PixelMatrix corners = new MatrixBuilder(400, 240, White).Fill(40, 40, 300, 50, Blue)
+            .Fill(40, 40, 1, 1, nearlyBlue).Fill(339, 40, 1, 1, nearlyBlue).Fill(40, 89, 1, 1, nearlyBlue).Fill(339, 89, 1, 1, nearlyBlue).Build();
+        Assert.True(ErrorModel.Reproduced(source, source, row, 1.0));
+        Assert.True(ErrorModel.Reproduced(source, corners, row, 1.0));
+
+        Assert.False(ErrorModel.Reproduced(source, Page(), row, 1.0), "a dropped box changes every pixel");
+        PixelMatrix bordered = Page((40, 40, 300, 50, White, Grey));
+        Assert.False(ErrorModel.Reproduced(bordered, Page(), row, 1.0), "a dropped faint box changes its whole border");
+        Assert.False(ErrorModel.Reproduced(source, source, new Core.Geometry.Box(390, 230, 20, 20), 1.0), "a box off the render is not drawn");
+    }
+
     // ---- BoundaryError, TextError, UnexpectedRegionError (T148) ---------------------------------------------------------------
 
     [Fact]
@@ -319,7 +339,7 @@ public sealed class ErrorModelTests
     public void The_report_uses_the_configured_threshold_and_agrees_with_the_acceptance_rule()
     {
         UxcConfig strict = UxcConfig.Default with { Validation = UxcConfig.Default.Validation with { Threshold = 0.995 } };
-        ValidationReport report = new ValidationEngine(strict).Report(WithSimilarity(0.993), "artifacts/source.pxr", "artifacts/render/source.pxr");
+        ValidationReport report = new ValidationEngine(strict).Report(WithSimilarity(0.993), "artifacts/source.pxr", "artifacts/render/page-at-source-width.pxr");
 
         Assert.Equal(0.995, report.Threshold);
         Assert.Equal(0.993, report.VisualSimilarity);
@@ -334,7 +354,7 @@ public sealed class ErrorModelTests
         ValidationEngine engine = new(UxcConfig.Default);
 
         Assert.Equal("Visual similarity is a measured score, not a claim of perceptual equivalence.", ValidationReport.DisclaimerText);
-        Assert.Equal(ValidationReport.DisclaimerText, engine.Report(WithSimilarity(0.995), "artifacts/source.pxr", "artifacts/render/source.pxr").Disclaimer);
+        Assert.Equal(ValidationReport.DisclaimerText, engine.Report(WithSimilarity(0.995), "artifacts/source.pxr", "artifacts/render/page-at-source-width.pxr").Disclaimer);
         Assert.Equal(ValidationReport.DisclaimerText, engine.NotValidated("artifacts/source.pxr").Disclaimer);
     }
 }

@@ -68,6 +68,7 @@ internal static class FontStages
                         FontSize = c.Size,
                         FontWeight = c.Weight,
                         LetterSpacing = c.LetterSpacing ?? t.Style.LetterSpacing,
+                        OriginX = c.OriginX ?? t.Style.OriginX,
                         FontSubstitution = c.Note ?? (c.Family == t.Style.FontFamily ? t.Style.FontSubstitution : null),
                     },
                 }

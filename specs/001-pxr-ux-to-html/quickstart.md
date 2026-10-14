@@ -29,7 +29,7 @@ Expected: build succeeds with zero warnings (warnings are errors). `uxc rules va
 
 ```powershell
 uxc golden render tests/golden/synthetic/login-basic/fixture.html --out out/login.png
-uxc compile out/login.png --out out/login --diagnostics
+uxc generate out/login.png --out out/login --diagnostics
 ```
 
 ### A1 — MVP check (Setup + Foundational + US1, tasks T001–T079)
@@ -57,7 +57,7 @@ Expected, in addition to A1:
 ## 4. Scenario B — white-on-white and borderless controls (US3)
 
 ```powershell
-uxc compile tests/golden/synthetic/white-minimal-form/mockup.png --out out/white
+uxc generate tests/golden/synthetic/white-minimal-form/mockup.png --out out/white
 uxc explain out/white --at 640,288      # the borderless Email field
 uxc explain out/white --at 640,610      # the borderless About text area
 ```
@@ -70,7 +70,7 @@ the column evidence (`leftAlignmentWeight`, `siblingWidthWeight`, `repetitionWei
 ## 5. Scenario C — unknown widget preservation (US8)
 
 ```powershell
-uxc compile tests/golden/synthetic/unknown-widget/mockup.png --out out/unknown
+uxc generate tests/golden/synthetic/unknown-widget/mockup.png --out out/unknown
 ```
 
 Expected: the custom widget is `GenericPreserved` (`pxr-visual-region`), visible in the render, and the
@@ -79,8 +79,8 @@ report states the raster-fallback area ratio. No missing-region hard-gate failur
 ## 6. Scenario D — text and fonts (US9)
 
 ```powershell
-uxc compile tests/golden/synthetic/typography/mockup.png --out out/type
-uxc compile tests/golden/synthetic/typography/mockup.png --out out/type-noocr --ocr none
+uxc generate tests/golden/synthetic/typography/mockup.png --out out/type
+uxc generate tests/golden/synthetic/typography/mockup.png --out out/type-noocr --ocr none
 ```
 
 With `--ocr none`, the report warns "text not recognised" and the raster-fallback ratio rises.
@@ -95,7 +95,7 @@ uxc explain out/login --element vom:00009 --all-candidates      # the Email fiel
 New-Item -ItemType Directory -Force rules-extra | Out-Null
 Copy-Item tests/golden/rules/star-rating.rule.json rules-extra/
 uxc rules validate rules-extra/
-uxc compile tests/golden/synthetic/star-rating/mockup.png --out out/rating --rules rules-extra
+uxc generate tests/golden/synthetic/star-rating/mockup.png --out out/rating --rules rules-extra
 uxc explain out/rating --element vom:00008                        # the rating panel
 ```
 
@@ -107,7 +107,7 @@ region, since `StarRating` is not one of its types.
 ## 8. Scenario F — manual override (US14)
 
 ```powershell
-uxc generate out/white --overrides tests/golden/synthetic/white-minimal-form/overrides.json
+uxc regenerate out/white --overrides tests/golden/synthetic/white-minimal-form/overrides.json
 ```
 
 Expected: the overridden region becomes `<input>`; `explanations.json` shows "overridden by reviewer";
@@ -129,7 +129,7 @@ in the test suite.
 ## 10. Scenario H — styled non-interactive text (US15)
 
 ```powershell
-uxc compile tests/golden/synthetic/styled-text-gallery/mockup.png --out out/styled
+uxc generate tests/golden/synthetic/styled-text-gallery/mockup.png --out out/styled
 uxc explain out/styled --at 520,506 --all-candidates      # the "Approved" status pill of order #1042
 ```
 
@@ -145,11 +145,11 @@ Expected:
 
 | Action | Expected |
 | --- | --- |
-| Delete `external/cssimg/tools/chrome` and `compile` | exit `5`, message names the fetch script |
-| Delete `tools/tessdata` and `compile` (default OCR) | exit `5`, message names `tools/fetch-tessdata.ps1` |
+| Delete `external/cssimg/tools/chrome` and `generate` | exit `5`, message names the fetch script |
+| Delete `tools/tessdata` and `generate` (default OCR) | exit `5`, message names `tools/fetch-tessdata.ps1` |
 | `uxc validate` a run after changing a rule file | exit `4`, lists the drifted rule-set digest; `--accept-drift` proceeds and records it |
-| `compile --no-validate` | exit `1`, report begins with `NOT VALIDATED` |
-| `compile` a `.svg` | exit `2`, lists supported formats |
+| `generate --no-validate` | exit `1`, report begins with `NOT VALIDATED` |
+| `generate` a `.svg` | exit `2`, lists supported formats |
 | Rule with `probable ≥ confirmed` | `uxc rules validate` exit `4`, names the rule and field |
 | Force a dropped region (test hook) | exit `3`, ledger shows the unaccounted `px:` id |
 

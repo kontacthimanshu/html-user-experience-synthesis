@@ -11,7 +11,7 @@ using Uxc.Text.Effects;
 namespace Uxc.Golden.Tests;
 
 // Acceptance tests for spec US15 "Preserve Styled Non-Interactive Text Semantics" (tasks.md T182), scenarios 1–7 and the US15
-// edge cases (FR-210–FR-217), on the real `uxc compile` of the styled-text-gallery golden (T181; quickstart Scenario H):
+// edge cases (FR-210–FR-217), on the real `uxc generate` of the styled-text-gallery golden (T181; quickstart Scenario H):
 //
 //   1. Tag chips and status pills are Tag / StatusLabel, emitted as <span class="badge">, never buttons.
 //   2. The "Approved" pill, identical to the real "Approve" button, is non-interactive, and its explanation lists Button as a
@@ -66,7 +66,7 @@ public sealed partial class US15_StyledTextTests
 
         string output = Path.Combine(root, Golden + "-" + Guid.NewGuid().ToString("N"));
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", Path.Combine(Dir, "mockup.png"), "--out", output, "--json"], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(Dir, "mockup.png"), "--out", output, "--json"], stdout, stderr);
         return new Compilation(exit, stderr.ToString(), output, GoldenExpectation.Load(Dir));
     });
 

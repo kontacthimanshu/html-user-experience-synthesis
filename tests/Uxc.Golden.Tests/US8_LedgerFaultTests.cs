@@ -9,7 +9,7 @@ namespace Uxc.Golden.Tests;
 
 // Ledger fault injection (tasks.md T141; spec US8 scenario 4, Constitution Principle II, contracts/cli.md §8): a test-only
 // pipeline hook (an IPipelineFaultInjector, T144) drops one VOM element as the vom stage builds it. Its source regions are then
-// recognised but never accounted for, so `uxc compile` must refuse the run — exit 3, naming the unaccounted px: regions,
+// recognised but never accounted for, so `uxc generate` must refuse the run — exit 3, naming the unaccounted px: regions,
 // writing nothing — rather than silently lose part of the mock-up.
 public sealed partial class US8_LedgerFaultTests
 {
@@ -32,10 +32,10 @@ public sealed partial class US8_LedgerFaultTests
         string output = Path.Combine(Path.GetTempPath(), "uxc-us8-fault", Guid.NewGuid().ToString("N"));
         Dictionary<string, ICommandHandler> handlers = new(CliApp.DefaultHandlers, StringComparer.Ordinal)
         {
-            ["compile"] = new CompileCommand(() => new CompilePipeline { Faults = new VomFault(fault) }),
+            ["generate"] = new CompileCommand(() => new CompilePipeline { Faults = new VomFault(fault) }),
         };
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(handlers).RunAsync(["compile", Mockup, "--out", output, "--no-validate"], stdout, stderr);
+        int exit = await new CliApp(handlers).RunAsync(["generate", Mockup, "--out", output, "--no-validate"], stdout, stderr);
         return new Outcome(exit, stderr.ToString(), output);
     }
 

@@ -8,7 +8,7 @@ using Uxc.Semantic.Overrides;
 namespace Uxc.Cli.Commands;
 
 /// <summary>
-/// <c>uxc generate &lt;run-dir&gt; [--overrides] [--interactive]</c> (contracts/cli.md §3; tasks.md T198; FR-122, SC-009): regenerates
+/// <c>uxc regenerate &lt;run-dir&gt; [--overrides] [--interactive]</c> (contracts/cli.md §3; tasks.md T198; FR-122, SC-009): regenerates
 /// a compile's HTML and CSS from its serialized Semantic UI Model through <see cref="GeneratePipeline"/>, with reviewer overrides
 /// applied, without reading any pixel. An invalid overrides file is refused (exit 4) before the run is read; a conflict before
 /// anything is written. Overrides not applied are warnings; the run exits 0.

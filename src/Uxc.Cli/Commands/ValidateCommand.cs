@@ -12,7 +12,7 @@ namespace Uxc.Cli.Commands;
 /// <summary>
 /// <c>uxc validate &lt;run-dir&gt;</c> (contracts/cli.md §4; tasks.md T152): re-validates a compile output through
 /// <see cref="ValidatePipeline"/> — environment drift is refused (exit 4) unless <c>--accept-drift</c> — and reports like
-/// <c>uxc compile</c>: exit 0 when accepted, 1 when not.
+/// <c>uxc generate</c>: exit 0 when accepted, 1 when not.
 /// </summary>
 public sealed class ValidateCommand : ICommandHandler
 {

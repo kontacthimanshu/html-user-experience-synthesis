@@ -56,7 +56,7 @@ public sealed partial class GeneratedOutputContractTests
     {
         string output = Path.Combine(RunRoot.Value, g + "-" + Guid.NewGuid().ToString("N"));
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", Path.Combine(Synthetic, g, "mockup.png"), "--out", output, "--no-validate"], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(Synthetic, g, "mockup.png"), "--out", output, "--no-validate"], stdout, stderr);
         Assert.True(exit is 0 or 1, $"{g}: exit {exit}: {stderr}");
         return new Output(output, await File.ReadAllTextAsync(Path.Combine(output, "index.html")), await File.ReadAllTextAsync(Path.Combine(output, "styles", "uxc.css")),
             ArtifactSerializer.ReadFile(Artifacts.SemanticModel, Path.Combine(output, "artifacts")).Payload);
@@ -325,6 +325,46 @@ public sealed partial class GeneratedOutputContractTests
     }
 
     // ---- §5 accessibility -----------------------------------------------------------------------------------------------
+
+    // Every body element has a unique id, every ARIA reference names one of them, landmarks and groups have names, and every
+    // button, link and tab has an accessible name (its text, an aria-label, or a placeholder marked for review).
+    [Theory]
+    [MemberData(nameof(Goldens))]
+    public async Task Ids_are_unique_aria_references_resolve_and_landmarks_buttons_and_tabs_have_names(string golden)
+    {
+        Output o = await Compile(golden);
+        string body = o.Html[o.Html.IndexOf("<body", StringComparison.Ordinal)..];
+        Tag[] tags = [.. OpeningTag().Matches(body).Select(m => new Tag(m.Groups["tag"].Value, Attributes(m.Groups["attrs"].Value))).Where(t => t.Name != "script")];
+        string[] ids = [.. tags.Select(t => t["id"] ?? string.Empty)];
+        HashSet<string> known = new(ids, StringComparer.Ordinal);
+
+        Assert.DoesNotContain(string.Empty, ids);
+        Assert.Equal(ids.Length, known.Count);
+        Assert.All(tags, t =>
+        {
+            foreach (string attribute in new[] { "for", "aria-labelledby", "aria-describedby", "aria-controls" })
+            {
+                foreach (string reference in (t[attribute] ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    Assert.True(known.Contains(reference), $"{golden}: <{t.Name} id={t["id"]}> {attribute}={reference} names no element");
+                }
+            }
+        });
+        Assert.All(tags.Where(t => t.Name is "nav" or "aside" || t["role"] is "dialog" or "toolbar"), t =>
+            Assert.True(t.Has("aria-label") || t.Has("aria-labelledby"), $"{golden}: <{t.Name} id={t["id"]}> has no name"));
+        Assert.All(tags.Where(t => t.Name is "button" or "a" || t["role"] == "tab"), t =>
+            Assert.True(t.Has("aria-label") || t.Has("aria-labelledby") || ElementText(body, t.Name, t["id"]!).Length > 0, $"{golden}: <{t.Name} id={t["id"]}> has no accessible name"));
+        Assert.All(tags.Where(t => t.Has(AriaRelationsReview)), t => Assert.Equal("todo", t[AriaRelationsReview]));
+    }
+
+    private const string AriaRelationsReview = "data-uxc-aria";
+
+    // The text inside the element with the id, up to its end tag (buttons, links and tabs do not nest their own kind).
+    private static string ElementText(string html, string name, string id)
+    {
+        Match m = Regex.Match(html, $"id=\"{Regex.Escape(id)}\"[^>]*>(?<inner>.*?)</{name}>", RegexOptions.Singleline);
+        return WebUtility.HtmlDecode(Regex.Replace(m.Groups["inner"].Value, "<[^>]*>", string.Empty)).Trim();
+    }
 
     [Theory]
     [MemberData(nameof(Goldens))]

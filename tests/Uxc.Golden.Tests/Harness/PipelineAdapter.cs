@@ -7,7 +7,7 @@ namespace Uxc.Golden.Tests.Harness;
 /// Runs a golden through the real <see cref="CompilePipeline"/> for <see cref="GoldenHarness"/> (tasks.md T079): the
 /// curated golden's <c>source.pxr</c> or the synthetic golden's <c>mockup.png</c> is compiled into the harness's
 /// output directory with the golden's <c>source.scaleFactor</c>, and the published output is read back exactly as
-/// <c>uxc compile</c> wrote it (<see cref="CompiledRun"/>).
+/// <c>uxc generate</c> wrote it (<see cref="CompiledRun"/>).
 /// </summary>
 public static class PipelineAdapter
 {

@@ -1,0 +1,1466 @@
+{
+  "files": {
+    "validation-report.json": {
+      "title": "Fidelity report",
+      "summary": "How closely the generated page matches your mock-up. The page is opened in a real browser, photographed, and compared with the mock-up pixel by pixel; anything that still differs is listed with what was done about it."
+    },
+    "run-manifest.json": {
+      "title": "Run summary",
+      "summary": "What went into this run and what produced it: the input files, the tool and browser versions, and the steps the run went through. Two runs with the same summary produce the same output."
+    },
+    "semantic-model.json": {
+      "title": "Page structure",
+      "summary": "What every part of the mock-up was recognised as (buttons, text boxes, cards, headings and so on), how they nest, how they are laid out, and the text they hold. The HTML page is generated from this."
+    },
+    "explanations.json": {
+      "title": "Decisions explained",
+      "summary": "Why each element was given its type: the rule that won, the evidence for and against it, and the other types it was weighed against."
+    },
+    "design-tokens.json": {
+      "title": "Design tokens",
+      "summary": "The values the design repeats, such as its colours, corner radii, spacing, font sizes and control heights, collected into named tokens and shared in the stylesheet."
+    },
+    "layout.json": {
+      "title": "Layout",
+      "summary": "How the elements inside each container are arranged: in a row, in a column, in a grid or wrapping, with their gaps, padding and alignment, and how that arrangement is written in HTML and CSS."
+    },
+    "ledger.json": {
+      "title": "Region accounting",
+      "summary": "Every patch of colour found in the mock-up and what became of it: made part of an element, recognised, kept as a picture, or set aside as background. Nothing is allowed to go missing silently."
+    },
+    "vom.json": {
+      "title": "Visual elements",
+      "summary": "Every shape found in the mock-up (boxes, text lines, icons, images) with its position, colours, border, corners, shadow and which element it sits inside. This is the picture's structure before anything is named."
+    },
+    "candidates.json": {
+      "title": "Recognition candidates",
+      "summary": "For each visual element, the type each recognition rule proposed, how strongly, and the measured evidence behind it."
+    },
+    "spatial-graph.json": {
+      "title": "Spatial relationships",
+      "summary": "How the visual elements relate in space: which contains which, which are aligned, side by side or stacked, and how far apart."
+    },
+    "source-map.json": {
+      "title": "Source map",
+      "summary": "Every element of the page with its id, tag, CSS selector and classes, and which part of the mock-up it came from, so any element can be named, styled or traced back to the pixels it reproduces."
+    },
+    "generation-inputs.json": {
+      "title": "Generation inputs",
+      "summary": "What generating the page needs from the pixels, kept so the page can be regenerated later without them: text line measurements, image crops and icons."
+    }
+  },
+  "fields": {
+    "accessibility": {
+      "label": "Accessibility",
+      "description": "What makes the page usable with a keyboard or a screen reader."
+    },
+    "activeItem": {
+      "label": "Active item",
+      "description": "For tabs, a navigation bar or a breadcrumb: the item shown as current."
+    },
+    "alignment": {
+      "label": "Alignment",
+      "description": "How the text, or the items, line up."
+    },
+    "anchor": {
+      "label": "Anchor",
+      "description": "The element the inference started from."
+    },
+    "angle": {
+      "label": "Angle",
+      "description": "The gradient's direction, in degrees."
+    },
+    "ariaAttributes": {
+      "label": "Extra accessibility attributes",
+      "description": "ARIA attributes added for assistive technology."
+    },
+    "artefacts": {
+      "label": "Files written",
+      "description": "The files this step wrote."
+    },
+    "attachedButton": {
+      "label": "Attached button",
+      "description": "A button joined to the control, such as a search button."
+    },
+    "author": {
+      "label": "By",
+      "description": "Who wrote the override."
+    },
+    "background": {
+      "label": "Background",
+      "description": "The colour behind the line."
+    },
+    "baseline": {
+      "label": "Baseline",
+      "description": "The line the letters sit on (y, in pixels)."
+    },
+    "blur": {
+      "label": "Blur",
+      "description": "How soft the shadow's edge is, in pixels."
+    },
+    "bootstrap": {
+      "label": "Bootstrap",
+      "description": "The version of Bootstrap the page uses."
+    },
+    "bootstrapIcons": {
+      "label": "Bootstrap Icons",
+      "description": "The version of Bootstrap Icons, used when an icon in the mock-up matches one."
+    },
+    "border": {
+      "label": "Border",
+      "description": "The shape's border: its colour, width on each side and line style."
+    },
+    "border.style": {
+      "label": "Line style",
+      "description": "The border's line style, such as solid or dashed."
+    },
+    "borderColor": {
+      "label": "Border colour",
+      "description": "The border's colour."
+    },
+    "borderWidth": {
+      "label": "Border width",
+      "description": "The border's width in pixels."
+    },
+    "bottom": {
+      "label": "Bottom",
+      "description": "Bottom side, in pixels."
+    },
+    "bottomLeft": {
+      "label": "Bottom left",
+      "description": "The bottom-left corner's radius, in pixels."
+    },
+    "bottomRight": {
+      "label": "Bottom right",
+      "description": "The bottom-right corner's radius, in pixels."
+    },
+    "boundaryEvidence": {
+      "label": "Edge evidence",
+      "description": "Why invisible edges were inferred where they were, and what was decided."
+    },
+    "boundaryEvidence.kind": {
+      "label": "Kind",
+      "description": "What kind of inferred edge."
+    },
+    "boundaryKind": {
+      "label": "Edge type",
+      "description": "Explicit when the shape's edge is drawn; latent when there is no visible edge and it was inferred from layout (white on white)."
+    },
+    "bounds": {
+      "label": "Position and size",
+      "description": "Its box in the mock-up: width × height at (x, y), in pixels."
+    },
+    "box": {
+      "label": "Position and size",
+      "description": "Width × height at (x, y), in pixels."
+    },
+    "breakpoint": {
+      "label": "Screen width checked",
+      "description": "The window width the page was compared at. 'Source' means the mock-up's own width."
+    },
+    "breakpoints": {
+      "label": "Other screen widths",
+      "description": "Extra window widths the page was opened at (--breakpoints) to look for content spilling sideways, overlapping or cut off. There is no mock-up for these widths, so they are not scored for likeness."
+    },
+    "breakpoints.name": {
+      "label": "Width name",
+      "description": "The named screen width (sm, md, lg, xl, xxl, as Bootstrap names them)."
+    },
+    "byElement": {
+      "label": "By element",
+      "description": "Each visual element's best reading."
+    },
+    "candidateType": {
+      "label": "Proposed type",
+      "description": "The type the rule proposes."
+    },
+    "capHeight": {
+      "label": "Capital height",
+      "description": "The height of capital letters, in pixels."
+    },
+    "category": {
+      "label": "Kind",
+      "description": "The kind of difference: colour, position, size, border, text, missing part or extra part."
+    },
+    "childIds": {
+      "label": "Holds",
+      "description": "The elements directly inside this one."
+    },
+    "chrome": {
+      "label": "Browser",
+      "description": "The version of the pinned Chrome used to check the page."
+    },
+    "classes": {
+      "label": "Classes",
+      "description": "All the element's classes: Bootstrap's, its own uxc- class and any shared pattern class."
+    },
+    "classificationConsistency": {
+      "label": "Same type",
+      "description": "How many of the members were recognised as the same type."
+    },
+    "clippedText": {
+      "label": "Cut-off text",
+      "description": "Text cut off by its box at this width."
+    },
+    "codepoint": {
+      "label": "Character",
+      "description": "The icon's character in the icon font."
+    },
+    "color": {
+      "label": "Colour",
+      "description": "The colour."
+    },
+    "colors": {
+      "label": "Colours",
+      "description": "Colours used three or more times."
+    },
+    "colors.value": {
+      "label": "Colour",
+      "description": "The colour."
+    },
+    "columns": {
+      "label": "Columns",
+      "description": "The number of columns."
+    },
+    "commonGeometry": {
+      "label": "Shared size",
+      "description": "The size the members share."
+    },
+    "commonSpacing": {
+      "label": "Shared spacing",
+      "description": "The gap between neighbouring members."
+    },
+    "commonStyle": {
+      "label": "Shared look",
+      "description": "The colours, border and corners the members share."
+    },
+    "competing": {
+      "label": "Other readings",
+      "description": "The other types considered and how close each came."
+    },
+    "complete": {
+      "label": "Everything accounted for",
+      "description": "Whether every region of the mock-up ended up somewhere. If not, the run stops rather than lose something silently."
+    },
+    "components": {
+      "label": "Kinds of difference",
+      "description": "The visual match split by kind of difference. Each figure is how much of that kind remains, from 0 % (none) upwards."
+    },
+    "components.boundary": {
+      "label": "Border and corner difference",
+      "description": "The share of matched elements whose border colour, border width or corner rounding differs from the mock-up."
+    },
+    "components.color": {
+      "label": "Colour difference",
+      "description": "Pixels whose colour differs from the mock-up by more than the eye can tell, as a share of the page."
+    },
+    "components.missingRegion": {
+      "label": "Missing parts",
+      "description": "The share of the mock-up's meaningful area with nothing matching it on the page."
+    },
+    "components.position": {
+      "label": "Position difference",
+      "description": "How far matched elements sit from where the mock-up has them."
+    },
+    "components.size": {
+      "label": "Size difference",
+      "description": "How much matched elements' widths and heights differ from the mock-up's."
+    },
+    "components.text": {
+      "label": "Text difference",
+      "description": "How much the shape of the lettering differs: the letters' outlines compared pixel by pixel."
+    },
+    "components.unexpectedRegion": {
+      "label": "Extra parts",
+      "description": "The share of the page covered by things the mock-up does not have."
+    },
+    "confidence": {
+      "label": "Confidence",
+      "description": "How sure the reading is, and its standing: confirmed, probable, ambiguous or unknown."
+    },
+    "confidence.score": {
+      "label": "Certainty",
+      "description": "How strongly the evidence supports the reading, from 0 % to 100 %."
+    },
+    "confidence.source": {
+      "label": "Decided by",
+      "description": "How the reading was reached: inferred from evidence, or set by an override."
+    },
+    "confidence.state": {
+      "label": "Standing",
+      "description": "Confirmed (high enough to use), probable, ambiguous (two readings too close to call) or unknown (kept as drawn)."
+    },
+    "containerId": {
+      "label": "Container",
+      "description": "The container whose contents are arranged."
+    },
+    "containerNodeId": {
+      "label": "Container reading",
+      "description": "The container recognition that made it."
+    },
+    "containers": {
+      "label": "Containers",
+      "description": "Every element that holds others: the page, sections, cards, forms, navigation bars, lists, tables, tabs and layout rows and columns."
+    },
+    "containers.state": {
+      "label": "State",
+      "description": "The container's state as drawn, such as which tab is active."
+    },
+    "containers.type": {
+      "label": "Type",
+      "description": "What the container was recognised as."
+    },
+    "contribution": {
+      "label": "Adds",
+      "description": "How much it adds to (or takes from) the certainty."
+    },
+    "controlHeights": {
+      "label": "Control heights",
+      "description": "Heights of fields and buttons used three or more times."
+    },
+    "controlHeights.value": {
+      "label": "Height",
+      "description": "The height, in pixels."
+    },
+    "controlId": {
+      "label": "Control",
+      "description": "The control it names."
+    },
+    "controls": {
+      "label": "Controls and text",
+      "description": "Every element that is not a container: inputs, buttons, links, labels, headings, paragraphs, icons, images and so on."
+    },
+    "controls.state": {
+      "label": "State",
+      "description": "The control's state as drawn: checked, selected, disabled, the value shown, and so on."
+    },
+    "controls.text": {
+      "label": "Text",
+      "description": "The words the element shows, as read from the mock-up."
+    },
+    "controls.type": {
+      "label": "Type",
+      "description": "What the element was recognised as."
+    },
+    "correctionTarget": {
+      "label": "What a correction changes",
+      "description": "The page element and the CSS property a correction for this difference adjusts."
+    },
+    "correctionsApplied": {
+      "label": "Corrections made",
+      "description": "The corrections made in this round, each naming the difference it answers and the element and CSS property it changes."
+    },
+    "counterEvidence": {
+      "label": "Evidence against",
+      "description": "The measurements that count against it."
+    },
+    "counterEvidence.value": {
+      "label": "Measured",
+      "description": "How strongly the measurement holds, from 0 % to 100 %."
+    },
+    "counts": {
+      "label": "Totals",
+      "description": "How many regions ended up each way."
+    },
+    "counts.classified": {
+      "label": "Part of a recognised element",
+      "description": "Regions that became part of an element given a type (a button, a heading and so on)."
+    },
+    "counts.genericPreserved": {
+      "label": "Kept as drawn",
+      "description": "Regions not recognised confidently and reproduced as they look, so the page still matches."
+    },
+    "counts.merged": {
+      "label": "Merged",
+      "description": "Regions joined into a neighbour, such as the soft edge pixels around a shape or a letter."
+    },
+    "counts.recognized": {
+      "label": "Read as text",
+      "description": "Regions read by the text reader."
+    },
+    "counts.suppressedBackground": {
+      "label": "Background",
+      "description": "Regions that are plain page background."
+    },
+    "covered": {
+      "label": "Covered",
+      "description": "Elements drawn over by a cut-out, so not drawn again."
+    },
+    "crops": {
+      "label": "Picture cut-outs",
+      "description": "Parts of the mock-up kept as pictures (in assets/regions/), and why."
+    },
+    "crops.reason": {
+      "label": "Why",
+      "description": "Why this part is kept as a picture."
+    },
+    "crops.source": {
+      "label": "Cut from",
+      "description": "Where in the mock-up it was cut from."
+    },
+    "cross": {
+      "label": "Across",
+      "description": "How items line up across it."
+    },
+    "cssReproducible": {
+      "label": "Drawn with CSS",
+      "description": "Whether CSS draws this effect closely enough; if not, the text is kept as a picture."
+    },
+    "cssimgCommit": {
+      "label": "PXR library",
+      "description": "The exact version (commit) of the PXR pixel library."
+    },
+    "currentPage": {
+      "label": "Current page",
+      "description": "For pagination: the page shown as current."
+    },
+    "decoration": {
+      "label": "Lines",
+      "description": "Underline, strike-through or overline."
+    },
+    "degrees": {
+      "label": "Degrees",
+      "description": "How far the text is turned."
+    },
+    "designTokens": {
+      "label": "Design tokens",
+      "description": "The design's repeated values (Design tokens)."
+    },
+    "detail": {
+      "label": "Details",
+      "description": "What was measured, in words."
+    },
+    "deterministic": {
+      "label": "Repeatable",
+      "description": "Whether the run was made in repeatable mode: the same input always gives byte-identical output."
+    },
+    "digests": {
+      "label": "Fingerprints",
+      "description": "Fingerprints (SHA-256) of everything that shapes the output besides the mock-up: settings, rules, fonts and overrides. If they match, so does the output."
+    },
+    "digests.config": {
+      "label": "Settings",
+      "description": "The fingerprint of the processing settings."
+    },
+    "digests.fonts": {
+      "label": "Fonts",
+      "description": "The fingerprint of the bundled fonts."
+    },
+    "digests.overrides": {
+      "label": "Overrides",
+      "description": "The fingerprint of the overrides file applied, if any."
+    },
+    "digests.rules": {
+      "label": "Recognition rules",
+      "description": "The fingerprint of the recognition rules in force."
+    },
+    "disclaimer": {
+      "label": "Note",
+      "description": "A reminder of what the visual match does and does not claim."
+    },
+    "dismiss": {
+      "label": "Dismiss button",
+      "description": "For a tag or chip: its × button."
+    },
+    "disposition": {
+      "label": "Outcome",
+      "description": "What became of the region."
+    },
+    "durationMs": {
+      "label": "Time taken",
+      "description": "How long the step took, in milliseconds."
+    },
+    "dx": {
+      "label": "Shadow across",
+      "description": "How far the shadow is moved right (negative: left), in pixels."
+    },
+    "dy": {
+      "label": "Shadow down",
+      "description": "How far the shadow is moved down (negative: up), in pixels."
+    },
+    "edges": {
+      "label": "Edges",
+      "description": "How the shape's edges were found: drawn edges, or edges inferred from spacing and alignment where nothing is drawn."
+    },
+    "edges.kind": {
+      "label": "Relationship",
+      "description": "How the two relate: contains, aligned, left of, above, overlaps and so on."
+    },
+    "effect": {
+      "label": "Effect",
+      "description": "The text effect that fell back to a picture."
+    },
+    "effect.name": {
+      "label": "Effect",
+      "description": "The effect."
+    },
+    "elementId": {
+      "label": "Element",
+      "description": "The visual element concerned."
+    },
+    "elements": {
+      "label": "Visual elements",
+      "description": "Every shape found in the mock-up, numbered top to bottom, left to right."
+    },
+    "elements.text": {
+      "label": "Text measurements",
+      "description": "For a line of text: its baseline, letter heights, stroke thickness and letter count."
+    },
+    "entries": {
+      "label": "Elements",
+      "description": "One per element of the page, in page order: its id, tag, selector and classes and, when it reproduces part of the mock-up, the regions it came from."
+    },
+    "environmentDrift": {
+      "label": "Changed since the first run",
+      "description": "When the page is re-checked (uxc validate): any tool, browser, rule or data version that differs from the run that made it, with the old and new values."
+    },
+    "error": {
+      "label": "Overall difference",
+      "description": "The combined difference, weighted by kind. The visual match is 100 % minus this."
+    },
+    "evidence": {
+      "label": "Evidence for",
+      "description": "The measurements that support the reading, each with its weight."
+    },
+    "evidence.value": {
+      "label": "Measured",
+      "description": "How strongly the measurement holds, from 0 % to 100 %."
+    },
+    "explanationId": {
+      "label": "Explanation",
+      "description": "Where this element's decision is explained (Decisions explained)."
+    },
+    "explicit": {
+      "label": "Drawn edge",
+      "description": "Whether the edge is visibly drawn."
+    },
+    "extent": {
+      "label": "Area",
+      "description": "Where the dots are drawn."
+    },
+    "fallbackFamily": {
+      "label": "Fallback font",
+      "description": "The bundled typeface drawn where the main one is not installed."
+    },
+    "fallbackReason": {
+      "label": "Why it fell back",
+      "description": "Why the effect could not be drawn with CSS."
+    },
+    "feature": {
+      "label": "Measurement",
+      "description": "What was measured, such as a label above or a single line of text."
+    },
+    "fill": {
+      "label": "Fill colour",
+      "description": "The colour filling the shape. For a line of text this is the colour of its letters."
+    },
+    "flags": {
+      "label": "Flags",
+      "description": "On/off states drawn: checked, selected, disabled, focused, read-only and the like."
+    },
+    "fontFamily": {
+      "label": "Font",
+      "description": "The typeface the text is set in."
+    },
+    "fontSize": {
+      "label": "Size",
+      "description": "The font size in pixels."
+    },
+    "fontSizes": {
+      "label": "Font sizes",
+      "description": "Font sizes used three or more times."
+    },
+    "fontSizes.value": {
+      "label": "Size",
+      "description": "The font size, in pixels."
+    },
+    "fontSubstitution": {
+      "label": "Font note",
+      "description": "Why the text is set in a different typeface: the mock-up's could not be matched exactly."
+    },
+    "fontWeight": {
+      "label": "Weight",
+      "description": "How heavy the letters are: 400 is regular, 700 bold."
+    },
+    "fontWeights": {
+      "label": "Font weights",
+      "description": "Font weights used three or more times."
+    },
+    "fontWeights.value": {
+      "label": "Weight",
+      "description": "The font weight."
+    },
+    "foregroundRegions": {
+      "label": "Marks on it",
+      "description": "Small marks drawn on the shape, such as an icon or a check mark."
+    },
+    "from": {
+      "label": "From",
+      "description": "The first element."
+    },
+    "gaps": {
+      "label": "Gaps",
+      "description": "The space between items, in pixels."
+    },
+    "gaps.column": {
+      "label": "Between columns",
+      "description": "The space between columns, in pixels."
+    },
+    "gaps.row": {
+      "label": "Between rows",
+      "description": "The space between rows, in pixels."
+    },
+    "generatedValue": {
+      "label": "On the page",
+      "description": "What the generated page has at this spot."
+    },
+    "generator": {
+      "label": "Found by",
+      "description": "Which inference found it: from rows, columns, alignment or spacing."
+    },
+    "glyph": {
+      "label": "Icon",
+      "description": "The Bootstrap Icons name."
+    },
+    "glyphCount": {
+      "label": "Letters",
+      "description": "How many letters and marks the line has."
+    },
+    "gradient": {
+      "label": "Gradient fill",
+      "description": "A gradient filling the shape instead of one colour."
+    },
+    "gradientFill": {
+      "label": "Gradient",
+      "description": "A gradient filling the letters."
+    },
+    "grid": {
+      "label": "Grid",
+      "description": "For a grid: its rows, columns and track sizes."
+    },
+    "groupEvidence": {
+      "label": "Grouping evidence",
+      "description": "Why elements were grouped into containers, and what was decided."
+    },
+    "hardGateFailures": {
+      "label": "Parts missing from the page",
+      "description": "Meaningful parts of the mock-up with nothing matching them on the page and pixels that really differ. Any one of these stops the page passing, whatever its visual match."
+    },
+    "hardGateFailures.primitiveType": {
+      "label": "Shape",
+      "description": "What kind of shape the missing part is."
+    },
+    "headingLevel": {
+      "label": "Heading level",
+      "description": "For a heading: 1 for the largest on the page, down to 6."
+    },
+    "height": {
+      "label": "Height",
+      "description": "Height, in pixels."
+    },
+    "helpText": {
+      "label": "Help text",
+      "description": "The help text describing the control."
+    },
+    "hollow": {
+      "label": "Hollow",
+      "description": "Whether the shape is an outline with a hole, like a ring."
+    },
+    "icons": {
+      "label": "Icons",
+      "description": "Icons drawn with a Bootstrap Icons glyph instead of a picture."
+    },
+    "id": {
+      "label": "Identifier",
+      "description": "The item's identifier. Its number matches the visual element it came from."
+    },
+    "ink": {
+      "label": "Colour",
+      "description": "The colour of the dots."
+    },
+    "inputDigest": {
+      "label": "Mock-up fingerprint",
+      "description": "A fingerprint (SHA-256) of the mock-up the run read. A different picture gives a different fingerprint."
+    },
+    "inputs": {
+      "label": "Inputs",
+      "description": "Fingerprints and settings of what the run read."
+    },
+    "interactive": {
+      "label": "Interactive",
+      "description": "Whether the element is something a user acts on (a button, a field) rather than display only."
+    },
+    "isCounterEvidence": {
+      "label": "Against",
+      "description": "Whether the measurement counts against the reading."
+    },
+    "italic": {
+      "label": "Italic",
+      "description": "Whether the text is italic."
+    },
+    "iterations": {
+      "label": "Correction rounds",
+      "description": "The page as first generated (round 0) and after each round of automatic corrections, with the visual match after each."
+    },
+    "kind": {
+      "label": "Arrangement",
+      "description": "How the contents are arranged: horizontal (a row), vertical (a stack), grid, flow (wrapping), absolute overlay, or nested."
+    },
+    "kinds": {
+      "label": "Edge kinds",
+      "description": "Which kinds of edge were found."
+    },
+    "labelFor": {
+      "label": "Label for",
+      "description": "For a label: the control it names."
+    },
+    "labelId": {
+      "label": "Label",
+      "description": "The label."
+    },
+    "labelLinks": {
+      "label": "Labels and their controls",
+      "description": "Each label tied to the control it names, so screen readers announce it."
+    },
+    "layout": {
+      "label": "Layout",
+      "description": "How each container arranges its contents (Layout)."
+    },
+    "layout.kind": {
+      "label": "Arrangement",
+      "description": "How the contents are arranged: horizontal, vertical, grid, flow, absolute overlay or nested."
+    },
+    "layoutNodeId": {
+      "label": "Layout",
+      "description": "Its entry in the layout (Layout)."
+    },
+    "ledger": {
+      "label": "Accounting",
+      "description": "How the element's regions are accounted for."
+    },
+    "left": {
+      "label": "Left",
+      "description": "Left side, in pixels."
+    },
+    "letterSpacing": {
+      "label": "Letter spacing",
+      "description": "Extra space between letters, in pixels."
+    },
+    "lineHeight": {
+      "label": "Line height",
+      "description": "The height of each line of text, in pixels."
+    },
+    "lineThrough": {
+      "label": "Strike-through",
+      "description": "Whether the text is struck through."
+    },
+    "magnitude": {
+      "label": "How large",
+      "description": "How large the difference is, from 0 % (barely there) to 100 % (entirely different)."
+    },
+    "main": {
+      "label": "Along",
+      "description": "How items line up along the arrangement's direction."
+    },
+    "mask": {
+      "label": "Hidden value",
+      "description": "For a password field: the dots hiding its value, which the page shows as the field's placeholder."
+    },
+    "mask.count": {
+      "label": "Characters",
+      "description": "How many dots are drawn."
+    },
+    "masks": {
+      "label": "Masked areas",
+      "description": "Parts of the cut-out made transparent because live HTML draws them."
+    },
+    "measure": {
+      "label": "Distance",
+      "description": "How far apart they are (or how far off the alignment is), in pixels."
+    },
+    "media": {
+      "label": "Media",
+      "description": "For a picture: whether it is a photo, an icon or an avatar."
+    },
+    "memberIds": {
+      "label": "Members",
+      "description": "The elements in the group."
+    },
+    "mockup": {
+      "label": "Mock-up",
+      "description": "The fingerprint of the mock-up file as given."
+    },
+    "mockupId": {
+      "label": "Mock-up",
+      "description": "The fingerprint of the mock-up this structure was read from."
+    },
+    "n": {
+      "label": "Round",
+      "description": "The correction round: 0 is the page as first generated."
+    },
+    "name": {
+      "label": "Name",
+      "description": "The token's name, as it appears in the stylesheet."
+    },
+    "node": {
+      "label": "HTML element",
+      "description": "Where the element is in index.html (as an XPath)."
+    },
+    "nodes": {
+      "label": "Elements",
+      "description": "The visual elements related."
+    },
+    "note": {
+      "label": "Note",
+      "description": "The override's note."
+    },
+    "notice": {
+      "label": "Notice",
+      "description": "A warning shown when the page was not checked in the browser."
+    },
+    "ocr": {
+      "label": "Text reader",
+      "description": "The text reader (OCR) and its version; 'none' when text reading was switched off."
+    },
+    "offset": {
+      "label": "Position",
+      "description": "Where the colour sits along the gradient, from 0 % to 100 %."
+    },
+    "offsetX": {
+      "label": "Moved across",
+      "description": "How far the glyph is moved to sit where the mock-up's icon is, in pixels."
+    },
+    "offsetY": {
+      "label": "Moved down",
+      "description": "How far the glyph is moved down, in pixels."
+    },
+    "opacity": {
+      "label": "Opacity",
+      "description": "How solid the shape is: 1 is fully solid."
+    },
+    "open": {
+      "label": "Open",
+      "description": "For an accordion: the section shown open."
+    },
+    "orderedChildren": {
+      "label": "Items in order",
+      "description": "The items, in reading order."
+    },
+    "originX": {
+      "label": "Text starts at",
+      "description": "Where the first letter's starting point lies in the mock-up, in pixels: where its ink starts, less the font's own margin before that letter."
+    },
+    "outcome": {
+      "label": "Outcome",
+      "description": "What was decided."
+    },
+    "outlierIds": {
+      "label": "Exceptions",
+      "description": "Members that differ from the rest in a way that is kept."
+    },
+    "overflow": {
+      "label": "Spills sideways",
+      "description": "Whether the content is wider than the window at this width."
+    },
+    "overlappingControls": {
+      "label": "Overlapping controls",
+      "description": "Controls that cover one another at this width."
+    },
+    "overlaps": {
+      "label": "Overlaps",
+      "description": "Elements this one overlaps that are not its parent or children."
+    },
+    "overline": {
+      "label": "Overline",
+      "description": "Whether the text has a line above it."
+    },
+    "overrides": {
+      "label": "Overrides",
+      "description": "Overrides applied to this element."
+    },
+    "overridesApplied": {
+      "label": "Overrides applied",
+      "description": "Corrections from the overrides file applied to this structure."
+    },
+    "overridesApplied.kind": {
+      "label": "Kind",
+      "description": "What the override changes: type, layout, text, responsive behaviour or confidence decision."
+    },
+    "overridesApplied.value": {
+      "label": "New value",
+      "description": "The value the override sets."
+    },
+    "padding": {
+      "label": "Inner spacing",
+      "description": "The space between the container's edge and its contents, on each side."
+    },
+    "page": {
+      "label": "Page",
+      "description": "The whole page: the outermost container."
+    },
+    "page.type": {
+      "label": "Type",
+      "description": "Always 'Page'."
+    },
+    "parentId": {
+      "label": "Inside",
+      "description": "The element this one sits inside."
+    },
+    "passed": {
+      "label": "Passed",
+      "description": "Whether the page passed: it was checked in the browser, its visual match reached the pass mark, and no part of the mock-up is missing from it."
+    },
+    "path": {
+      "label": "File",
+      "description": "The picture file."
+    },
+    "patterns": {
+      "label": "Repeated patterns",
+      "description": "Groups of elements that repeat (cards, rows, fields), and what they share."
+    },
+    "payload": {
+      "label": "Contents",
+      "description": "The file's data."
+    },
+    "pitch": {
+      "label": "Spacing",
+      "description": "The distance from one dot to the next, in pixels."
+    },
+    "pixelSetDigest": {
+      "label": "Pixel fingerprint",
+      "description": "A fingerprint of exactly which pixels make up the shape."
+    },
+    "precision": {
+      "label": "Precision",
+      "description": "Of the elements given this type, the share that really are this type."
+    },
+    "prefix": {
+      "label": "Prefix",
+      "description": "Text or an icon before the value, inside the control."
+    },
+    "primitiveType": {
+      "label": "Shape",
+      "description": "What kind of shape it is: rectangle, rounded rectangle, circle, line, text line, icon, image and so on."
+    },
+    "priority": {
+      "label": "Priority",
+      "description": "Which rule wins a tie: higher first."
+    },
+    "producedBy": {
+      "label": "Made by",
+      "description": "The tool and version that wrote this file."
+    },
+    "propagatedFrom": {
+      "label": "Taken from",
+      "description": "When a reading was carried over from a matching element, which one."
+    },
+    "property": {
+      "label": "CSS property",
+      "description": "The CSS property involved."
+    },
+    "prototypeId": {
+      "label": "Typical member",
+      "description": "The member the others are compared with."
+    },
+    "pxr": {
+      "label": "Mock-up pixels",
+      "description": "The fingerprint of the mock-up's pixels in the PXR format the run works on."
+    },
+    "radii": {
+      "label": "Corner radii",
+      "description": "Corner roundings used three or more times."
+    },
+    "radii.value": {
+      "label": "Radius",
+      "description": "The corner radius, in pixels."
+    },
+    "radius": {
+      "label": "Corner rounding",
+      "description": "How rounded each corner is, in pixels."
+    },
+    "realisation": {
+      "label": "Written as",
+      "description": "How the arrangement is written in HTML and CSS."
+    },
+    "realisation.kind": {
+      "label": "Technique",
+      "description": "Normal flow, Bootstrap's 12-column grid, CSS grid, flexbox and so on."
+    },
+    "realisation.reason": {
+      "label": "Why",
+      "description": "Why that technique was chosen."
+    },
+    "reason": {
+      "label": "Why",
+      "description": "The reason, in words."
+    },
+    "reasons": {
+      "label": "Reasons",
+      "description": "Notes on how the rule reached its score."
+    },
+    "recall": {
+      "label": "Recall",
+      "description": "Of the elements that really are this type, the share that were found."
+    },
+    "recognitionConfidence": {
+      "label": "Reading certainty",
+      "description": "How sure the text reader is of the words."
+    },
+    "region": {
+      "label": "Where",
+      "description": "The area of the mock-up concerned, in pixels."
+    },
+    "regionId": {
+      "label": "Region",
+      "description": "The region's identifier (px:…), numbered top to bottom, left to right."
+    },
+    "regionIds": {
+      "label": "Mock-up regions",
+      "description": "The regions of the mock-up the element reproduces."
+    },
+    "regions": {
+      "label": "Regions",
+      "description": "Every region of the mock-up, with where it ended up and why."
+    },
+    "regions.reason": {
+      "label": "Why",
+      "description": "Why the region ended up this way."
+    },
+    "regressions": {
+      "label": "Problems found",
+      "description": "What went wrong at this width that did not happen at the mock-up's own width."
+    },
+    "relations": {
+      "label": "Related elements",
+      "description": "Elements tied to this control: a help text, an error message, an attached button, a prefix or suffix, a dismiss button."
+    },
+    "renderPng": {
+      "label": "Picture",
+      "description": "The browser's picture of the page at this width."
+    },
+    "renderPxr": {
+      "label": "Browser picture",
+      "description": "Where the browser's picture of the generated page is saved (in the PXR pixel format)."
+    },
+    "renderVomId": {
+      "label": "Page element",
+      "description": "The matching element found in the browser's picture of the page."
+    },
+    "resolved": {
+      "label": "Fixed",
+      "description": "Whether a correction removed this difference."
+    },
+    "responsiveHints": {
+      "label": "Smaller screens",
+      "description": "How the arrangement behaves on narrower screens."
+    },
+    "right": {
+      "label": "Right",
+      "description": "Right side, in pixels."
+    },
+    "ringId": {
+      "label": "Border region",
+      "description": "The region the border was drawn as."
+    },
+    "rotation": {
+      "label": "Rotation",
+      "description": "Text turned at an angle."
+    },
+    "rows": {
+      "label": "Rows",
+      "description": "The number of rows."
+    },
+    "ruleId": {
+      "label": "Rule",
+      "description": "The recognition rule behind the reading (in rules/)."
+    },
+    "ruleVersion": {
+      "label": "Rule version",
+      "description": "The version of the rule."
+    },
+    "runId": {
+      "label": "Run",
+      "description": "An identifier for the run that wrote this file. Every file from the same run carries the same one."
+    },
+    "scaleFactor": {
+      "label": "Scale",
+      "description": "How many pixels of the picture make one pixel of the page: 2 for a picture exported at 2x (retina)."
+    },
+    "schema": {
+      "label": "Format",
+      "description": "The name and version of this file's format, for tools that read it."
+    },
+    "score": {
+      "label": "Certainty",
+      "description": "How strongly the evidence supports the reading, from 0 % to 100 %."
+    },
+    "scrollWidth": {
+      "label": "Content width",
+      "description": "How wide the page's content was at this window width; wider than the window means it scrolls sideways."
+    },
+    "selectedOptions": {
+      "label": "Selected options",
+      "description": "For a list: the rows shown highlighted."
+    },
+    "selectedValue": {
+      "label": "Selected value",
+      "description": "For a drop-down: the option shown."
+    },
+    "selector": {
+      "label": "CSS selector",
+      "description": "How to select the element in CSS: its own uxc- class (the rule in styles/uxc.css), or its id when it has no class of its own."
+    },
+    "semanticAccuracy": {
+      "label": "Element recognition accuracy",
+      "description": "For test mock-ups with known answers: how many elements were recognised as the right type. Shown separately from the visual match, so a page cannot pass by looking right with the wrong elements."
+    },
+    "semanticId": {
+      "label": "Page element",
+      "description": "The element of the page structure (sem:…)."
+    },
+    "shadow": {
+      "label": "Shadow",
+      "description": "The shadow the shape casts: its offset, blur, spread and colour."
+    },
+    "shadows": {
+      "label": "Shadows",
+      "description": "Shadows cast by the text or the box."
+    },
+    "siblingIds": {
+      "label": "Neighbours",
+      "description": "The other elements inside the same parent."
+    },
+    "similarity": {
+      "label": "Visual match after this round",
+      "description": "The visual match after this round's corrections."
+    },
+    "source": {
+      "label": "Source",
+      "description": "Where it came from."
+    },
+    "source-map.json:id": {
+      "label": "Element id",
+      "description": "The element's id attribute in index.html. Every element of the page has one: a styled element's is its sem- number, any other's is named after the element it sits in (sem-00036-div-1)."
+    },
+    "sourceGeometry": {
+      "label": "Position in the mock-up",
+      "description": "Where it is in the mock-up: width × height at (x, y), in pixels."
+    },
+    "sourceGeometry.id": {
+      "label": "Item",
+      "description": "The item."
+    },
+    "sourcePxr": {
+      "label": "Mock-up picture",
+      "description": "Where the mock-up is saved in the PXR pixel format the comparison reads."
+    },
+    "sourceRegions": {
+      "label": "Regions",
+      "description": "The regions of the mock-up this is made of (Region accounting)."
+    },
+    "sourceValue": {
+      "label": "In the mock-up",
+      "description": "What the mock-up has at this spot."
+    },
+    "sourceVomId": {
+      "label": "Mock-up element",
+      "description": "The visual element of the mock-up the difference is on."
+    },
+    "spacing": {
+      "label": "Spacing",
+      "description": "Gaps and padding used three or more times."
+    },
+    "spacing.value": {
+      "label": "Size",
+      "description": "The space, in pixels."
+    },
+    "spans": {
+      "label": "Column widths",
+      "description": "Each column's width in twelfths (Bootstrap's grid)."
+    },
+    "spread": {
+      "label": "Spread",
+      "description": "How far the shadow grows beyond the shape, in pixels."
+    },
+    "stackBelow": {
+      "label": "Stacks below",
+      "description": "The window width (in pixels) below which the columns stack into one."
+    },
+    "stage": {
+      "label": "Step",
+      "description": "The step of the run that decided its outcome."
+    },
+    "stages": {
+      "label": "Steps",
+      "description": "The steps the run went through, in order, with the files each wrote. (How long each took is in the JSON file; it is left out here because it changes from run to run.)"
+    },
+    "stages.name": {
+      "label": "Step",
+      "description": "The step's name."
+    },
+    "state": {
+      "label": "Standing",
+      "description": "Confirmed, probable, ambiguous or unknown."
+    },
+    "stops": {
+      "label": "Colour stops",
+      "description": "The gradient's colours and where each one sits along it."
+    },
+    "stroke": {
+      "label": "Outline",
+      "description": "An outline drawn around the letters."
+    },
+    "stroke.color": {
+      "label": "Colour",
+      "description": "The outline's colour."
+    },
+    "stroke.width": {
+      "label": "Thickness",
+      "description": "The outline's thickness, in pixels."
+    },
+    "strokeWidth": {
+      "label": "Stroke thickness",
+      "description": "How thick the letters' lines are, in pixels: the evidence for bold."
+    },
+    "style": {
+      "label": "Lettering",
+      "description": "How the text is set: font, size, weight, spacing, colour and alignment."
+    },
+    "styleRefs": {
+      "label": "Style classes",
+      "description": "Which CSS class styles each element."
+    },
+    "suffix": {
+      "label": "Suffix",
+      "description": "Text or an icon after the value, inside the control."
+    },
+    "tag": {
+      "label": "Tag",
+      "description": "The HTML element, such as div, input or option."
+    },
+    "targetId": {
+      "label": "Went to",
+      "description": "The element the region became part of, or that an override applies to."
+    },
+    "text": {
+      "label": "Text",
+      "description": "The text."
+    },
+    "textContent": {
+      "label": "Text",
+      "description": "Every line of text read from the mock-up, with its words and how it is set."
+    },
+    "textContent.style": {
+      "label": "Lettering",
+      "description": "How the text is set: font, size, weight, spacing, colour and alignment."
+    },
+    "textContent.text": {
+      "label": "Words",
+      "description": "The words read."
+    },
+    "textEffectFallbacks": {
+      "label": "Text effects kept as pictures",
+      "description": "Text effects (shadows, outlines, gradients, rotation) that CSS could not reproduce closely enough, so that text was kept as a cut-out of the mock-up."
+    },
+    "textEffects": {
+      "label": "Text effects",
+      "description": "Effects on the element's lettering: underline, shadow, outline, gradient, rotation, vertical writing or capitals."
+    },
+    "textLines": {
+      "label": "Text lines",
+      "description": "Each line of text's measurements, which setting the type needs."
+    },
+    "textLines.color": {
+      "label": "Ink",
+      "description": "The colour of the letters."
+    },
+    "textRecognized": {
+      "label": "Text read",
+      "description": "Whether the element's text was read confidently. Unread text is kept as a picture."
+    },
+    "thickness": {
+      "label": "Thickness",
+      "description": "The line's thickness in pixels."
+    },
+    "threshold": {
+      "label": "Pass mark",
+      "description": "The visual match the page must reach to pass. Set with --threshold; 99 % by default."
+    },
+    "title": {
+      "label": "Title",
+      "description": "The page's title: its most prominent heading, or 'Untitled'."
+    },
+    "to": {
+      "label": "To",
+      "description": "The second element."
+    },
+    "tolerance": {
+      "label": "Allowance",
+      "description": "How much difference still counts as the relationship holding, in pixels."
+    },
+    "top": {
+      "label": "Top",
+      "description": "Top side, in pixels."
+    },
+    "topLeft": {
+      "label": "Top left",
+      "description": "The top-left corner's radius, in pixels."
+    },
+    "topRight": {
+      "label": "Top right",
+      "description": "The top-right corner's radius, in pixels."
+    },
+    "track": {
+      "label": "Scrollbar track",
+      "description": "For a list box drawing a scrollbar: its track, painted under the scroll arrows."
+    },
+    "tracks": {
+      "label": "Track sizes",
+      "description": "The widths of the grid's columns."
+    },
+    "traineddata": {
+      "label": "Text reader data",
+      "description": "The fingerprint of the text reader's language data."
+    },
+    "type": {
+      "label": "Type",
+      "description": "What the element was recognised as."
+    },
+    "underline": {
+      "label": "Underline",
+      "description": "Whether the text is underlined."
+    },
+    "unknownRegions": {
+      "label": "Kept as drawn",
+      "description": "Parts of the mock-up not recognised confidently, reproduced as they look so nothing is lost."
+    },
+    "unknownRegions.kind": {
+      "label": "How it is kept",
+      "description": "Drawn with CSS, or kept as a picture."
+    },
+    "unknownRegions.reason": {
+      "label": "Why",
+      "description": "Why it could not be recognised."
+    },
+    "unresolvedDifferences": {
+      "label": "Differences left",
+      "description": "Every difference still measured after the corrections, with where it is, what the mock-up has, what the page has, and what a correction would change."
+    },
+    "uppercase": {
+      "label": "Capitals",
+      "description": "Text shown in capitals."
+    },
+    "usage": {
+      "label": "Used as",
+      "description": "How the page uses it: as the element's image or as its background."
+    },
+    "usageCount": {
+      "label": "Used",
+      "description": "How many times the value is used."
+    },
+    "uxc": {
+      "label": "uxc",
+      "description": "The version of this tool."
+    },
+    "validated": {
+      "label": "Checked in the browser",
+      "description": "Whether the page was actually opened in the browser and compared. A run with --no-validate is never checked and never passes."
+    },
+    "validationMessage": {
+      "label": "Error message",
+      "description": "The validation message shown with the control."
+    },
+    "value": {
+      "label": "Value",
+      "description": "The value shown."
+    },
+    "variant": {
+      "label": "Style variant",
+      "description": "The button style: primary, secondary, danger, outline, icon only or link-like."
+    },
+    "versions": {
+      "label": "Versions",
+      "description": "The versions of the tool and everything it used, for repeating the run exactly."
+    },
+    "visualSimilarity": {
+      "label": "Visual match",
+      "description": "How alike the generated page and the mock-up look, from 0 % (nothing alike) to 100 % (identical), combining every kind of difference below. It is a measured score, not a promise that a person sees no difference."
+    },
+    "vomId": {
+      "label": "Visual element",
+      "description": "The visual element of the mock-up this came from (vom:…)."
+    },
+    "weight": {
+      "label": "Weight",
+      "description": "How much the measurement counts in the rule."
+    },
+    "weights": {
+      "label": "How much each kind counts",
+      "description": "How heavily each kind of difference counts towards the visual match."
+    },
+    "weights.boundary": {
+      "label": "Weight of borders and corners",
+      "description": "How much border and corner differences count."
+    },
+    "weights.color": {
+      "label": "Weight of colour",
+      "description": "How much colour differences count towards the visual match."
+    },
+    "weights.missingRegion": {
+      "label": "Weight of missing parts",
+      "description": "How much missing parts count."
+    },
+    "weights.position": {
+      "label": "Weight of position",
+      "description": "How much position differences count."
+    },
+    "weights.size": {
+      "label": "Weight of size",
+      "description": "How much size differences count."
+    },
+    "weights.text": {
+      "label": "Weight of text",
+      "description": "How much lettering differences count."
+    },
+    "weights.unexpectedRegion": {
+      "label": "Weight of extra parts",
+      "description": "How much extra parts count."
+    },
+    "width": {
+      "label": "Width",
+      "description": "Width, in pixels."
+    },
+    "widths": {
+      "label": "Width per side",
+      "description": "The border's width on each side, in pixels."
+    },
+    "winner": {
+      "label": "Winning reading",
+      "description": "The type that won, with its rule, certainty and evidence."
+    },
+    "wordSpacing": {
+      "label": "Word spacing",
+      "description": "The gap between words, in pixels."
+    },
+    "writingMode": {
+      "label": "Vertical writing",
+      "description": "Text written top to bottom."
+    },
+    "x": {
+      "label": "Left",
+      "description": "Distance from the left of the mock-up, in pixels."
+    },
+    "xHeight": {
+      "label": "Lowercase height",
+      "description": "The height of lowercase letters such as 'x', in pixels."
+    },
+    "y": {
+      "label": "Top",
+      "description": "Distance from the top of the mock-up, in pixels."
+    },
+    "zOrder": {
+      "label": "Stacking order",
+      "description": "The order elements are painted in: higher numbers are painted over lower ones."
+    }
+  }
+}

@@ -48,7 +48,7 @@ public static class CommandCatalog
     /// <summary>The catalogue.</summary>
     public static IReadOnlyList<CommandSpec> All { get; } =
     [
-        new(["compile"], "Compile a mock-up into HTML/CSS, artefacts and a validation report",
+        new(["generate"], "Generate HTML/CSS, artefacts and a validation report from a mock-up",
             [new("input")],
             [
                 Out, Scale, Config, Rules, Overrides, Threshold,
@@ -62,7 +62,7 @@ public static class CommandCatalog
             ]),
         new(["analyze"], "Stop after the Semantic UI Model and write artefacts only",
             [new("input")], [Out, Scale, Config, Rules, Overrides, Diagnostics, Force]),
-        new(["generate"], "Regenerate HTML/CSS from a run's serialized Semantic UI Model",
+        new(["regenerate"], "Regenerate HTML/CSS from a run's serialized Semantic UI Model",
             [new("run-dir")], [Overrides, Interactive]),
         new(["validate"], "Render existing output, compare, optionally correct, and rewrite the validation report",
             [new("run-dir")],
@@ -78,7 +78,7 @@ public static class CommandCatalog
         new(["rules", "list"], "List the effective rules", [], [Rules]),
         new(["rules", "validate"], "Validate rule files against the schema and the feature registry",
             [new("path", Variadic: true)], []),
-        new(["golden", "run"], "Compile every golden and compare with its expectations",
+        new(["golden", "run"], "Generate every golden and compare with its expectations",
             [new("suite-dir", Required: false)],
             [new("filter", OptionKind.Value, "Only goldens matching this glob"), new("twice", OptionKind.Flag, "Run twice and compare artefact hashes")]),
         new(["golden", "render"], "Render a synthetic golden fixture to PNG with the pinned browser",

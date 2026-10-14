@@ -19,7 +19,7 @@ public sealed class OptionNotImplementedException(string command, string option,
 }
 
 /// <summary>
-/// <c>uxc compile</c> (contracts/cli.md §1; tasks.md T078): runs <see cref="CompilePipeline"/> and reports the run as
+/// <c>uxc generate</c> (contracts/cli.md §1; tasks.md T078): runs <see cref="CompilePipeline"/> and reports the run as
 /// <b>Accepted</b> (exit 0), <b>Reported</b> (validated but not accepted, with the unresolved differences in the report;
 /// exit 1) or <b>Not accepted</b> (not validated, <c>--no-validate</c>; exit 1), with the similarity, threshold, ledger
 /// counts and output path. Failures are thrown and mapped by <see cref="CliApp"/> (§8).

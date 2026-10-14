@@ -17,14 +17,14 @@ namespace Uxc.Golden.Tests;
 //   2. A layout override (the Full-name group → HorizontalLayout) is reflected in the regenerated HTML.
 //   3. A text override ("Company" → "Company name") changes the text and leaves the source geometry unchanged.
 //   4. A responsive override (stackBelow lg) is reflected in the regenerated output.
-//   Plus: `uxc generate` reads no pixels (FR-122, SC-009); an override whose id has shifted resolves by its anchor (IoU ≥ 0.8);
+//   Plus: `uxc regenerate` reads no pixels (FR-122, SC-009); an override whose id has shifted resolves by its anchor (IoU ≥ 0.8);
 //   an unresolved override is reported and nothing is applied for it; two overrides of one kind on one element are a
 //   conflict, refused with exit 4 and nothing written; overrides passed to compile reach the manifest's overrides digest.
 //
-// `uxc generate <run-dir> --overrides <file>` regenerates the run in place (contracts/cli.md §3): index.html, styles/uxc.css
+// `uxc regenerate <run-dir> --overrides <file>` regenerates the run in place (contracts/cli.md §3): index.html, styles/uxc.css
 // and the model artefacts; vom.json and the source are never rewritten.
 //
-// Written first: red until T195–T198 (ManualOverride/OverridesLoader, OverrideResolver, OverrideApplier, uxc generate). Story=US14.
+// Written first: red until T195–T198 (ManualOverride/OverridesLoader, OverrideResolver, OverrideApplier, uxc regenerate). Story=US14.
 [Trait("Story", "US14")]
 public sealed class US14_OverrideTests
 {
@@ -37,7 +37,7 @@ public sealed class US14_OverrideTests
     private static readonly Lazy<Task<string>> Base = new(async () =>
     {
         string output = Path.Combine(Root, "base");
-        (int exit, _, string stderr) = await Run("compile", Path.Combine(Golden, "mockup.png"), "--out", output, "--no-validate");
+        (int exit, _, string stderr) = await Run("generate", Path.Combine(Golden, "mockup.png"), "--out", output, "--no-validate");
         Assert.True(exit is 0 or 1, $"compile exit {exit}: {stderr}");
         return output;
     });
@@ -73,7 +73,7 @@ public sealed class US14_OverrideTests
         return path;
     }
 
-    private static Task<(int Exit, string Stdout, string Stderr)> Generate(string dir, string overrides) => Run("generate", dir, "--overrides", overrides);
+    private static Task<(int Exit, string Stdout, string Stderr)> Generate(string dir, string overrides) => Run("regenerate", dir, "--overrides", overrides);
 
     private static SemanticUiModel Model(string dir) => ArtifactSerializer.ReadFile(Artifacts.SemanticModel, Path.Combine(dir, "artifacts")).Payload;
 
@@ -198,16 +198,18 @@ public sealed class US14_OverrideTests
     [Fact]
     public async Task Generate_without_overrides_reproduces_the_compile_byte_for_byte()
     {
-        // SC-009: regeneration from the serialized model alone is the compile's own generation (only the manifest gains a stage).
+        // SC-009: regeneration from the serialized model alone is the compile's own generation (only the manifest gains a stage,
+        // and with it the run summary page that shows it).
         string dir = await Fresh("same");
         Dictionary<string, byte[]> before = Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).ToDictionary(f => Path.GetRelativePath(dir, f), File.ReadAllBytes);
 
-        (int exit, _, string stderr) = await Run("generate", dir);
+        (int exit, _, string stderr) = await Run("regenerate", dir);
         Assert.True(exit == 0, $"generate: exit {exit}: {stderr}");
 
         Dictionary<string, byte[]> after = Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).ToDictionary(f => Path.GetRelativePath(dir, f), File.ReadAllBytes);
         Assert.Equal(before.Keys.Order(), after.Keys.Order());
-        Assert.Equal([Path.Combine("artifacts", "run-manifest.json")], before.Keys.Where(k => !before[k].AsSpan().SequenceEqual(after[k])));
+        Assert.Equal([Path.Combine("artifacts", "run-manifest.json"), Path.Combine("reports", "run-manifest.html")],
+            before.Keys.Where(k => !before[k].AsSpan().SequenceEqual(after[k])).Order(StringComparer.Ordinal));
         Assert.Contains("\"generate\"", File.ReadAllText(Path.Combine(dir, "artifacts", "run-manifest.json")), StringComparison.Ordinal);
     }
 
@@ -278,7 +280,7 @@ public sealed class US14_OverrideTests
     public async Task Overrides_passed_to_compile_are_applied_and_digested_in_the_manifest()
     {
         string output = Path.Combine(Root, "compiled-" + Guid.NewGuid().ToString("N"));
-        (int exit, string stdout, string stderr) = await Run("compile", Path.Combine(Golden, "mockup.png"), "--out", output, "--no-validate", "--overrides", Overrides);
+        (int exit, string stdout, string stderr) = await Run("generate", Path.Combine(Golden, "mockup.png"), "--out", output, "--no-validate", "--overrides", Overrides);
         Assert.True(exit is 0 or 1, $"compile exit {exit}: {stdout}{stderr}");
 
         Assert.Equal(ControlType.SearchInput, ControlOf(Model(output), "vom:00025").Type);

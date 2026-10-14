@@ -1,5 +1,6 @@
 using Uxc.Core.Geometry;
 using Uxc.Core.Ids;
+using Uxc.Core.Inference;
 using Uxc.Primitives;
 using Uxc.Primitives.Boundaries;
 using Uxc.Primitives.Segmentation;
@@ -102,7 +103,27 @@ public sealed class VomBuilder
         }
 
         VomContext context = new() { Regions = detection.Regions, ElementOfRegion = elementOfRegion, Silhouettes = silhouettes, Nodes = nodes };
-        return Assemble(detection.Regions.Width, detection.Regions.Height, scaleFactor, context);
+        Vom vom = Assemble(detection.Regions.Width, detection.Regions.Height, scaleFactor, context);
+        return WithPage(vom);
+    }
+
+    // A screen tiled by surfaces of different colours side by side (a sidebar beside a content area, under a navbar) has no
+    // region spanning it, so its largest surface would be taken for the page and the others laid out inside it, pushed
+    // off-screen by negative margins. Then the page is inferred: a latent element over the whole image, painted in the
+    // largest surface's fill, that adopts every root. Roots that are full-width bands, or that overlap one another (a modal
+    // over a page split into bands), already stack and layer as siblings and are left as they are, as is a VOM whose
+    // largest root spans the image.
+    private Vom WithPage(Vom vom)
+    {
+        VomElement[] roots = [.. vom.Elements.Where(e => e.ParentId is null)];
+        if (roots.Length < 2 || vom.Root.Bounds == new Box(0, 0, vom.Width, vom.Height)
+            || !roots.Any(r => r.Bounds.Width < vom.Width && r.Overlaps.Count == 0))
+        {
+            return vom;
+        }
+
+        return AddInferred(vom, new InferredElement(PrimitiveType.Rectangle, new Box(0, 0, vom.Width, vom.Height), vom.Root.Fill,
+            new Confidence(1, ConfidenceState.Confirmed)));
     }
 
     /// <summary>
@@ -277,8 +298,11 @@ public sealed class VomBuilder
             VomElement e = nodes[i];
             List<int> siblings = parent[i] >= 0 ? children[parent[i]] : [.. roots.Order().Where(r => r != i)];
             IReadOnlyList<ElementId> foreground = [.. children[i].Where(c => IsMark(nodes[c], e)).Select(c => nodes[c].Id)];
+            Corners radius = parent[i] >= 0 ? Nested(e, nodes[parent[i]]) : e.Radius;
             elements.Add(e with
             {
+                Radius = radius,
+                PrimitiveType = e.PrimitiveType == PrimitiveType.Rectangle && radius.All.Any(r => r > 0) ? PrimitiveType.RoundedRectangle : e.PrimitiveType,
                 ParentId = parent[i] >= 0 ? nodes[parent[i]].Id : null,
                 ChildIds = [.. children[i].Select(c => nodes[c].Id)],
                 SiblingIds = [.. siblings.Where(s => s != i).Select(s => nodes[s].Id)],
@@ -290,6 +314,34 @@ public sealed class VomBuilder
 
         elements.Sort((a, b) => a.Id.CompareTo(b.Id));
         return new Vom(width, height, scale, elements, context);
+    }
+
+    // A surface tucked into a rounded parent's corner (inset by less than the parent's radius on both sides) is drawn inside
+    // the parent's curve: its corner is at least the parent's radius less the smaller inset, as CSS rounds an inner border
+    // edge. A tighter reading (a table's white header row inside its card read 5.75 px where the card's inner curve is 7)
+    // bulges past the parent's edge when drawn, and the child runs into the page beyond it.
+    private static Corners Nested(VomElement child, VomElement parent)
+    {
+        if (child.PrimitiveType is not (PrimitiveType.Rectangle or PrimitiveType.RoundedRectangle) || parent.Radius.All.All(r => r <= 0))
+        {
+            return child.Radius;
+        }
+
+        Box c = child.Bounds, p = parent.Bounds;
+        double largest = parent.Radius.All.Max();
+        if (c.Width < 2 * largest || c.Height < 2 * largest)   // a mark in the corner, not a surface following its curve
+        {
+            return child.Radius;
+        }
+
+        int left = c.X - p.X, top = c.Y - p.Y, right = p.Right - c.Right, bottom = p.Bottom - c.Bottom;
+        static double Corner(double own, double outer, int h, int v) =>
+            outer > 0 && h >= 0 && v >= 0 && h < outer && v < outer ? Math.Max(own, outer - Math.Min(h, v)) : own;
+        return new Corners(
+            Corner(child.Radius.TopLeft, parent.Radius.TopLeft, left, top),
+            Corner(child.Radius.TopRight, parent.Radius.TopRight, right, top),
+            Corner(child.Radius.BottomRight, parent.Radius.BottomRight, right, bottom),
+            Corner(child.Radius.BottomLeft, parent.Radius.BottomLeft, left, bottom));
     }
 
     // Every row of the child's bounds must lie within the parent's silhouette on that row (± slack).

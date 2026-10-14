@@ -275,7 +275,7 @@ public sealed class BootstrapMapper
             LayoutNode? layout = _layoutOf.GetValueOrDefault(container.Id);
             bool row = layout?.Kind == LayoutKind.Horizontal && container.ChildIds.Count > 0 && container.Type is not (ContainerType.Card or ContainerType.Panel);
             List<HtmlNode> children = [];
-            IReadOnlyList<string> spans = row ? Spans(container, layout!) : [];
+            IReadOnlyList<string> spans = row ? _policy.RowSpans(container, layout!) : [];
             int? stack = layout?.ResponsiveHints.StackBelow;   // the node's own breakpoint (a reviewer override, T197), else the policy's
             for (int i = 0; i < container.ChildIds.Count; i++)
             {
@@ -675,16 +675,5 @@ public sealed class BootstrapMapper
         }
 
         // Column spans from the children's widths (ResponsivePolicy, T134).
-        private IReadOnlyList<string> Spans(SemanticContainer container, LayoutNode layout)
-        {
-            // The node's own spans, one per child (a reviewer's responsive override, T197), else the policy's from the widths.
-            if (layout.ResponsiveHints.Spans is { Count: > 0 } own && own.Count == container.ChildIds.Count)
-            {
-                return [.. own.Select(s => s.Span.ToString(CultureInfo.InvariantCulture))];
-            }
-
-            Dictionary<ElementId, double> widths = layout.SourceGeometry.ToDictionary(g => g.Id, g => (double)g.Box.Width);
-            return _policy.Spans([.. container.ChildIds.Select(id => widths.GetValueOrDefault(id, 0))]);
-        }
     }
 }

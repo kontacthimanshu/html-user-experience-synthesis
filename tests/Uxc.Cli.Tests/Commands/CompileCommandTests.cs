@@ -7,7 +7,7 @@ using Uxc.Validation;
 
 namespace Uxc.Cli.Tests.Commands;
 
-// uxc compile (tasks.md T078; contracts/cli.md §1, §8): option mapping, the status wording and the deferred options.
+// uxc generate (tasks.md T078; contracts/cli.md §1, §8): option mapping, the status wording and the deferred options.
 // The end-to-end behaviour is covered by CliCompileContractTests and US1_EndToEndTests.
 public sealed class CompileCommandTests : IDisposable
 {
@@ -17,7 +17,7 @@ public sealed class CompileCommandTests : IDisposable
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
-    private static ParsedCommand Parse(params string[] args) => new CommandParser(CommandCatalog.All).Parse(["compile", .. args]);
+    private static ParsedCommand Parse(params string[] args) => new CommandParser(CommandCatalog.All).Parse(["generate", .. args]);
 
     [Fact]
     public void Threshold_and_max_iterations_override_the_config_only_when_given()
@@ -69,7 +69,7 @@ public sealed class CompileCommandTests : IDisposable
         Assert.Null(CompileCommand.Options(Parse("m.png", "--out", "o")).Overrides);
 
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", "m.png", "--out", Path.Combine(_dir, "o"), "--overrides", Path.Combine(_dir, "ov.json")], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "m.png", "--out", Path.Combine(_dir, "o"), "--overrides", Path.Combine(_dir, "ov.json")], stdout, stderr);
         Assert.Equal(4, exit);
         Assert.False(Directory.Exists(Path.Combine(_dir, "o")));
     }

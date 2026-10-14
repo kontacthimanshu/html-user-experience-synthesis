@@ -12,7 +12,7 @@ using Uxc.Testing;
 namespace Uxc.Golden.Tests;
 
 // Acceptance tests for spec US10 "Infer Repeated Patterns and Design Tokens" (tasks.md T163), scenarios 1–5 and the edge case
-// "one member of a repeated pattern differs materially": the real `uxc compile` on the goldens dashboard and
+// "one member of a repeated pattern differs materially": the real `uxc generate` on the goldens dashboard and
 // inconsistent-design (T162), read back from the output. What to expect comes from the goldens themselves: their
 // `patterns`, `tokens` and `inconsistent` sections (generated with the fixtures by tools/golden/us10_goldens.py).
 //
@@ -52,7 +52,7 @@ public sealed partial class US10_PatternTokenTests
         {
             string output = Path.Combine(RunRoot.Value, Path.GetFileName(golden) + "-" + Guid.NewGuid().ToString("N"));
             StringWriter stdout = new(), stderr = new();
-            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", Path.Combine(golden, "mockup.png"), "--out", output], stdout, stderr);
+            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(golden, "mockup.png"), "--out", output], stdout, stderr);
             return new Compilation(exit, stdout.ToString(), stderr.ToString(), output, GoldenExpectation.Load(golden));
         })).Value;
         Assert.True(c.Exit is 0 or 1, c.ToString());

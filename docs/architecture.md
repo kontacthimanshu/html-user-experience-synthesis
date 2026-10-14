@@ -75,14 +75,14 @@ lower layer knows a higher one's types. The boundaries are also the serialised a
 | Relations | Spatial graph | `spatial-graph.json` | Grammar, containers, layout |
 | Recognition | Candidates (every rule's score and evidence) | `candidates.json` | Semantic, `uxc explain`, `acceptProbable` overrides |
 | Structure | `ContainerNode`, `LayoutNode` | (in the model) | Semantic |
-| Semantics | Semantic UI Model + layout | `semantic-model.json`, `layout.json` | Generation, `uxc generate` |
-| Generation inputs | Text-line measurements, crops, icon substitutions | `generation-inputs.json` | `uxc generate`, so it reads no pixels (FR-122) |
+| Semantics | Semantic UI Model + layout | `semantic-model.json`, `layout.json` | Generation, `uxc regenerate` |
+| Generation inputs | Text-line measurements, crops, icon substitutions | `generation-inputs.json` | `uxc regenerate`, so it reads no pixels (FR-122) |
 | Output | HTML + CSS + source map | `index.html`, `styles/uxc.css`, `source-map.json` | Rendering, validation |
 | Fidelity | Validation report | `validation-report.json` | Correction, the run report |
 
 Geometry is dual: every element keeps its exact source box (absolute) alongside its relations. Layout and semantics never
 replace the source geometry they were inferred from (US6, `GeometryInvariant`). Generation works only from the Semantic
-UI Model and the generation inputs, never from pixels. `uxc generate` without overrides reproduces a compile's output byte
+UI Model and the generation inputs, never from pixels. `uxc regenerate` without overrides reproduces a compile's output byte
 for byte.
 
 ## The region ledger

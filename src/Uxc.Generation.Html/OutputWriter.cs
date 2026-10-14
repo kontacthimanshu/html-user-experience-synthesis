@@ -54,8 +54,9 @@ public sealed record OutputBundle
 /// <remarks>
 /// <para>
 /// <b>Atomic.</b> Everything is written to a staging directory beside <c>--out</c> and then moved into place with one
-/// rename, so <c>--out</c> is never left half-written. An existing <c>--out</c> is refused (exit 4) unless
-/// <c>--force</c>, which replaces it: the old directory is renamed aside, the new one moved in, and the old one deleted.
+/// rename, so <c>--out</c> is never left half-written. An existing <c>--out</c> that is empty or an earlier uxc output is
+/// replaced; anything else is refused (exit 4) unless <c>--force</c>. Replacing renames the old directory aside, moves the
+/// new one in, and deletes the old one.
 /// A failure while staging deletes the staging directory and leaves <c>--out</c> as it was.
 /// </para>
 /// <para>
@@ -79,18 +80,37 @@ public sealed class OutputWriter
         _vendor = vendor;
     }
 
+    /// <summary>
+    /// Whether <paramref name="target"/> may be written: it does not exist, <paramref name="force"/> is on, or it is a directory
+    /// that is empty or holds an earlier uxc output (<c>artifacts/run-manifest.json</c>), which a new run replaces as a whole.
+    /// Anything else (a file, or a directory of other content) is refused, so a mistyped <c>--out</c> never deletes it.
+    /// </summary>
+    /// <exception cref="UxcRefusal">Exit 4: <paramref name="target"/> exists, is not an earlier output and <paramref name="force"/> is off.</exception>
+    public static void RefuseUnlessReplaceable(string target, bool force)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(target);
+        if (force || (!Directory.Exists(target) && !File.Exists(target)) || IsEarlierOutput(target))
+        {
+            return;
+        }
+
+        throw new UxcRefusal(ExitCode.InvalidRequest, $"the output directory {target} already exists and is not an earlier uxc output",
+            "a new --out directory, an earlier uxc output (replaced automatically), or --force to replace it",
+            "choose another --out, or pass --force");
+    }
+
+    private static bool IsEarlierOutput(string target) =>
+        Directory.Exists(target)
+        && (!Directory.EnumerateFileSystemEntries(target).Any() || File.Exists(Path.Combine(target, "artifacts", "run-manifest.json")));
+
     /// <summary>Writes <paramref name="bundle"/> to <paramref name="outDirectory"/>; returns the files written, in path order.</summary>
-    /// <exception cref="UxcRefusal">Exit 4: <paramref name="outDirectory"/> exists and <paramref name="force"/> is off. Exit 5: a vendored file fails its integrity check.</exception>
+    /// <exception cref="UxcRefusal">Exit 4: <paramref name="outDirectory"/> exists, is not an earlier output and <paramref name="force"/> is off. Exit 5: a vendored file fails its integrity check.</exception>
     public IReadOnlyList<WrittenFile> Write(OutputBundle bundle, string outDirectory, bool force)
     {
         ArgumentNullException.ThrowIfNull(bundle);
         ArgumentException.ThrowIfNullOrWhiteSpace(outDirectory);
         string target = Path.GetFullPath(outDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        if ((Directory.Exists(target) || File.Exists(target)) && !force)
-        {
-            throw new UxcRefusal(ExitCode.InvalidRequest, $"the output directory {target} already exists",
-                "a new --out directory, or --force to replace it", "choose another --out, or pass --force");
-        }
+        RefuseUnlessReplaceable(target, force);
 
         return WriteFiles(Files(bundle), outDirectory, force);
     }
@@ -99,17 +119,13 @@ public sealed class OutputWriter
     /// Writes <paramref name="files"/> (paths relative to the directory) to <paramref name="outDirectory"/> with the same atomic
     /// replace and path checks as <see cref="Write"/>, for an output without a page (<c>uxc analyze</c>, T174).
     /// </summary>
-    /// <exception cref="UxcRefusal">Exit 4: <paramref name="outDirectory"/> exists and <paramref name="force"/> is off.</exception>
+    /// <exception cref="UxcRefusal">Exit 4: <paramref name="outDirectory"/> exists, is not an earlier output and <paramref name="force"/> is off.</exception>
     public static IReadOnlyList<WrittenFile> WriteFiles(IReadOnlyList<OutputFile> files, string outDirectory, bool force)
     {
         ArgumentNullException.ThrowIfNull(files);
         ArgumentException.ThrowIfNullOrWhiteSpace(outDirectory);
         string target = Path.GetFullPath(outDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        if ((Directory.Exists(target) || File.Exists(target)) && !force)
-        {
-            throw new UxcRefusal(ExitCode.InvalidRequest, $"the output directory {target} already exists",
-                "a new --out directory, or --force to replace it", "choose another --out, or pass --force");
-        }
+        RefuseUnlessReplaceable(target, force);
 
         if (files.Select(f => f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Count() != files.Count)
         {
@@ -257,7 +273,18 @@ public sealed class OutputWriter
         }
 
         string old = Path.Combine(parent, $".{Path.GetFileName(target)}.uxc-old-{token}");
-        Directory.Move(target, old);
+        try
+        {
+            Directory.Move(target, old);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Windows will not rename a directory another program holds open (a file browser, an editor, a server rooted there).
+            // The caller deletes the staging directory; the target is as it was.
+            throw new UxcRefusal(ExitCode.InvalidRequest, $"the output directory {target} could not be replaced ({e.Message})",
+                "--out not in use by another program", "close whatever has it open (a file browser, an editor, a running server), then run again");
+        }
+
         try
         {
             Directory.Move(staging, target);

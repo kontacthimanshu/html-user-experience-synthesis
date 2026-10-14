@@ -77,9 +77,9 @@ public sealed partial class CommandParserTests
     [Fact]
     public void Compile_takes_the_documented_defaults()
     {
-        ParsedCommand c = Parse("compile", "mock.png", "--out", "out");
+        ParsedCommand c = Parse("generate", "mock.png", "--out", "out");
 
-        Assert.Equal("compile", c.Name);
+        Assert.Equal("generate", c.Name);
         Assert.Equal("mock.png", c.Argument("input"));
         Assert.Equal("out", c.Value("out"));
         Assert.Equal(1, c.Double("scale"));
@@ -96,7 +96,7 @@ public sealed partial class CommandParserTests
     [Fact]
     public void Options_take_both_forms_repeat_split_and_negate_in_any_order()
     {
-        ParsedCommand c = Parse("compile", "--rules", "a", "mock.PXR", "--out=o", "--rules=b", "--breakpoints", "sm, md,lg",
+        ParsedCommand c = Parse("generate", "--rules", "a", "mock.PXR", "--out=o", "--rules=b", "--breakpoints", "sm, md,lg",
             "--threshold", "0.995", "--no-deterministic", "--ocr=none", "--json", "--force");
 
         Assert.Equal("mock.PXR", c.Argument("input"));
@@ -111,7 +111,7 @@ public sealed partial class CommandParserTests
 
     [Theory]
     [InlineData("analyze", "x.jpg", "--out", "o")]
-    [InlineData("generate", "run")]
+    [InlineData("regenerate", "run")]
     [InlineData("validate", "run", "--accept-drift", "--threshold", "0.999")]
     [InlineData("explain", "run", "--element", "vom:00042", "--all-candidates")]
     [InlineData("explain", "run", "--at", "120,48")]
@@ -142,37 +142,37 @@ public sealed partial class CommandParserTests
         UsageException e = Refused(args);
 
         Assert.Equal(ExitCode.InvalidRequest, e.ExitCode);
-        Assert.Contains("compile", e.Required + string.Join(",", CommandCatalog.All.Select(c => c.Name)), StringComparison.Ordinal);
+        Assert.Contains("generate", e.Required + string.Join(",", CommandCatalog.All.Select(c => c.Name)), StringComparison.Ordinal);
     }
 
     [Fact]
     public void An_unknown_option_suggests_the_nearest()
     {
-        UsageException e = Refused("compile", "m.png", "--out", "o", "--tresh", "1");
+        UsageException e = Refused("generate", "m.png", "--out", "o", "--tresh", "1");
 
         Assert.Contains("unknown option --tresh", e.Found, StringComparison.Ordinal);
         Assert.Contains("did you mean --threshold?", e.Instead, StringComparison.Ordinal);
     }
 
     [Theory]
-    [InlineData("--threshold '2'", "compile", "m.png", "--out", "o", "--threshold", "2")]
-    [InlineData("--threshold '-0.5'", "compile", "m.png", "--out", "o", "--threshold", "-0.5")]
-    [InlineData("--scale '0'", "compile", "m.png", "--out", "o", "--scale", "0")]
-    [InlineData("--max-iterations '-1'", "compile", "m.png", "--out", "o", "--max-iterations", "-1")]
-    [InlineData("--ocr 'easyocr'", "compile", "m.png", "--out", "o", "--ocr", "easyocr")]
-    [InlineData("--breakpoints 'huge'", "compile", "m.png", "--out", "o", "--breakpoints", "sm,huge")]
+    [InlineData("--threshold '2'", "generate", "m.png", "--out", "o", "--threshold", "2")]
+    [InlineData("--threshold '-0.5'", "generate", "m.png", "--out", "o", "--threshold", "-0.5")]
+    [InlineData("--scale '0'", "generate", "m.png", "--out", "o", "--scale", "0")]
+    [InlineData("--max-iterations '-1'", "generate", "m.png", "--out", "o", "--max-iterations", "-1")]
+    [InlineData("--ocr 'easyocr'", "generate", "m.png", "--out", "o", "--ocr", "easyocr")]
+    [InlineData("--breakpoints 'huge'", "generate", "m.png", "--out", "o", "--breakpoints", "sm,huge")]
     [InlineData("--at '1;2'", "explain", "run", "--at", "1;2")]
-    [InlineData("without --out", "compile", "m.png")]
-    [InlineData("without <input>", "compile", "--out", "o")]
+    [InlineData("without --out", "generate", "m.png")]
+    [InlineData("without <input>", "generate", "--out", "o")]
     [InlineData("without <fixture.html>", "golden", "render", "--out", "x.png")]
     [InlineData("without <path>", "rules", "validate")]
-    [InlineData("unexpected argument 'extra'", "generate", "run", "extra")]
-    [InlineData("--out given twice", "compile", "m.png", "--out", "a", "--out", "b")]
-    [InlineData("--force=yes", "compile", "m.png", "--out", "o", "--force=yes")]
-    [InlineData("--out without a value", "compile", "m.png", "--out")]
+    [InlineData("unexpected argument 'extra'", "regenerate", "run", "extra")]
+    [InlineData("--out given twice", "generate", "m.png", "--out", "a", "--out", "b")]
+    [InlineData("--force=yes", "generate", "m.png", "--out", "o", "--force=yes")]
+    [InlineData("--out without a value", "generate", "m.png", "--out")]
     [InlineData("needs exactly one of --element and --at", "explain", "run")]
     [InlineData("needs exactly one of --element and --at", "explain", "run", "--element", "vom:00001", "--at", "1,2")]
-    [InlineData("'-o'", "compile", "m.png", "-o", "x")]
+    [InlineData("'-o'", "generate", "m.png", "-o", "x")]
     public void Malformed_requests_are_refused_with_exit_4_naming_the_problem(string found, params string[] args)
     {
         UsageException e = Refused(args);

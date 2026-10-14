@@ -12,7 +12,7 @@ namespace Uxc.Golden.Tests;
 // count as the PNG, and the lossy JPEGs stay within ±10 %.
 //
 // The fixture checks pass today. The compile checks are written first (tasks.md conventions) and carry Story=US1: they
-// fail until T078 implements `uxc compile`.
+// fail until T078 implements `uxc generate`.
 public sealed class US1_InputFormatTests
 {
     private static readonly string Png = Path.Combine(FormatFixtures.Golden, "mockup.png");
@@ -95,7 +95,7 @@ public sealed class US1_InputFormatTests
     {
         string output = Path.Combine(RunRoot.Value, Path.GetFileName(i).Replace('.', '-'));
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", i, "--out", output], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", i, "--out", output], stdout, stderr);
         return (exit, stderr.ToString(), output);
     })).Value;
 

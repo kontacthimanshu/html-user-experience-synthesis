@@ -165,8 +165,26 @@ public sealed class CompilePipeline
     /// <summary>The report path of the source PXR, relative to the output directory.</summary>
     public const string SourcePxrPath = "artifacts/source.pxr";
 
+    /// <summary>
+    /// The file stem of the generated page's render at the source viewport, under <c>artifacts/render/</c>. It is not named
+    /// "source", which read as the source itself beside <c>artifacts/source.pxr</c>; breakpoint renders are named by breakpoint.
+    /// </summary>
+    public const string RenderName = "page-at-source-width";
+
+    /// <summary>
+    /// The file stem of the copy of the input written beside <c>index.html</c> (its extension, lower-cased, kept), so the mock-up
+    /// and the page can be compared side by side. It is the input's exact bytes.
+    /// </summary>
+    public const string InputCopyName = "input-mock-up";
+
+    /// <summary>The output-relative path of the input's copy for <paramref name="input"/>.</summary>
+    public static string InputCopyPath(string input) => InputCopyName + Path.GetExtension(input).ToLowerInvariant();
+
     /// <summary>The report path of the source-breakpoint render PXR.</summary>
-    public const string RenderPxrPath = "artifacts/render/source.pxr";
+    public const string RenderPxrPath = "artifacts/render/" + RenderName + ".pxr";
+
+    /// <summary>The path of the source-breakpoint render PNG.</summary>
+    public const string RenderPngPath = "artifacts/render/" + RenderName + ".png";
 
     private readonly UxcHome _home;
     private readonly Func<CancellationToken, Task<PageRenderer>> _launch;
@@ -206,11 +224,7 @@ public sealed class CompilePipeline
 
         // Refused before any work, with OutputWriter's own message (which checks again at the final write).
         string target = Path.GetFullPath(options.Out);
-        if ((Directory.Exists(target) || File.Exists(target)) && !options.Force)
-        {
-            throw new UxcRefusal(ExitCode.InvalidRequest, $"the output directory {target} already exists",
-                "a new --out directory, or --force to replace it", "choose another --out, or pass --force");
-        }
+        OutputWriter.RefuseUnlessReplaceable(target, options.Force);
 
         string work = Path.Combine(Path.GetTempPath(), "uxc-work-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
@@ -372,6 +386,7 @@ public sealed class CompilePipeline
             LedgerReport accounting = LedgerReport.From(_ledger, 0, _config.Output.RasterFallbackWarnRatio);
             OutputWriter.WriteFiles([.. AnalysisArtifacts(a, manifest).Select(f => f with { Path = "artifacts/" + f.Path }), .. diagnostics.Select(d => d with { Path = "diagnostics/" + d.Path })],
                 options.Out, options.Force);
+            Reports.ReportPages.Write(options.Out);   // readable pages of the artifacts
             return new AnalyzeResult(Path.GetFullPath(options.Out), a.Model.Controls.Count, a.Model.Containers.Count, a.Model.UnknownRegions.Count, accounting, manifest, _notes);
         }
 
@@ -462,7 +477,7 @@ public sealed class CompilePipeline
                 }
 
                 CorrectionAttempt<Attempt> initial = await Attempt(null).ConfigureAwait(false);
-                Record("validate", clock, ["artifacts/render/source.png", RenderPxrPath, "artifacts/validation-report.json"]);
+                Record("validate", clock, [RenderPngPath, RenderPxrPath, "artifacts/validation-report.json"]);
 
                 CorrectionAttempt<Attempt> best = initial;
                 IReadOnlyList<ValidationIteration>? iterations = null;
@@ -516,12 +531,12 @@ public sealed class CompilePipeline
             [
                 .. AnalysisArtifacts(analysis, manifest),
                 new(ValidationReportArtifact.FileName, ValidationReportArtifact.Serialize(header, report)),
-                new(GenerationInputs.FileName, GenerationInputs.From(text, page.Raster, page.Substituted).Serialize(header)),   // for uxc generate (T198)
+                new(GenerationInputs.FileName, GenerationInputs.From(text, page.Raster, page.Substituted).Serialize(header)),   // for uxc regenerate (T198)
             ];
             if (render is not null)
             {
-                artifacts.Add(new("render/source.png", render.Png));
-                artifacts.Add(new("render/source.pxr", System.Text.Encoding.UTF8.GetBytes(render.PxrText)));
+                artifacts.Add(new($"render/{RenderName}.png", render.Png));
+                artifacts.Add(new($"render/{RenderName}.pxr", System.Text.Encoding.UTF8.GetBytes(render.PxrText)));
             }
 
             foreach ((string name, PageRender breakpointRender) in breakpointRenders)
@@ -530,7 +545,13 @@ public sealed class CompilePipeline
                 artifacts.Add(new($"render/{name}.pxr", System.Text.Encoding.UTF8.GetBytes(breakpointRender.PxrText)));
             }
 
-            new OutputWriter(_vendor).Write(Bundle(page, css, header, artifacts) with { Diagnostics = diagnostics }, options.Out, options.Force);
+            OutputBundle bundle = Bundle(page, css, header, artifacts);
+            new OutputWriter(_vendor).Write(bundle with
+            {
+                Assets = [.. bundle.Assets, new OutputFile(InputCopyPath(options.Input), File.ReadAllBytes(options.Input))],
+                Diagnostics = diagnostics,
+            }, options.Out, options.Force);
+            Reports.ReportPages.Write(options.Out);   // readable pages of the artifacts
             return new CompileResult(Path.GetFullPath(options.Out), report.Passed, report, accounting, manifest, stop, _notes);
         }
 
@@ -590,6 +611,8 @@ public sealed class CompilePipeline
                 Interactive = interactive,
                 Title = mapped.Title,
             }, mapped.Body);
+            AccessibilityInputs a11y = new(model, mapped.Elements.GroupBy(e => e.ClassName).ToDictionary(g => g.Key, g => g.First().SemanticId, StringComparer.Ordinal), StyleNames.IdOf);
+            document = AriaRelations.Apply(ElementIds.Assign(document, a11y.ElementOfClass, StyleNames.IdOf), a11y);   // an id on every body element, then ARIA names and relations
             SourceMapPayload map = SourceMapBuilder.Build(document, [.. mapped.Elements.Select(e => (e.SemanticId, e.ClassName))], model, _ledger);
             return new Page(document, mapped, raster, map, interactive, icons, [.. BundledFonts.Faces(model).Select(f => f.Path)]) { Substituted = substituted };
         }

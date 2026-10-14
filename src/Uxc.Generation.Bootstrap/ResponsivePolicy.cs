@@ -18,12 +18,15 @@ namespace Uxc.Generation.Bootstrap;
 /// md): below it every column is <c>col-12</c>, so the children stack.
 /// </para>
 /// <para>
-/// <b>Home breakpoint.</b> The source viewport's breakpoint: the widest configured breakpoint not wider than the source.
-/// <c>uxc.css</c> holds the exact source widths; at and above the home breakpoint they apply unchanged. Below it, a single
-/// <c>@media (max-width: home − 0.02px)</c> block releases them for what responsive structure reflows: each row of columns
-/// (a horizontal layout, a grid row on twelve columns) shrinks to its container (<c>width: auto; max-width: 100%</c>), and
-/// each child of such a row fills its column (<c>width: 100%; margin-left: 0</c>). The block holds nothing else, and is
-/// written only when there is something to release (synthesised overrides only; source-breakpoint rules are never altered).
+/// <b>Stacking.</b> <c>uxc.css</c> holds the exact source widths, and they apply unchanged down to the stacking breakpoint
+/// (<see cref="ResponsiveConfig.StackBelow"/>): a window narrower than the source scrolls, as the source page would. Below
+/// it, a single <c>@media (max-width: stacking breakpoint − 0.02px)</c> block stacks each row of columns (a horizontal
+/// layout, a grid row on twelve columns): the row shrinks to its container and wraps (<c>width: auto; max-width: 100%;
+/// flex-wrap: wrap</c>), each column takes the whole width (<c>.row &gt; * { flex: 0 0 auto; width: 100% }</c>), and each
+/// child fills its column (<c>width: 100%; margin-left: 0</c>). The block holds nothing else, and is written only for a
+/// source at least as wide as that breakpoint with something to stack (synthesised overrides only; source-breakpoint
+/// rules are never altered). Releasing the rows already below the source's own (home) breakpoint reflowed a desktop page
+/// at a laptop's width inside containers that keep their source widths, and its rows ran together.
 /// </para>
 /// </remarks>
 public sealed class ResponsivePolicy
@@ -56,10 +59,27 @@ public sealed class ResponsivePolicy
     /// The class of a column of <paramref name="span"/> twelfths stacking below <paramref name="stackBelowPx"/> (a layout node's own
     /// hint, e.g. set by a reviewer's responsive override, T197): the breakpoint of that width, else the configured one.
     /// </summary>
-    public string ColumnClass(string span, int? stackBelowPx)
+    public string ColumnClass(string span, int? stackBelowPx) => $"col-12 col-{StackName(stackBelowPx)}-{span}";
+
+    // The breakpoint infix a row's columns stack below: its node's own (a reviewer override, T197), else the configured one.
+    private string StackName(int? stackBelowPx) =>
+        stackBelowPx is int px && Breakpoints.FirstOrDefault(b => b.Width == px).Name is string own ? own : StackBelow;
+
+    /// <summary>
+    /// The spans of a horizontal row's columns, one per child: the node's own (a reviewer's responsive override, T197), else
+    /// <see cref="Spans"/> of the children's source widths.
+    /// </summary>
+    public IReadOnlyList<string> RowSpans(SemanticContainer container, LayoutNode layout)
     {
-        string name = stackBelowPx is int px && Breakpoints.FirstOrDefault(b => b.Width == px).Name is string own ? own : StackBelow;
-        return $"col-12 col-{name}-{span}";
+        ArgumentNullException.ThrowIfNull(container);
+        ArgumentNullException.ThrowIfNull(layout);
+        if (layout.ResponsiveHints.Spans is { Count: > 0 } own && own.Count == container.ChildIds.Count)
+        {
+            return [.. own.Select(s => s.Span.ToString(CultureInfo.InvariantCulture))];
+        }
+
+        Dictionary<ElementId, double> widths = layout.SourceGeometry.ToDictionary(g => g.Id, g => (double)g.Box.Width);
+        return Spans([.. container.ChildIds.Select(id => widths.GetValueOrDefault(id, 0))]);
     }
 
     /// <summary>The spans of children of <paramref name="widths"/> on one row (see the remarks).</summary>
@@ -99,14 +119,20 @@ public sealed class ResponsivePolicy
         Breakpoints.Where(b => b.Width <= sourceWidth).Select(b => ((string, int)?)b).LastOrDefault();
 
     /// <summary>
-    /// The synthesised overrides below the home breakpoint of a <paramref name="sourceWidth"/>-px source, for the rows and
-    /// column children of <paramref name="model"/> that <paramref name="elements"/> generated; null when there are none.
+    /// The synthesised overrides below the stacking breakpoint (<see cref="ResponsiveConfig.StackBelow"/>) of a
+    /// <paramref name="sourceWidth"/>-px source, for the rows and column children of <paramref name="model"/> that
+    /// <paramref name="elements"/> generated; null when there are none or the source is narrower than that breakpoint.
     /// </summary>
     public CssMediaBlock? Overrides(SemanticUiModel model, IReadOnlyList<StyleTarget> elements, double sourceWidth)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(elements);
-        if (HomeBreakpoint(sourceWidth) is not (string, int) home)
+        // Below the stacking breakpoint only: between it and the source's own width the page keeps its exact layout (wider
+        // than the window, it scrolls, as the source would). Reflowing there released rows inside containers that keep their
+        // source widths, and a desktop page's rows ran together at a laptop's width. A source narrower than the stacking
+        // breakpoint has nothing to stack.
+        (string Name, int Width) stack = Breakpoints.FirstOrDefault(b => b.Name == StackBelow);
+        if (stack.Name is null || HomeBreakpoint(sourceWidth) is null || sourceWidth < stack.Width)
         {
             return null;
         }
@@ -123,7 +149,11 @@ public sealed class ResponsivePolicy
         {
             if (classOf.TryGetValue(row.Id, out StyleTarget? r))
             {
-                rules.Add(new CssRule("." + r.ClassName, [new("width", "auto"), new("max-width", "100%")], row.Id.ToString()));
+                // The row wraps, and each of its columns takes the whole width: they stack. Written here rather than left to
+                // Bootstrap's col-12, which the row's "> *" rule overrides at every width (and which a page opened from file://
+                // does not load).
+                rules.Add(new CssRule("." + r.ClassName, [new("width", "auto"), new("max-width", "100%"), new("flex-wrap", "wrap")], row.Id.ToString()));
+                rules.Add(new CssRule("." + r.ClassName + " > *", [new("flex", "0 0 auto"), new("width", "100%")], row.Id.ToString()));
             }
 
             foreach (ElementId child in row.ChildIds)
@@ -135,7 +165,7 @@ public sealed class ResponsivePolicy
             }
         }
 
-        string query = string.Create(CultureInfo.InvariantCulture, $"(max-width: {home.Width - 0.02:0.##}px)");
+        string query = string.Create(CultureInfo.InvariantCulture, $"(max-width: {stack.Width - 0.02:0.##}px)");
         return rules.Count == 0 ? null : new CssMediaBlock(query, rules);
     }
 }

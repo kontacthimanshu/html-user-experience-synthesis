@@ -1,7 +1,7 @@
 # uxc — the PXR UX-to-HTML compiler
 
 **Quick links:** [Quick start](#quick-start) · [Full walk-through](#full-walk-through-mock-up-to-finished-page) ·
-[Commands](#commands) · [Features](#features) · [Output](#what-you-get) · [Exit codes](#exit-codes) ·
+[Commands](#commands) · [Features](#features) · [Output](#what-you-get) · [Reports](#run-reports) · [Exit codes](#exit-codes) ·
 [Pipeline](#how-it-works) · [Repository](#repository) · [Docs](#specification-and-docs)
 
 `uxc` turns a picture of a user interface (a mock-up) into a real web page. You give it a PNG, JPEG, WEBP, BMP, GIF,
@@ -42,10 +42,14 @@ function uxc { dotnet run --no-build -c Release --project src/Uxc.Cli -- @args }
 uxc() { dotnet run --no-build -c Release --project src/Uxc.Cli -- "$@"; }
 ```
 
+The shortcut runs the Release build from step 1 and does not rebuild. After pulling or changing code, run the
+`dotnet build … -c Release` line again. Otherwise you get an old binary, which can report errors such as
+"not implemented yet".
+
 **3. Turn a mock-up into a page**
 
 ```powershell
-uxc compile tests/golden/synthetic/login-basic/mockup.png --out out/login
+uxc generate tests/golden/synthetic/login-basic/mockup.png --out out/login
 python -m http.server -d out/login               # then open http://localhost:8000
 ```
 
@@ -57,8 +61,8 @@ drop it under `file://`.
 These commands take one mock-up through every step. Replace `my-design.png` with your own picture.
 
 ```powershell
-# 1. Compile: analyse, generate, render in Chrome, compare, and auto-correct.
-uxc compile my-design.png --out out/my-design
+# 1. Generate: analyse, generate HTML/CSS, render in Chrome, compare, and auto-correct.
+uxc generate my-design.png --out out/my-design
 
 #    Useful options:
 #      --scale 2               the picture was exported at 2x (retina)
@@ -66,11 +70,12 @@ uxc compile my-design.png --out out/my-design
 #      --interactive           include Bootstrap JS (tabs, accordions, modals)
 #      --diagnostics           write overlay images that show what was found
 #      --breakpoints sm,md     also render at these Bootstrap breakpoints to check responsiveness
-#      --force                 replace an existing --out folder
+#      --force                 replace an --out folder that is not an earlier uxc output
+#    Re-running into the same --out replaces the earlier output automatically.
 
 # 2. Look at the result.
 python -m http.server -d out/my-design
-#    out/my-design/artifacts/validation-report.json   -> score and remaining differences
+#    out/my-design/reports/index.html   -> readable reports: score, differences, structure, decisions
 
 # 3. Ask why an element was read the way it was.
 uxc explain out/my-design --at 120,240            # by pixel position
@@ -78,7 +83,7 @@ uxc explain out/my-design --element vom:00042 --all-candidates
 
 # 4. Correct anything it got wrong, without touching the picture again.
 #    Write overrides.json (see "Overrides" below), then regenerate:
-uxc generate out/my-design --overrides overrides.json
+uxc regenerate out/my-design --overrides overrides.json
 
 # 5. Re-check the corrected page against the mock-up.
 uxc validate out/my-design
@@ -87,8 +92,8 @@ uxc validate out/my-design
 Other ways in:
 
 ```powershell
-uxc analyze my-design.png --out out/analysis     # stop after understanding; no HTML (for rule work)
-uxc compile my-design.png --out out/x --rules my-rules/   # add your own recognition rules
+uxc analyze my-design.png --out out/analysis     # stop after understanding; no page (for rule work)
+uxc generate my-design.png --out out/x --rules my-rules/   # add your own recognition rules
 uxc golden render page.html --out mockup.png     # make a test mock-up from an HTML page
 uxc golden run --filter login-basic --twice      # run the test goldens and check determinism
 ```
@@ -99,9 +104,9 @@ Full details are in [contracts/cli.md](specs/001-pxr-ux-to-html/contracts/cli.md
 
 | Command | What it does |
 | --- | --- |
-| `uxc compile <image> --out <dir>` | The whole job: analyse, generate HTML/CSS, render, compare and correct. |
-| `uxc analyze <image> --out <dir>` | Analyse only. Writes the model files, no HTML. |
-| `uxc generate <run> [--overrides f]` | Rebuild HTML/CSS from a run's saved model, applying your overrides. Reads no pixels. |
+| `uxc generate <image> --out <dir>` | The whole job: analyse, generate HTML/CSS, render, compare and correct. |
+| `uxc analyze <image> --out <dir>` | Analyse only. Writes the model files and their report pages, no generated page. |
+| `uxc regenerate <run> [--overrides f]` | Rebuild HTML/CSS from a run's saved model, applying your overrides. Reads no pixels. |
 | `uxc validate <run>` | Re-render an output, compare it, optionally correct it, and rewrite the report. |
 | `uxc explain <run> --element <id>` / `--at x,y` | Show why an element got its type: evidence, rule and runners-up. |
 | `uxc rules list` / `uxc rules validate <path>` | List the active rules, or check your rule files against the schema. |
@@ -178,7 +183,7 @@ Text is read with Tesseract OCR (on by default). Text it cannot read confidently
 | Wrapping (tags, chips) | `d-flex flex-wrap` |
 | Overlapping (badges on icons, floating parts) | `position: absolute` and `z-index`, only where things really overlap |
 | Nested | Any mix of the above, inside each other |
-| Responsive | Exact sizes at the source width, relaxed so the page reflows on narrower screens |
+| Responsive | The exact layout down to the stacking breakpoint (`md`, 768 px, by default): a narrower window scrolls, as the mock-up would. Below it, rows stack into one column |
 
 ### Custom and non-Bootstrap designs
 
@@ -194,7 +199,7 @@ Text is read with Tesseract OCR (on by default). Text it cannot read confidently
 ### Overrides
 
 Fix the reading of one element without editing code. Put the fixes in an `overrides.json`, then run
-`uxc generate --overrides` or `uxc compile --overrides`. See [overrides.md](specs/001-pxr-ux-to-html/contracts/overrides.md).
+`uxc regenerate --overrides` or `uxc generate --overrides`. See [overrides.md](specs/001-pxr-ux-to-html/contracts/overrides.md).
 
 | Kind | What it changes |
 | --- | --- |
@@ -210,13 +215,14 @@ Fix the reading of one element without editing code. Put the fixes in an `overri
   is 0.99 (`--threshold`).
 - **Auto-correction.** Measured differences are turned into CSS fixes, for up to 5 rounds (`--max-iterations`).
 - **Semantic accuracy.** Reported separately from fidelity, so a page can't pass by looking right with wrong elements.
-- **Accessibility.** Native elements, tied labels, ARIA roles and keyboard focus wherever the control type allows.
+- **Accessibility.** Native elements, tied labels, ARIA roles, names and relations (unlabelled fields named by their visible text, named landmarks and dialogs, icon buttons named after their icon, accordions linked to their panels) and keyboard focus wherever the control type allows. Guessed names carry `data-uxc-aria="todo"` for review.
 
 ## What you get
 
 ```text
 out/my-design/
 ├── index.html                  the generated page
+├── input-mock-up.png           your mock-up, copied here to compare with the page
 ├── styles/uxc.css              CSS measured from the mock-up
 ├── vendor/                     bundled Bootstrap (+ icons and JS only if used)
 ├── fonts/                      bundled fallback fonts actually used
@@ -226,9 +232,51 @@ out/my-design/
 │   ├── semantic-model.json     what each element is (framework-neutral)
 │   ├── explanations.json       evidence behind every decision
 │   ├── vom.json  layout.json  design-tokens.json  ledger.json  …
-│   └── render/                 Chrome screenshots of the result
+│   └── render/                 Chrome screenshots of the generated page:
+│                               page-at-source-width.png/.pxr, plus one per --breakpoints
+├── reports/                    readable pages of every report file: open reports/index.html
 └── diagnostics/                overlays (only with --diagnostics)
 ```
+
+### Run reports
+
+Every run writes `reports/`, readable pages for all its report files. Open `reports/index.html`; it works straight
+from disk, and the pages need no internet.
+
+| Page | Shows |
+| --- | --- |
+| Fidelity report | The visual match against the pass mark, where the differences are, and your mock-up beside the browser's render |
+| Source map | Every element of the page: its id, tag, CSS selector and classes, and the part of the mock-up it came from. Its **Edit names** tab renames ids and classes and edits ARIA (below) |
+| Run summary | Inputs, tool and browser versions, and the steps the run took |
+| Page structure | What each part was recognised as, how it nests, and its text |
+| Decisions explained | Why each element got its type: the winning rule, the evidence, the alternatives |
+| Design tokens, Layout | The repeated values, and how each container arranges its contents |
+| Region accounting | What became of every patch of the mock-up |
+| Visual elements, Recognition candidates, Spatial relationships, Generation inputs | The detailed working |
+
+Each page has a **Report** tab and a **Field guide** tab. The guide explains every field in plain words, with its
+technical name and an example. Long lists show their first 300 rows and link to the full JSON file. The pages adapt
+to phone screens and to dark mode.
+
+#### Renaming ids and classes, editing ARIA
+
+Open `reports/source-map.html`, choose the **Edit names** tab and click **Open the output folder…** (pick the folder
+holding `index.html`). Then, for any element:
+
+- **Id**: rename it. Every reference follows: `label for`, `aria-labelledby`, `aria-describedby`, `aria-controls`, `#id`
+  selectors.
+- **Own class**: rename its `uxc-…` class, for example to your organisation's naming. Its rules in `styles/uxc.css`
+  follow.
+- **Role and ARIA**: change or remove an attribute (leave it empty), or add one. Names uxc guessed are marked
+  "name to review"; editing them clears the mark.
+
+**Save** rewrites only the attributes and selectors you changed in `index.html`, `styles/uxc.css` and
+`artifacts/source-map.json`, and records each edit in `edits/names.json`. Clashes are refused before saving: an id used
+twice, an invalid name, a class that already exists.
+
+Chrome and Edge save straight into the folder through the File System Access API (they ask for permission once). Other
+browsers read the folder and download the changed files, for you to copy back. The page needs no server and sends
+nothing anywhere. Running `uxc generate` into the same folder again starts from scratch, edits included.
 
 ## Exit codes
 

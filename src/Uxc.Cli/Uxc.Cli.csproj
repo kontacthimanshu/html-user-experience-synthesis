@@ -20,9 +20,16 @@
     <ProjectReference Include="..\Uxc.Diagnostics\Uxc.Diagnostics.csproj" />
   </ItemGroup>
 
+  <!-- The report pages' vocabulary: friendly names and descriptions of every artifact field (Reports/FieldGuide.cs). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Reports/field-guide.json" LogicalName="Uxc.Cli.Reports.field-guide.json" />
+    <EmbeddedResource Include="Reports/source-map-editor.js" LogicalName="Uxc.Cli.Reports.source-map-editor.js" />
+  </ItemGroup>
+
   <!-- Test-only fault-injection seam (IPipelineFaultInjector in Pipeline/PipelineHooks.cs, tasks.md T141, T144). -->
   <ItemGroup>
     <InternalsVisibleTo Include="Uxc.Golden.Tests" />
+    <InternalsVisibleTo Include="Uxc.Cli.Tests" />
   </ItemGroup>
 
 </Project>

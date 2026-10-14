@@ -39,6 +39,9 @@ public static class AppearanceMapping
         IReadOnlySet<(ElementId, bool)> moved = placed ?? new HashSet<(ElementId, bool)>();
         Dictionary<ElementId, VomPair> pairOf = evaluation.Matching.Pairs.ToDictionary(p => p.Source.Id);
         Dictionary<ElementId, SemanticContainer> containers = model.Containers.ToDictionary(c => c.Id);
+        // An element setting several lines (a list box's rows): one line-height, size or indent cannot close each line's own
+        // offset, and one correction per line compounded on the element (a list box took three line-heights and a font size).
+        HashSet<ElementId> multiline = [.. model.TextContent.GroupBy(t => t.SemanticId).Where(g => g.Count() > 1).Select(g => g.Key)];
         List<AppliedCorrection> plan = [];
         foreach (VisualDifference d in evaluation.Measurement.Differences)
         {
@@ -51,7 +54,7 @@ public static class AppearanceMapping
             StyleAdjustment? change = d.Category switch
             {
                 DifferenceCategory.Boundary when pair is not null => Border(target.Property, pair),
-                DifferenceCategory.Text when pair is not null && !Moved(target.Property, pair.Source.Id, moved) => Text(target.Property, pair),
+                DifferenceCategory.Text when pair is not null && !multiline.Contains(target.SemanticId) && !Moved(target.Property, pair.Source.Id, moved) => Text(target.Property, pair),
                 DifferenceCategory.MissingRegion => new StyleAdjustment { EmitGeneric = true },
                 DifferenceCategory.UnexpectedRegion when Removable(target.SemanticId, d.Region, containers, evaluation.Matching) => new StyleAdjustment { Hidden = true },
                 _ => null,
@@ -83,7 +86,11 @@ public static class AppearanceMapping
         Box s = pair.Source.Bounds, r = pair.Render.Bounds;
         StyleAdjustment change = property switch
         {
-            "font-size" when r.Height > 0 => new StyleAdjustment { FontScale = s.Height / (double)r.Height },
+            // The width ratio: across a whole line it resolves the size far finer than a glyph's 10 to 20 rows of height. Only for
+            // ink taller and wider (or shorter and narrower) together: a line wider at the same height is spaced or placed
+            // differently, not set at another size.
+            "font-size" when r.Width > 0 && s.Height != r.Height && Math.Sign(s.Height - r.Height) == Math.Sign(s.Width - r.Width)
+                => new StyleAdjustment { FontScale = s.Width / (double)r.Width },
             "line-height" => new StyleAdjustment { LineHeight = -2.0 * (r.Y - s.Y) },
             "text-align" => new StyleAdjustment { TextIndent = -(r.X - s.X) },
             _ => StyleAdjustment.None,

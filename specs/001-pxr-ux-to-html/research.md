@@ -434,6 +434,13 @@ PXR-derived CSS. Source viewport determines the "home" breakpoint; behaviour bel
 and validated at configured extra breakpoints (FR-163) only for overflow/overlap regressions, not for
 pixel fidelity (no source exists there).
 
+**Revision (2026-10-13)**: the synthesised overrides apply below the stacking breakpoint (`stack-below`), not below the
+home breakpoint. Down to the stacking breakpoint the exact source layout stands, and a window narrower than the source
+scrolls, as the source page would. Releasing rows already below the home breakpoint reflowed a desktop page at a laptop's
+width (desktop-1920 at 1366 px) inside containers that keep their source widths, and its rows' text ran together. Below the
+stacking breakpoint each row wraps and its columns take the whole width, written in `uxc.css` itself (the row's `> *` rule
+overrides Bootstrap's `col-12`, and a page opened from `file://` does not load Bootstrap).
+
 **Rationale**: Spec assumption "one screenshot = one viewport"; constitution § Responsive Design.
 
 **Alternatives considered**: CSS-grid-only output without Bootstrap (violates FR-140 default).

@@ -220,6 +220,12 @@ public sealed class CssGenerator
                 rules.AddRange(Rules(target));
             }
 
+            // No list markers from the browser: a list's bullets or numbers in the source are elements of their own, generated as
+            // such, and Bootstrap's list-unstyled, pagination, breadcrumb and nav classes only reset the markers they would draw.
+            // Said here too, the page shows none where Bootstrap is not loaded (opened from file://, which refuses its SRI-pinned
+            // stylesheet). Only list-style: the selector outranks the elements' own rules, which set everything else.
+            rules.Add(new CssRule("body.uxc-page ul", [new("list-style", "none")], Map(page.Id, root.Id)));
+            rules.Add(new CssRule("body.uxc-page ol", [new("list-style", "none")], Map(page.Id, root.Id)));
             return new CssStylesheet(rules);
         }
 
@@ -314,6 +320,7 @@ public sealed class CssGenerator
             {
                 d.Add(new("flex-wrap", "wrap"));
                 d.Add(new("align-items", "flex-start"));
+                d.Add(new("justify-content", "flex-start"));
                 d.Add(new("align-content", "flex-start"));
                 d.Add(new("column-gap", Css.Px(flex.Gaps.Column)));
                 d.Add(new("row-gap", Css.Px(FlowRowGap(flex))));
@@ -380,9 +387,12 @@ public sealed class CssGenerator
                 d.Add(new("--bs-gutter-y", "0"));
                 d.Add(new("flex-wrap", "nowrap"));
                 d.Add(new("align-items", "flex-start"));
+                // The children sit at their measured margins; .navbar's space-between would spread them across the row.
+                d.Add(new("justify-content", "flex-start"));
             }
 
-            Correct(adjust, vom, d);
+            Correct(adjust, vom, d, field: type is ControlType.TextInput or ControlType.PasswordInput or ControlType.NumericInput
+                or ControlType.SearchInput or ControlType.Select);
 
             // Bootstrap overrides (T138; FR-146/147): an element with a Bootstrap component class has every visual group written,
             // measured or neutral; where Bootstrap's own rules are more specific than one class, those groups move to a rule
@@ -472,7 +482,7 @@ public sealed class CssGenerator
         }
 
         // The appearance corrections of an adjustment (T150): border overrides, text scale and shifts, generic re-emission, hiding.
-        private static void Correct(StyleAdjustment adjust, VomElement? vom, List<CssDeclaration> d)
+        private static void Correct(StyleAdjustment adjust, VomElement? vom, List<CssDeclaration> d, bool field = false)
         {
             void Set(string property, string value)
             {
@@ -517,7 +527,17 @@ public sealed class CssGenerator
                 Set("font-size", Css.Px(Math.Max(1, size * adjust.FontScale)));
             }
 
-            if (adjust.LineHeight != 0 && Px(d, "line-height") is double line)
+            if (adjust.LineHeight != 0 && field)
+            {
+                // A field (an <input>, a <select>) centres its text in its content box whatever its line-height, so the text
+                // moves by padding: extra bottom padding lifts it by half, extra top padding lowers it. A line-height change of
+                // −2k (lift by k) becomes 2k of bottom padding.
+                double[] padding = Paddings(d);
+                double lift = -adjust.LineHeight / 2;
+                padding[lift > 0 ? 2 : 0] += 2 * Math.Abs(lift);
+                Set("padding", Css.Box(padding[0], padding[1], padding[2], padding[3]));
+            }
+            else if (adjust.LineHeight != 0 && Px(d, "line-height") is double line)
             {
                 Set("line-height", Css.Px(Math.Max(1, line + adjust.LineHeight)));
             }
@@ -534,6 +554,20 @@ public sealed class CssGenerator
         }
 
         // A declared length in px, or null when absent or not a plain length.
+        // The element's padding as [top, right, bottom, left] px, from its last padding declaration (CSS shorthand of one to four px values).
+        private static double[] Paddings(List<CssDeclaration> d)
+        {
+            string[] parts = (d.LastOrDefault(x => x.Property == "padding")?.Value ?? "0").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            double[] v = [.. parts.Select(p => p == "0" ? 0 : double.TryParse(p.EndsWith("px", StringComparison.Ordinal) ? p[..^2] : p, NumberStyles.Float, CultureInfo.InvariantCulture, out double x) ? x : 0)];
+            return v.Length switch
+            {
+                1 => [v[0], v[0], v[0], v[0]],
+                2 => [v[0], v[1], v[0], v[1]],
+                3 => [v[0], v[1], v[2], v[1]],
+                _ => [v[0], v[1], v[2], v[3]],
+            };
+        }
+
         private static double? Px(List<CssDeclaration> d, string property)
         {
             string? value = d.LastOrDefault(x => x.Property == property)?.Value;
@@ -860,8 +894,12 @@ public sealed class CssGenerator
                     ? $"linear-gradient({Css.Number(gradient.Angle)}deg, {stops})"
                     : $"radial-gradient(ellipse farthest-corner at center, {stops})"));
             }
-            else if (vom.Fill is Color fill)
+            else if (vom.Fill is Color fill && vom.PrimitiveType != PrimitiveType.TextRegion
+                && !(vom.BoundaryKind == Uxc.Primitives.BoundaryKind.Latent && vom.PrimitiveType == PrimitiveType.CompositeRegion))
             {
+                // A text region's fill is its ink, not a surface: painted as a background it hid the text under a bar. An
+                // inferred group draws nothing (its fill is only what shows through it): painted, it covered the hairline
+                // gaps between the table rows it grouped.
                 d.Add(new("background-color", Css.Colour(fill)));
             }
 
@@ -1077,7 +1115,12 @@ public sealed class CssGenerator
                 double[] steps = [.. lines.Zip(lines.Skip(1), (a, b) => (double)(b.Bounds.Y - a.Bounds.Y)).Where(p => p > 0).Order()];
                 double pitch = steps.Length > 0 ? steps[steps.Length / 2] : box.Height - border.Top - border.Bottom;
                 double top = Math.Max(0, first.Bounds.Y - box.Y - border.Top - ((pitch - first.Bounds.Height) / 2));
-                d.Add(new("padding", Css.Box(top, 0, 0, Math.Max(0, first.Bounds.X - box.X - border.Left))));
+                // The highlight of its selected rows ends where the source's does (short of its scrollbar track): the right
+                // padding stops the options' band there. The band is the widest filled surface inside it at least a row tall.
+                VomElement? band = vom is null ? null : Descendants(vom).Where(e => e.PrimitiveType is PrimitiveType.Rectangle or PrimitiveType.RoundedRectangle
+                    && e.Fill is not null && e.Bounds.Width >= box.Width / 2 && e.Bounds.Height >= 0.8 * pitch).OrderByDescending(e => e.Bounds.Width).ThenBy(e => e.Id).FirstOrDefault();
+                double right = band is null ? 0 : Math.Max(0, box.Right - border.Right - band.Bounds.Right);
+                d.Add(new("padding", Css.Box(top, right, 0, Math.Max(0, first.Bounds.X - box.X - border.Left))));
                 d.Add(new("line-height", Css.Px(Math.Max(1, pitch))));
                 if (style?.FontFamily is string listFamily && BundledFonts.Table(listFamily, style.FontWeight ?? 400) is FontMetricTable listFace)
                 {
@@ -1091,10 +1134,44 @@ public sealed class CssGenerator
                     && c.Fill is not null && c.Bounds.X >= box.Right - (0.15 * box.Width) && c.Bounds.Width <= 0.1 * box.Width).OrderBy(c => c.Bounds.Y)];
                 if (marks.Length > 0)
                 {
-                    d.Add(new("background-image", string.Join(", ", marks.Select(m => $"linear-gradient({Css.Colour(m.Fill!.Value)}, {Css.Colour(m.Fill!.Value)})"))));
-                    d.Add(new("background-size", string.Join(", ", marks.Select(m => $"{Css.Px(m.Bounds.Width)} {Css.Px(m.Bounds.Height)}"))));
-                    d.Add(new("background-position", string.Join(", ", marks.Select(m => $"{Css.Px(m.Bounds.X - box.X - border.Left)} {Css.Px(m.Bounds.Y - box.Y - border.Top)}"))));
+                    List<(string Image, double Width, double Height, double X, double Y)> layers = [];
+                    for (int i = 0; i < marks.Length; i++)
+                    {
+                        VomElement m = marks[i];
+                        string ink = Css.Colour(m.Fill!.Value);
+                        double x = m.Bounds.X - box.X - border.Left, y = m.Bounds.Y - box.Y - border.Top, w = m.Bounds.Width, h = m.Bounds.Height;
+                        bool small = h <= box.Height / 4.0;
+                        bool up = i == 0 && small && m.Bounds.Y - box.Y < box.Height / 4.0;
+                        bool down = i == marks.Length - 1 && small && box.Bottom - m.Bounds.Bottom < box.Height / 4.0 && !up;
+                        if (up || down)
+                        {
+                            // A scroll arrow: a triangle filling its box, its point at the middle of the top (up) or bottom (down).
+                            // Each half is coloured up to its diagonal from the point to the outer corner; the halves are whole
+                            // pixels wide and share the middle column, which two half-pixel edges would leave as a faint seam.
+                            string vertical = up ? "top" : "bottom";
+                            double half = Math.Ceiling(w / 2), start = Math.Floor(w / 2);
+                            layers.Add(($"linear-gradient(to {vertical} left, {ink} 50%, transparent 50%)", half, h, x, y));
+                            layers.Add(($"linear-gradient(to {vertical} right, {ink} 50%, transparent 50%)", w - start, h, x + start, y));
+                        }
+                        else
+                        {
+                            layers.Add(($"linear-gradient({ink}, {ink})", w, h, x, y));   // the thumb, or a mark of another shape
+                        }
+                    }
+
+                    if (sc?.Track is ScrollTrack track)
+                    {
+                        // The track the marks sit on, painted beneath them (the last layer is the bottom one).
+                        string trackColour = Css.Colour(track.Color);
+                        layers.Add(($"linear-gradient({trackColour}, {trackColour})", track.Bounds.Width, track.Bounds.Height,
+                            track.Bounds.X - box.X - border.Left, track.Bounds.Y - box.Y - border.Top));
+                    }
+
+                    d.Add(new("background-image", string.Join(", ", layers.Select(l => l.Image))));
+                    d.Add(new("background-size", string.Join(", ", layers.Select(l => $"{Css.Px(l.Width)} {Css.Px(l.Height)}"))));
+                    d.Add(new("background-position", string.Join(", ", layers.Select(l => $"{Css.Px(l.X)} {Css.Px(l.Y)}"))));
                     d.Add(new("background-repeat", "no-repeat"));
+                    d.Add(new("scrollbar-width", "none"));   // the source's scrollbar is drawn: the browser's own would be a second
                 }
 
                 return;
@@ -1102,7 +1179,9 @@ public sealed class CssGenerator
 
             if (control == Control.Field)
             {
-                d.Add(new("padding", Css.Box(0, 0, 0, Math.Max(0, first.Bounds.X - box.X - border.Left))));
+                // The value's text origin where verification measured it (its ink less the face's side bearing), else its ink.
+                double origin = style?.OriginX is double measured ? Math.Round(measured) : first.Bounds.X;
+                d.Add(new("padding", Css.Box(0, 0, 0, Math.Max(0, origin - box.X - border.Left))));
                 if (sc!.Type == ControlType.Select && vom is not null && Chevron(vom) is VomElement chevron)
                 {
                     // Bootstrap's form-select draws its chevron as a 16×16 viewBox image whose stroke spans x 2–14 and
@@ -1121,6 +1200,10 @@ public sealed class CssGenerator
             d.Add(new("line-height", Css.Px(Math.Max(1, box.Height - border.Top - border.Bottom))));
             d.Add(new("white-space", "nowrap"));
         }
+
+        // Every element inside vom, depth first.
+        private IEnumerable<VomElement> Descendants(VomElement vom) =>
+            vom.ChildIds.Select(c => _in.Vom[c]).SelectMany(c => (IEnumerable<VomElement>)[c, .. Descendants(c)]);
 
         private enum Control
         {

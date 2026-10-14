@@ -9,7 +9,7 @@ using Uxc.Testing;
 
 namespace Uxc.Golden.Tests;
 
-// US2 acceptance (tasks.md T082; spec US2 scenarios 1–7): the real `uxc compile` on the controls-gallery golden (T080) and
+// US2 acceptance (tasks.md T082; spec US2 scenarios 1–7): the real `uxc generate` on the controls-gallery golden (T080) and
 // on the curated projectmock, read back from the published output only (contracts/cli.md §9). Each scenario is asserted on
 // the expected.json item that embodies it; boxes match at IoU ≥ 0.7 (T047).
 //
@@ -48,7 +48,7 @@ public sealed class US2_ControlRecognitionTests
     {
         string output = Path.Combine(RunRoot.Value, Path.GetFileName(g) + "-" + Guid.NewGuid().ToString("N"));
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", Path.Combine(g, input), "--out", output, "--json"], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(g, input), "--out", output, "--json"], stdout, stderr);
         return new Compilation(exit, stderr.ToString(), output, GoldenExpectation.Load(g));
     })).Value;
 

@@ -25,7 +25,7 @@ public sealed partial class SecurityTests
     {
         string output = Path.Combine(Path.GetTempPath(), "uxc-security-" + Guid.NewGuid().ToString("N"));
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", Path.Combine(Golden, "mockup.png"), "--out", output, "--no-validate", .. extra], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(Golden, "mockup.png"), "--out", output, "--no-validate", .. extra], stdout, stderr);
         string html = File.Exists(Path.Combine(output, "index.html")) ? await File.ReadAllTextAsync(Path.Combine(output, "index.html")) : string.Empty;
         return (exit, html, stderr.ToString());
     }

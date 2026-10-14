@@ -78,7 +78,7 @@ exclude them from a rule entirely.
    `rules/`.
 2. **Validate:** `uxc rules validate my-rules/` checks the schema plus what the schema cannot: `0 < probable < confirmed ≤ 1`,
    non-negative weights, and every feature name registered.
-3. **Load it:** `uxc compile mock.png --out out --rules my-rules/`. Directories load in order: built-in `rules/` first,
+3. **Load it:** `uxc generate mock.png --out out --rules my-rules/`. Directories load in order: built-in `rules/` first,
    then each `--rules` in the order given. A later file with the same `id` replaces the earlier one, with a warning.
    `uxc rules list --rules my-rules/` shows the effective set. The set's digest is recorded in the run manifest, so a rule
    change shows up as environment drift in `uxc validate`.

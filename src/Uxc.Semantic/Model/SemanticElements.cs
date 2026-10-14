@@ -68,6 +68,12 @@ public sealed record SemanticControl
     /// </summary>
     public MaskedValue? Mask { get; init; }
 
+    /// <summary>
+    /// For a list box drawing a scrollbar: its track, a column of one colour at the inner right edge, too close to the list's
+    /// fill to be a region of its own. Generation paints it under the scrollbar's marks.
+    /// </summary>
+    public ScrollTrack? Track { get; init; }
+
     /// <summary>How sure the classification is.</summary>
     public required Confidence Confidence { get; init; }
 
@@ -81,6 +87,11 @@ public sealed record SemanticControl
 /// <param name="Ink">The characters' colour.</param>
 /// <param name="Pitch">The mean distance between neighbouring characters' centres, device px.</param>
 public sealed record MaskedValue(int Count, Box Extent, Color Ink, double Pitch);
+
+/// <summary>A list box's scrollbar track as drawn.</summary>
+/// <param name="Bounds">The track's box, device px.</param>
+/// <param name="Color">Its colour.</param>
+public sealed record ScrollTrack(Box Bounds, Color Color);
 
 /// <summary>A recognised container (data-model §8, <c>SemanticContainer</c>).</summary>
 public sealed record SemanticContainer
@@ -326,6 +337,12 @@ public sealed record TextStyle
 
     /// <summary>Letter spacing in px.</summary>
     public double? LetterSpacing { get; init; }
+
+    /// <summary>
+    /// Where the text's origin lies (source px): its ink's start less its face's side bearing there, from the font verification.
+    /// A field's value is inset to it. Null when unmeasured.
+    /// </summary>
+    public double? OriginX { get; init; }
 
     /// <summary>Text colour.</summary>
     public Color? Color { get; init; }

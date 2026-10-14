@@ -95,22 +95,28 @@ public sealed record LedgerPayload(IReadOnlyList<LedgerRegion> Regions, LedgerCo
 }
 
 /// <summary>
-/// One generated element's trace (contracts/run-artifacts.md §2, <c>source-map.json</c>; SC-025): its node path in
-/// <c>index.html</c>, its CSS class, and the semantic element, VOM element and source regions it comes from.
+/// One element of <c>index.html</c> (contracts/run-artifacts.md §2, <c>source-map.json</c>; SC-025): its id, tag, node path,
+/// CSS selector and classes, and, when it renders a semantic element, that element, its VOM element and source regions.
 /// </summary>
 /// <param name="Node">The node path, for example <c>/html/body/main[1]/div[1]/label[2]</c> (1-based among same-name siblings).</param>
-/// <param name="Selector">The element's per-element class selector in <c>styles/uxc.css</c>, if it has one.</param>
-/// <param name="SemanticId">The semantic element.</param>
-/// <param name="VomId">The VOM element.</param>
-/// <param name="RegionIds">The <c>px:</c> regions finally accounted to the semantic element in the ledger, in id order.</param>
+/// <param name="Id">The element's <c>id</c> (every body element has one).</param>
+/// <param name="Tag">The element name, for example <c>input</c>.</param>
+/// <param name="Selector">The selector that styles or addresses it: its per-element class (<c>.uxc-textinput-3</c>), else its id (<c>#sem-00036-div-1</c>).</param>
+/// <param name="Classes">All its classes, in document order (Bootstrap's, the per-element class, shared pattern classes).</param>
+/// <param name="RegionIds">The <c>px:</c> regions finally accounted to the semantic element in the ledger, in id order (none for an element that renders none).</param>
+/// <param name="SemanticId">The semantic element it renders, if any (none for a layout wrapper or an option).</param>
+/// <param name="VomId">The VOM element, if any (none for a row derived from layout alone).</param>
 public sealed record SourceMapEntry(
     string Node,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Selector,
-    ElementId SemanticId,
-    ElementId VomId,
-    IReadOnlyList<ElementId> RegionIds);
+    string Id,
+    string Tag,
+    string Selector,
+    IReadOnlyList<string> Classes,
+    IReadOnlyList<ElementId> RegionIds,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ElementId? SemanticId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ElementId? VomId = null);
 
-/// <summary>The payload of <c>source-map.json</c>: <c>{ entries }</c>, in document order.</summary>
+/// <summary>The payload of <c>source-map.json</c>: <c>{ entries }</c>, one per body element (the body included), in document order.</summary>
 public sealed record SourceMapPayload(IReadOnlyList<SourceMapEntry> Entries);
 
 /// <summary>Identifies who wrote an artefact: the envelope fields besides schema and payload.</summary>

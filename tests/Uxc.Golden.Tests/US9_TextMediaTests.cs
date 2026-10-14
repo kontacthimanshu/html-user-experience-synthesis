@@ -10,7 +10,7 @@ using Uxc.Testing;
 namespace Uxc.Golden.Tests;
 
 // US9 acceptance (tasks.md T155; spec US9 scenarios 1–6 and the edge cases "OCR cannot confidently identify text" and
-// "exact font unavailable"): the real `uxc compile` on the goldens typography and mixed-media-card (T154), read back from the
+// "exact font unavailable"): the real `uxc generate` on the goldens typography and mixed-media-card (T154), read back from the
 // published output only (contracts/cli.md §9). Boxes match at IoU ≥ 0.7 (T047).
 //
 // Written first, per the tasks.md conventions: font matching, media sub-classification and icon substitution arrive with
@@ -54,7 +54,7 @@ public sealed class US9_TextMediaTests
         {
             string output = Path.Combine(RunRoot.Value, Path.GetFileName(golden) + "-" + Guid.NewGuid().ToString("N"));
             StringWriter stdout = new(), stderr = new();
-            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", Path.Combine(golden, "mockup.png"), "--out", output, .. options], stdout, stderr);
+            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(golden, "mockup.png"), "--out", output, .. options], stdout, stderr);
             return new Compilation(exit, stdout.ToString(), stderr.ToString(), output, GoldenExpectation.Load(golden));
         })).Value;
         Assert.True(c.Exit is 0 or 1, c.ToString());

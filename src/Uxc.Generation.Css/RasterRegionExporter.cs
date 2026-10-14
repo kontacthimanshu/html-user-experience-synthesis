@@ -149,7 +149,7 @@ public sealed class RasterRegionExporter
     }
 
     /// <summary>
-    /// The export of crops made by an earlier run (their PNG bytes as written), rebuilt without pixels for <c>uxc generate</c>
+    /// The export of crops made by an earlier run (their PNG bytes as written), rebuilt without pixels for <c>uxc regenerate</c>
     /// (tasks.md T198; FR-122): the same CSS rules and raster-fallback ratio, for the generated elements of the regenerated page.
     /// </summary>
     public static RasterExport Restore(IReadOnlyList<RasterAsset> assets, IReadOnlySet<ElementId> covered, SemanticUiModel model, Uxc.Vom.Vom vom, IReadOnlyList<StyleTarget> targets)

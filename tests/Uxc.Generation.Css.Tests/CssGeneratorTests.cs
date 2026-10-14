@@ -314,7 +314,7 @@ public sealed partial class CssGeneratorTests
     }
 
     [Fact]
-    public void A_list_box_has_its_row_pitch_and_paints_the_source_scrollbar_arrows()
+    public void A_list_box_has_its_row_pitch_and_paints_the_source_scrollbar_arrows_and_track()
     {
         // T092: projectmock's list box, 4 rows 33 px apart, with end arrows and no thumb; the pinned renderer hides native
         // scrollbars, so the arrows are painted where the source has them. Its selector matches Bootstrap's
@@ -326,9 +326,29 @@ public sealed partial class CssGeneratorTests
         Dictionary<string, string> d = rule.Declarations.ToDictionary(x => x.Property, x => x.Value);
 
         Assert.InRange(double.Parse(d["line-height"].TrimEnd('p', 'x'), System.Globalization.CultureInfo.InvariantCulture), 30, 36);
-        Assert.Equal(2, Regex.Matches(d["background-image"], "linear-gradient").Count);
         Assert.Equal("no-repeat", d["background-repeat"]);
-        Assert.Equal(2, d["background-position"].Split(", ").Length);
+        Assert.Equal("none", d["scrollbar-width"]);   // the source's scrollbar is painted: the browser's own would be a second
+
+        // Five layers: each 15 × 12 arrow as two 8 px halves sharing its middle column, each half coloured to its diagonal from
+        // the point (the middle of the top for the up arrow at the top, of the bottom for the down arrow), then the track.
+        string[] layers = [.. Regex.Matches(d["background-image"], @"linear-gradient\([^()]*\)").Select(m => m.Value)];
+        string[] sizes = d["background-size"].Split(", "), positions = d["background-position"].Split(", ");
+        Assert.Equal(5, layers.Length);
+        Assert.Equal((5, 5), (sizes.Length, positions.Length));
+        Assert.StartsWith("linear-gradient(to top left, ", layers[0], StringComparison.Ordinal);
+        Assert.StartsWith("linear-gradient(to top right, ", layers[1], StringComparison.Ordinal);
+        Assert.StartsWith("linear-gradient(to bottom left, ", layers[2], StringComparison.Ordinal);
+        Assert.StartsWith("linear-gradient(to bottom right, ", layers[3], StringComparison.Ordinal);
+        Assert.All(layers.Take(4), l => Assert.EndsWith(" 50%, transparent 50%)", l, StringComparison.Ordinal));
+        Assert.All(sizes.Take(4), size => Assert.Equal($"{Css.Px(8)} {Css.Px(12)}", size));
+        // The arrows at (522, 521) and (522, 659) in the 3 px bordered list at (10, 512): 509 and 516 px in, 6 and 144 px down.
+        Assert.Equal([$"{Css.Px(509)} {Css.Px(6)}", $"{Css.Px(516)} {Css.Px(6)}", $"{Css.Px(509)} {Css.Px(144)}", $"{Css.Px(516)} {Css.Px(144)}"], positions.Take(4));
+
+        // The track, the last (bottom) layer: projectmock's #FCFCFC column, 23 px wide down the whole inner height.
+        Assert.Equal(new ScrollTrack(new Box(518, 515, 23, 161), new Uxc.Core.Colors.Color(0xFC, 0xFC, 0xFC)), list.Track);
+        Assert.Equal("linear-gradient(#FCFCFC, #FCFCFC)", layers[4]);
+        Assert.Equal($"{Css.Px(23)} {Css.Px(161)}", sizes[4]);
+        Assert.Equal($"{Css.Px(505)} {Css.Px(0)}", positions[4]);
     }
 
     [Fact]

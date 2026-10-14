@@ -97,6 +97,7 @@ public sealed class SemanticModelBuilder
         Dictionary<ElementId, Kind> kinds = Classify(vom, inputs.Scoring);
         Dictionary<ElementId, ElementId> owner = TextOwners(vom, kinds);
         Dictionary<ElementId, MaskedValue> masks = Masks(vom, kinds, inputs.Context, owner);
+        Dictionary<ElementId, ScrollTrack> tracks = Tracks(vom, kinds, inputs.Context);
 
         // Which semantic elements exist: every VOM element except text lines owned by a specialised control.
         Dictionary<ElementId, ElementId> semOf = vom.Elements.Where(e => !owner.ContainsKey(e.Id)).ToDictionary(e => e.Id, e => Sem(e.Id));
@@ -185,6 +186,7 @@ public sealed class SemanticModelBuilder
                     State = state,
                     Variant = kind.Control is null ? null : StateMapping.Variant(inputs.States?[e.Id] ?? []),
                     Mask = masks.GetValueOrDefault(e.Id),
+                    Track = tracks.GetValueOrDefault(e.Id),
                     Confidence = kind.Confidence,
                 });
                 texts.AddRange(Contents(sem, lines, inputs, pageFamily));
@@ -567,6 +569,17 @@ public sealed class SemanticModelBuilder
             }
         }
 
+        // A list box's contents are all its own: every row is one of its options, whatever its own reading (a row outside the
+        // highlight read as a paragraph by itself), and the highlight band and scrollbar marks are its drawing. Left apart,
+        // its unselected rows became paragraphs, and they, the band and the arrows were drawn again over the generated list.
+        foreach (VomElement box in vom.Elements.Where(e => kinds[e.Id].Control is ControlType.ListBox).OrderBy(e => e.Id))
+        {
+            foreach (VomElement inside in Descendants(vom, box).Where(d => !owner.ContainsKey(d.Id)))
+            {
+                owner[inside.Id] = box.Id;
+            }
+        }
+
         // Anything drawn inside a text line (the specks of a period split by sub-pixel rendering) is part of that text.
         foreach (VomElement e in vom.Elements.Where(e => !owner.ContainsKey(e.Id)))
         {
@@ -609,6 +622,28 @@ public sealed class SemanticModelBuilder
         }
 
         return masks;
+    }
+
+    // Each list box's scrollbar track, when it draws a scrollbar (marks at its right edge, as the CSS paints them): ScrollTracks.
+    private static Dictionary<ElementId, ScrollTrack> Tracks(Uxc.Vom.Vom vom, Dictionary<ElementId, Kind> kinds, InferenceContext context)
+    {
+        Dictionary<ElementId, ScrollTrack> tracks = [];
+        if (context.Pixels is not Cssimg.Core.Pixels.PixelMatrix m)
+        {
+            return tracks;
+        }
+
+        foreach (VomElement box in vom.Elements.Where(e => kinds[e.Id].Control is ControlType.ListBox && e.Fill is not null))
+        {
+            Box[] marks = [.. Descendants(vom, box).Where(c => c.PrimitiveType != PrimitiveType.TextRegion && c.Fill is not null
+                && c.Bounds.X >= box.Bounds.Right - (0.15 * box.Bounds.Width) && c.Bounds.Width <= 0.1 * box.Bounds.Width).Select(c => c.Bounds)];
+            if (ScrollTracks.Read(m, box.Bounds, box.Border?.Widths ?? default, box.Fill!.Value, marks) is ScrollTrack track)
+            {
+                tracks[box.Id] = track;
+            }
+        }
+
+        return tracks;
     }
 
     private static IEnumerable<VomElement> Descendants(Uxc.Vom.Vom vom, VomElement e) =>

@@ -9,7 +9,7 @@ using Uxc.Testing;
 
 namespace Uxc.Golden.Tests;
 
-// Acceptance tests for spec US12 "Explain Every Semantic Inference" (tasks.md T169), scenarios 1–4: the real `uxc compile` and
+// Acceptance tests for spec US12 "Explain Every Semantic Inference" (tasks.md T169), scenarios 1–4: the real `uxc generate` and
 // `uxc explain` on the login-basic golden (scenario 2 on unknown-widget, whose controls stay ambiguous), read back from the output.
 //
 //   1. A recognised control (the email field) is explained with its candidate type, score and state, evidence and
@@ -68,7 +68,7 @@ public sealed class US12_ExplainabilityTests
         {
             string output = Path.Combine(Root.Value, key + "-" + Guid.NewGuid().ToString("N"));
             StringWriter stdout = new(), stderr = new();
-            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", Path.Combine(golden, "mockup.png"), "--out", output, "--no-validate", .. options], stdout, stderr);
+            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(golden, "mockup.png"), "--out", output, "--no-validate", .. options], stdout, stderr);
             return new Run(exit, stdout.ToString(), stderr.ToString(), output);
         })).Value;
         Assert.True(r.Exit is 0 or 1, r.ToString());

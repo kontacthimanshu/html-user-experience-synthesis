@@ -18,7 +18,7 @@ namespace Uxc.Golden.Tests;
 //  - with --ocr none, the report warns "text not recognised" and the raster-fallback ratio includes the text area;
 //  - a missing traineddata file with the default engine exits 5 and names tools/fetch-tessdata.ps1.
 //
-// Written first (tasks.md conventions): Story=US1, failing until T078 implements `uxc compile` (and T067 the recogniser).
+// Written first (tasks.md conventions): Story=US1, failing until T078 implements `uxc generate` (and T067 the recogniser).
 // The raster-fallback ratio is read from the compile command's --json data as `rasterFallbackAreaRatio` (data-model §11).
 [Trait("Story", "US1")]
 public sealed partial class US1_TextTests
@@ -47,7 +47,7 @@ public sealed partial class US1_TextTests
     {
         string output = Path.Combine(RunRoot.Value, n);
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", Mockup, "--out", output, "--json", .. options], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Mockup, "--out", output, "--json", .. options], stdout, stderr);
         return new Run(exit, stdout.ToString(), stderr.ToString(), output);
     })).Value;
 
@@ -174,7 +174,7 @@ public sealed partial class US1_TextTests
         """;
 }
 
-// Guards the setup of US1_TextTests independently of `uxc compile`: the missing-traineddata configuration is itself valid,
+// Guards the setup of US1_TextTests independently of `uxc generate`: the missing-traineddata configuration is itself valid,
 // so when compile exists its exit 5 can only come from the missing file, never from a refused configuration (exit 4).
 public sealed class US1_TextSetupTests
 {

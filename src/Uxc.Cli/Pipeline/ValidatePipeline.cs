@@ -98,7 +98,7 @@ public sealed class ValidatePipeline
             if (!File.Exists(required))
             {
                 throw new UxcRefusal(ExitCode.InvalidRequest, $"{run} has no {Path.GetRelativePath(run, required)}",
-                    "the output directory of a `uxc compile` run", "pass the --out directory of a compile");
+                    "the output directory of a `uxc generate` run", "pass the --out directory of a `uxc generate` run");
             }
         }
 
@@ -111,7 +111,7 @@ public sealed class ValidatePipeline
         {
             throw new UxcRefusal(ExitCode.InvalidRequest,
                 "the environment drifted since the run: " + string.Join("; ", drift.Select(d => $"{d.Item} recorded {d.Recorded}, now {d.Current}")),
-                "the versions recorded in run-manifest.json", "re-run `uxc compile`, or pass --accept-drift to validate anyway and record the drift");
+                "the versions recorded in run-manifest.json", "re-run `uxc generate`, or pass --accept-drift to validate anyway and record the drift");
         }
 
         // The run's analysis, as published: the source pixels, the VOM (with its inferred elements) and the model.
@@ -203,7 +203,12 @@ public sealed class ValidatePipeline
             }
 
             ValidationReportArtifact.WriteFile(artifacts, header, report);
-            Write(Path.Combine(artifacts, "render"), "source", best.Output.Render);
+            Write(Path.Combine(artifacts, "render"), CompilePipeline.RenderName, best.Output.Render);
+            foreach (string stale in new[] { "source.png", "source.pxr" })   // the render's name before it was renamed
+            {
+                File.Delete(Path.Combine(artifacts, "render", stale));
+            }
+
             foreach ((string name, PageRender render) in breakpointRenders)
             {
                 Write(Path.Combine(artifacts, "render"), name, render);
@@ -219,6 +224,7 @@ public sealed class ValidatePipeline
                 Stages = [.. manifest.Payload.Stages, new StageRecord { Name = "validate", DurationMs = clock.ElapsedMilliseconds, Artefacts = ["artifacts/validation-report.json", CompilePipeline.RenderPxrPath] }],
             };
             File.WriteAllBytes(Path.Combine(artifacts, "run-manifest.json"), CanonicalJson.SerializeToUtf8Bytes(manifest with { Payload = updated }));
+            Reports.ReportPages.Write(run);   // the pages of the report and manifest validation rewrote
 
             return new ValidateResult(run, report.Passed, report, drift, stop, corrected);
         }

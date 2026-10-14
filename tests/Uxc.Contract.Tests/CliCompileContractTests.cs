@@ -7,11 +7,11 @@ using Uxc.Testing;
 
 namespace Uxc.Contract.Tests;
 
-// `uxc compile` against contracts/cli.md §1 and run-artifacts.md §4 (tasks.md T059). The option table and the NOT VALIDATED
+// `uxc generate` against contracts/cli.md §1 and run-artifacts.md §4 (tasks.md T059). The option table and the NOT VALIDATED
 // text are read from the contract itself, so the tests follow the document rather than a copy of it.
 //
 // Option parsing passes today. The behaviour tests run the real command and are written first (tasks.md conventions):
-// they carry Story=US1 and fail until T078 implements `uxc compile`; run the rest with --filter "Story!=US1".
+// they carry Story=US1 and fail until T078 implements `uxc generate`; run the rest with --filter "Story!=US1".
 public sealed partial class CliCompileContractTests : IDisposable
 {
     private static readonly string CliContract = File.ReadAllText(Path.Combine(TestPaths.RepositoryRoot, "specs", "001-pxr-ux-to-html", "contracts", "cli.md"));
@@ -24,14 +24,14 @@ public sealed partial class CliCompileContractTests : IDisposable
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
-    private static CommandSpec Compile => CommandCatalog.All.Single(c => c.Name == "compile");
+    private static CommandSpec Compile => CommandCatalog.All.Single(c => c.Name == "generate");
 
-    private static ParsedCommand Parse(params string[] args) => new CommandParser(CommandCatalog.All).Parse(["compile", .. args]);
+    private static ParsedCommand Parse(params string[] args) => new CommandParser(CommandCatalog.All).Parse(["generate", .. args]);
 
     private static async Task<(int Exit, string Out, string Err)> Run(params string[] args)
     {
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", .. args], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", .. args], stdout, stderr);
         return (exit, stdout.ToString(), stderr.ToString());
     }
 
@@ -42,7 +42,7 @@ public sealed partial class CliCompileContractTests : IDisposable
 
     private static Dictionary<string, string> ContractDefaults()
     {
-        string section = CliContract[CliContract.IndexOf("## 1. `uxc compile`", StringComparison.Ordinal)..CliContract.IndexOf("## 2.", StringComparison.Ordinal)];
+        string section = CliContract[CliContract.IndexOf("## 1. `uxc generate`", StringComparison.Ordinal)..CliContract.IndexOf("## 2.", StringComparison.Ordinal)];
         return OptionRow().Matches(section).ToDictionary(m => m.Groups["name"].Value, m => m.Groups["default"].Value.Replace("`", string.Empty, StringComparison.Ordinal).Trim(), StringComparer.Ordinal);
     }
 
@@ -172,7 +172,7 @@ public sealed partial class CliCompileContractTests : IDisposable
         using JsonDocument doc = JsonDocument.Parse(stdout);   // throws on anything after the one value
         JsonElement o = doc.RootElement;
         Assert.Equal(JsonValueKind.Object, o.ValueKind);
-        Assert.Equal(("compile", exit, exit == 0 ? "accepted" : "notAccepted"), (o.GetProperty("command").GetString(), o.GetProperty("exitCode").GetInt32(), o.GetProperty("status").GetString()));
+        Assert.Equal(("generate", exit, exit == 0 ? "accepted" : "notAccepted"), (o.GetProperty("command").GetString(), o.GetProperty("exitCode").GetInt32(), o.GetProperty("status").GetString()));
         Assert.Equal(JsonValueKind.Object, o.GetProperty("data").ValueKind);
     }
 

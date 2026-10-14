@@ -18,7 +18,7 @@ using Uxc.Semantic.Serialization;
 
 namespace Uxc.Cli.Pipeline;
 
-/// <summary>What <c>uxc generate</c> reads.</summary>
+/// <summary>What <c>uxc regenerate</c> reads.</summary>
 public sealed record GenerateOptions
 {
     /// <summary>The output directory of a compile.</summary>
@@ -34,14 +34,14 @@ public sealed record GenerateOptions
     public UxcConfig Config { get; init; } = UxcConfig.Default;
 }
 
-/// <summary>What <c>uxc generate</c> did.</summary>
+/// <summary>What <c>uxc regenerate</c> did.</summary>
 /// <param name="RunDirectory">The regenerated run.</param>
 /// <param name="Applied">The overrides applied.</param>
 /// <param name="Notes">Overrides not applied (unresolved, or finding nothing of their kind) and crops dropped.</param>
 public sealed record GenerateResult(string RunDirectory, int Applied, IReadOnlyList<string> Notes);
 
 /// <summary>
-/// <c>uxc generate &lt;run-dir&gt; [--overrides] [--interactive]</c> (tasks.md T198; contracts/cli.md §3; FR-122, SC-009): regenerates
+/// <c>uxc regenerate &lt;run-dir&gt; [--overrides] [--interactive]</c> (tasks.md T198; contracts/cli.md §3; FR-122, SC-009): regenerates
 /// a compile's HTML and CSS from its serialized Semantic UI Model, with reviewer overrides applied, without reading any pixel.
 /// </summary>
 /// <remarks>
@@ -80,7 +80,7 @@ public sealed class GeneratePipeline
             if (!File.Exists(Path.Combine(run, required)))
             {
                 throw new UxcRefusal(ExitCode.InvalidRequest, $"{run} has no {required}",
-                    "the output directory of a `uxc compile` run (with artifacts/generation-inputs.json)", "pass the --out directory of a compile, re-compiling it if it predates uxc generate");
+                    "the output directory of a `uxc generate` run (with artifacts/generation-inputs.json)", "pass the --out directory of a `uxc generate` run, generating it again if it predates uxc regenerate");
             }
         }
 
@@ -129,6 +129,8 @@ public sealed class GeneratePipeline
             Interactive = interactive,
             Title = mapped.Title,
         }, mapped.Body);
+        AccessibilityInputs a11y = new(model, mapped.Elements.GroupBy(e => e.ClassName).ToDictionary(g => g.Key, g => g.First().SemanticId, StringComparer.Ordinal), StyleNames.IdOf);
+        document = AriaRelations.Apply(ElementIds.Assign(document, a11y.ElementOfClass, StyleNames.IdOf), a11y);   // an id on every body element, then ARIA names and relations
         bool minify = !File.ReadAllText(Path.Combine(run, "styles", "uxc.css")).Contains("/*", StringComparison.Ordinal);
         string css = StylesheetBuilder.Css(config, model, vom, mapped.Elements, raster, inputs.Text(), adjustments: null, minify);
         SourceMapPayload map = SourceMapBuilder.Build(document, [.. mapped.Elements.Select(e => (e.SemanticId, e.ClassName))], model, Regions(artifacts));
@@ -173,6 +175,7 @@ public sealed class GeneratePipeline
             }
         }
 
+        Reports.ReportPages.Write(run);   // the pages of the artifacts generation rewrote
         return new GenerateResult(run, applied, notes);
     }
 
@@ -262,7 +265,12 @@ public sealed class GeneratePipeline
         using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
         foreach (JsonElement entry in doc.RootElement.GetProperty("payload").GetProperty("entries").EnumerateArray())
         {
-            ElementId id = ElementId.Parse(entry.GetProperty("semanticId").GetString()!);
+            if (!entry.TryGetProperty("semanticId", out JsonElement semantic))
+            {
+                continue;   // a layout wrapper or an option: no semantic element
+            }
+
+            ElementId id = ElementId.Parse(semantic.GetString()!);
             regions.TryAdd(id, [.. entry.GetProperty("regionIds").EnumerateArray().Select(r => ElementId.Parse(r.GetString()!))]);
         }
 

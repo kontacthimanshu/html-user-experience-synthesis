@@ -52,7 +52,7 @@ public sealed class InkMask
     }
 
     /// <summary>
-    /// A mask of no coverage over <paramref name="bounds"/>: for a line restored without its pixels (<c>uxc generate</c>, T198),
+    /// A mask of no coverage over <paramref name="bounds"/>: for a line restored without its pixels (<c>uxc regenerate</c>, T198),
     /// whose generation reads its measurements, never its mask.
     /// </summary>
     public static InkMask Blank(Box bounds) => new(bounds, new byte[Math.Max(0, bounds.Width) * Math.Max(0, bounds.Height)]);
@@ -118,7 +118,7 @@ public sealed class TextLayout
         _byId = lines.ToDictionary(l => l.ElementId);
     }
 
-    /// <summary>A layout of <paramref name="lines"/> restored from a run's artefacts (<c>uxc generate</c>, T198), in element id order.</summary>
+    /// <summary>A layout of <paramref name="lines"/> restored from a run's artefacts (<c>uxc regenerate</c>, T198), in element id order.</summary>
     public static TextLayout Restore(IEnumerable<TextLineGeometry> lines)
     {
         ArgumentNullException.ThrowIfNull(lines);

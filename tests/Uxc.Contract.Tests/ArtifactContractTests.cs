@@ -163,7 +163,7 @@ public sealed partial class ArtifactContractTests
 
     private static ValidationReport Report() => new()
     {
-        Breakpoint = "source", SourcePxr = "artifacts/source.pxr", RenderPxr = "artifacts/render/source.pxr",
+        Breakpoint = "source", SourcePxr = "artifacts/source.pxr", RenderPxr = "artifacts/render/page-at-source-width.pxr",
         Components = new(0.006, 0.011, 0.008, 0.004, 0.021, 0, 0.002), Weights = new(0.30, 0.15, 0.15, 0.10, 0.10, 0.15, 0.05),
         Error = 0.0069, VisualSimilarity = 0.9931, Threshold = 0.99, Passed = false, Validated = true,
         HardGateFailures = [new(new(IdStage.Vom, 7), Uxc.Primitives.Shapes.PrimitiveType.IconRegion, new Box(40, 12, 16, 16))],

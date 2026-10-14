@@ -34,7 +34,7 @@ public sealed class CliAppTests
         return new(exit, stdout.ToString(), stderr.ToString());
     }
 
-    private static readonly string[] Generate = ["generate", "run"];
+    private static readonly string[] Generate = ["regenerate", "run"];
 
     private static Handler Throws(Exception e) => new(_ => throw e);
 
@@ -92,17 +92,17 @@ public sealed class CliAppTests
         Run r = await Default("validate", Path.Combine(Path.GetTempPath(), "uxc-not-a-run-" + Guid.NewGuid().ToString("N")));
 
         Assert.Equal(4, r.Exit);
-        Assert.Contains("uxc compile", r.Err, StringComparison.Ordinal);
+        Assert.Contains("uxc generate", r.Err, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task Generate_refuses_a_directory_that_is_not_a_compile_output()
     {
         // T198: implemented; generate reads the run's model and generation inputs, so anything else is refused with exit 4.
-        Run r = await Default("generate", Path.Combine(Path.GetTempPath(), "uxc-not-a-run-" + Guid.NewGuid().ToString("N")));
+        Run r = await Default("regenerate", Path.Combine(Path.GetTempPath(), "uxc-not-a-run-" + Guid.NewGuid().ToString("N")));
 
         Assert.Equal(4, r.Exit);
-        Assert.Contains("uxc compile", r.Err, StringComparison.Ordinal);
+        Assert.Contains("uxc generate", r.Err, StringComparison.Ordinal);
     }
 
     // ---- Reporting ---------------------------------------------------------------------------------------------
@@ -123,13 +123,13 @@ public sealed class CliAppTests
     public async Task Json_writes_exactly_one_object(ExitCode code, string status)
     {
         Run r = await Execute(new Handler(_ => new CommandResult { ExitCode = code, Lines = ["human only"], Data = new JsonObject { ["similarity"] = 0.9931 }, Warnings = ["w"] }),
-            "generate", "run", "--json");
+            "regenerate", "run", "--json");
 
         Assert.Equal((int)code, r.Exit);
         using JsonDocument doc = JsonDocument.Parse(r.Out);   // throws on trailing content: exactly one value
         JsonElement o = doc.RootElement;
         Assert.Equal(JsonValueKind.Object, o.ValueKind);
-        Assert.Equal(("generate", (int)code, status), (o.GetProperty("command").GetString(), o.GetProperty("exitCode").GetInt32(), o.GetProperty("status").GetString()));
+        Assert.Equal(("regenerate", (int)code, status), (o.GetProperty("command").GetString(), o.GetProperty("exitCode").GetInt32(), o.GetProperty("status").GetString()));
         Assert.Equal(0.9931, o.GetProperty("data").GetProperty("similarity").GetDouble());
         Assert.Equal("w", o.GetProperty("warnings")[0].GetString());
         Assert.False(o.TryGetProperty("error", out _));
@@ -139,7 +139,7 @@ public sealed class CliAppTests
     [Fact]
     public async Task Json_still_writes_one_object_on_failure_and_the_message_goes_to_stderr()
     {
-        Run r = await Execute(Throws(new UxcRefusal(ExitCode.InputRefused, "a 0-byte file", "a PNG or PXR", "export again")), "generate", "run", "--json");
+        Run r = await Execute(Throws(new UxcRefusal(ExitCode.InputRefused, "a 0-byte file", "a PNG or PXR", "export again")), "regenerate", "run", "--json");
 
         Assert.Equal(2, r.Exit);
         using JsonDocument doc = JsonDocument.Parse(r.Out);
@@ -152,11 +152,11 @@ public sealed class CliAppTests
     [Fact]
     public async Task A_parse_failure_with_json_names_the_command()
     {
-        Run r = await Default("compile", "m.png", "--json");
+        Run r = await Default("generate", "m.png", "--json");
 
         Assert.Equal(4, r.Exit);
         using JsonDocument doc = JsonDocument.Parse(r.Out);
-        Assert.Equal("compile", doc.RootElement.GetProperty("command").GetString());
+        Assert.Equal("generate", doc.RootElement.GetProperty("command").GetString());
         Assert.Equal("UsageException", doc.RootElement.GetProperty("error").GetProperty("type").GetString());
     }
 

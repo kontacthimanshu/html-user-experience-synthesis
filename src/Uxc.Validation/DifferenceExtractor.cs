@@ -115,6 +115,15 @@ public static class DifferenceExtractor
     /// <summary>The glyph-mask IoU under which a matched text pair's text differs.</summary>
     public const double TextIoU = 0.9;
 
+    /// <summary>The least width difference (px) that, with the height off the same way, reads as a wrong font size.</summary>
+    public const int ResizedWidthPx = 2;
+
+    // Whether the render's text is set at another size: its ink both taller and wider, or both shorter and narrower, by at least
+    // ResizedWidthPx across. A row more or less of anti-aliasing at the same width is no size difference: a field's value one
+    // row taller in the render, as wide as the source, was shrunk from 15 px to 14 px and came out 8 px narrow.
+    private static bool Resized(Box s, Box r) =>
+        s.Height != r.Height && Math.Abs(s.Width - r.Width) >= ResizedWidthPx && Math.Sign(s.Height - r.Height) == Math.Sign(s.Width - r.Width);
+
     /// <summary>The differences of one pass.</summary>
     public static IReadOnlyList<VisualDifference> Extract(
         PixelMatrix source, PixelMatrix render, VomMatching matching, IReadOnlyList<VomElement> missing, IReadOnlyList<VomElement> unexpected,
@@ -166,7 +175,7 @@ public static class DifferenceExtractor
                 double iou = ErrorModel.GlyphIoU(source, render, box, Math.Max(ErrorModel.InkDeltaE, aaFloorDeltaE));
                 if (iou < TextIoU)
                 {
-                    string property = s.Height != r.Height ? "font-size" : s.Y != r.Y ? "line-height" : "text-align";
+                    string property = Resized(s, r) ? "font-size" : s.Y != r.Y ? "line-height" : "text-align";
                     drafts.Add((pair.Source.Id, DifferenceCategory.Text, id => Pair(id, DifferenceCategory.Text, pair, 1 - iou,
                         string.Create(CultureInfo.InvariantCulture, $"ink {Extent(s)} {At(s)}"), string.Create(CultureInfo.InvariantCulture, $"ink {Extent(r)} {At(r)}; glyph IoU {iou:0.###}"),
                         Target(sem, property))));

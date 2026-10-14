@@ -272,12 +272,38 @@ public sealed class ShapeFitter
         };
     }
 
-    // r = √(missing area in the corner square ÷ (1 − π/4)), rounded to 0.25 px; below 0.5 px a corner is square.
+    // r = √(missing area in the corner square ÷ (1 − π/4)), rounded to 0.25 px; below 0.5 px a corner is square. Coverage is
+    // missing only below what the straight side itself holds: a column (or row) partly covered all along the side, such as a
+    // neighbour's 1 px border taken in as anti-aliasing, is the side's edge, not a corner. Counted as missing, a square
+    // content panel beside a bordered sidebar read 14.5 px corners.
+    // How many outermost columns and rows of a side may be a straight inset rather than the shape's own (CornerRadii).
+    private const int InsetDepth = 2;
+
     private static Corners CornerRadii(Silhouette s, Box b)
     {
         int size = Math.Max(1, Math.Min(b.Width, b.Height) / 2);
+
+        // The side's own coverage at each depth: the same all along it, from end to end (a straight column that is not the
+        // shape's, taken in along the whole side, runs into the corners), else full. A rounded box's own edge curves away at
+        // its corners: measured only along the middle, a bordered card's ring read as such a column and its 12 px corners as 12.5.
+        double Side(Func<int, double> at, int length)
+        {
+            double[] samples = [at(0), at(length / 4), at(length / 2), at(3 * length / 4), at(length - 1)];
+            return samples.Max() - samples.Min() <= 0.05 ? samples.Average() : 1;
+        }
+
         double Corner(bool left, bool top)
         {
+            double[] column = new double[size], row = new double[size];
+            for (int k = 0; k < size; k++)
+            {
+                int x = left ? b.X + k : b.Right - 1 - k, y = top ? b.Y + k : b.Bottom - 1 - k;
+                // Only the outermost columns and rows: a neighbour's line lies along the edge, while inside a box a column
+                // through its content (text holes) is no edge of it.
+                column[k] = k < InsetDepth ? Side(i => s.Coverage(x, b.Y + i), b.Height) : 1;
+                row[k] = k < InsetDepth ? Side(i => s.Coverage(b.X + i, y), b.Width) : 1;
+            }
+
             double missing = 0;
             for (int dy = 0; dy < size; dy++)
             {
@@ -285,7 +311,7 @@ public sealed class ShapeFitter
                 for (int dx = 0; dx < size; dx++)
                 {
                     int x = left ? b.X + dx : b.Right - 1 - dx;
-                    missing += 1 - s.Coverage(x, y);
+                    missing += Math.Max(0, Math.Min(column[dx], row[dy]) - s.Coverage(x, y));
                 }
             }
 

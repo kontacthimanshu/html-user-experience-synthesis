@@ -17,7 +17,7 @@ using Uxc.Vom;
 namespace Uxc.Golden.Tests;
 
 // US8 acceptance (tasks.md T140; spec US8 scenarios 1–4 and the edge case "an unknown region with recognisable children"):
-// the real `uxc compile` on the golden unknown-widget (T139: a star-rating-like widget, a decorative gradient blob, and a
+// the real `uxc generate` on the golden unknown-widget (T139: a star-rating-like widget, a decorative gradient blob, and a
 // dashed, notched panel holding a label-like line and a primary button), read back from the published output only
 // (contracts/cli.md §9). Boxes match at IoU ≥ 0.7 (T047).
 //
@@ -68,7 +68,7 @@ public sealed class US8_UnknownPreservationTests
         {
             string output = Path.Combine(RunRoot.Value, $"unknown-widget-{r}-" + Guid.NewGuid().ToString("N"));
             StringWriter stdout = new(), stderr = new();
-            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", Path.Combine(Golden, "mockup.png"), "--out", output, "--json"], stdout, stderr);
+            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(Golden, "mockup.png"), "--out", output, "--json"], stdout, stderr);
             return new Compilation(exit, stdout.ToString(), stderr.ToString(), output, GoldenExpectation.Load(Golden));
         })).Value;
         Assert.True(c.Exit is 0 or 1, c.ToString());
@@ -171,7 +171,7 @@ public sealed class US8_UnknownPreservationTests
         // 2.3) almost everywhere, so its position, size, shape, colours, border, radius and internal appearance all survived.
         Compilation c = await Compile();
         Assert.True(c.Run.Output.RenderPng is not null, "the run was not validated: no render to compare");
-        PixelMatrix render = new ImageIngestor().Ingest(c.Run.PathOf("artifacts/render/source.png")).Matrix, source = Source.Value;
+        PixelMatrix render = new ImageIngestor().Ingest(c.Run.PathOf("artifacts/render/page-at-source-width.png")).Matrix, source = Source.Value;
         Box box = Expected(c, id);
 
         int matching = 0;
@@ -194,7 +194,7 @@ public sealed class US8_UnknownPreservationTests
     {
         Compilation c = await Compile();
         Assert.True(c.Run.Output.RenderPng is not null, "the run was not validated: no render to compare");
-        PixelMatrix render = new ImageIngestor().Ingest(c.Run.PathOf("artifacts/render/source.png")).Matrix;
+        PixelMatrix render = new ImageIngestor().Ingest(c.Run.PathOf("artifacts/render/page-at-source-width.png")).Matrix;
         Box box = Expected(c, id);
         JsonElement style = Extra(c, id, "style");
 

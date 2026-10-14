@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using Uxc.Core.Errors;
 using Uxc.Core.Ids;
 using Uxc.Core.Inference;
@@ -79,7 +80,7 @@ public sealed class OutputWriterTests : IDisposable
     private static OutputBundle Bundle(VendorManifest vendor, bool interactive = false, IReadOnlyList<OutputFile>? assets = null, IReadOnlyList<string>? fonts = null, bool icons = false)
     {
         (SemanticUiModel model, RegionLedger ledger, (ElementId, string)[] classes) = Model();
-        HtmlElement document = Document(vendor, interactive, icons);
+        HtmlElement document = ElementIds.Assign(Document(vendor, interactive, icons), classes.ToDictionary(c => c.Item2, c => c.Item1, StringComparer.Ordinal), id => id.ToString().Replace(':', '-'));
         return new OutputBundle
         {
             Document = document,
@@ -177,6 +178,22 @@ public sealed class OutputWriterTests : IDisposable
     }
 
     [Fact]
+    public void An_earlier_output_or_an_empty_directory_is_replaced_without_force()
+    {
+        VendorManifest vendor = VendorManifest.Load(VendorRoot);
+        Directory.CreateDirectory(Out);
+        new OutputWriter(vendor).Write(Bundle(vendor), Out, force: false);   // into an empty directory
+        Directory.CreateDirectory(Path.Combine(Out, "artifacts"));
+        File.WriteAllText(Path.Combine(Out, "artifacts", "run-manifest.json"), "{}");
+        File.WriteAllText(Path.Combine(Out, "stale.txt"), "old");
+
+        new OutputWriter(vendor).Write(Bundle(vendor), Out, force: false);
+
+        Assert.DoesNotContain("stale.txt", Listing(Out));
+        Assert.Contains("index.html", Listing(Out));
+    }
+
+    [Fact]
     public void Force_replaces_the_existing_output_entirely()
     {
         VendorManifest vendor = VendorManifest.Load(VendorRoot);
@@ -242,7 +259,7 @@ public sealed class OutputWriterTests : IDisposable
     }
 
     [Fact]
-    public void The_source_map_traces_each_element_to_its_vom_element_and_regions()
+    public void The_source_map_lists_every_body_element_with_its_id_and_selector_and_traces_rendered_ones_to_their_regions()
     {
         VendorManifest vendor = VendorManifest.Load(VendorRoot);
         new OutputWriter(vendor).Write(Bundle(vendor), Out, force: false);
@@ -251,12 +268,28 @@ public sealed class OutputWriterTests : IDisposable
 
         Assert.Equal(
             [
-                ("/html/body[1]/main[1]", ".uxc-page-0", Sem(0), Vom(0), "px:00001"),
-                ("/html/body[1]/main[1]/label[1]", ".uxc-label-1", Sem(1), Vom(1), "px:00002"),
-                ("/html/body[1]/main[1]/input[1]", ".uxc-textinput-2", Sem(2), Vom(2), "px:00003 px:00004"),
-                ("/html/body[1]/main[1]/div[1]/div[1]/div[1]", ".uxc-unknown-3", Sem(3), Vom(3), "px:00005"),
+                ("/html/body[1]", "uxc-body", "body", "#uxc-body", "uxc-page", (ElementId?)null, (ElementId?)null, ""),
+                ("/html/body[1]/main[1]", "sem-00000", "main", ".uxc-page-0", "uxc-page-0", Sem(0), Vom(0), "px:00001"),
+                ("/html/body[1]/main[1]/label[1]", "sem-00001", "label", ".uxc-label-1", "form-label uxc-label-1", Sem(1), Vom(1), "px:00002"),
+                ("/html/body[1]/main[1]/input[1]", "sem-00002", "input", ".uxc-textinput-2", "form-control uxc-textinput-2", Sem(2), Vom(2), "px:00003 px:00004"),
+                ("/html/body[1]/main[1]/div[1]", "sem-00009", "div", ".uxc-row-9", "row uxc-row-9", Sem(9), null, ""),               // a row from layout alone
+                ("/html/body[1]/main[1]/div[1]/div[1]", "sem-00009-div-1", "div", "#sem-00009-div-1", "col-12 col-md-6", null, null, ""),   // its column wrapper
+                ("/html/body[1]/main[1]/div[1]/div[1]/div[1]", "sem-00003", "div", ".uxc-unknown-3", "pxr-visual-region uxc-unknown-3", Sem(3), Vom(3), "px:00005"),
             ],
-            map.Entries.Select(e => (e.Node, e.Selector!, e.SemanticId, e.VomId, string.Join(" ", e.RegionIds))));
+            map.Entries.Select(e => (e.Node, e.Id, e.Tag, e.Selector, string.Join(" ", e.Classes), e.SemanticId, e.VomId, string.Join(" ", e.RegionIds))));
+    }
+
+    [Fact]
+    public void Every_body_element_gets_an_id_and_ids_already_set_are_kept()
+    {
+        VendorManifest vendor = VendorManifest.Load(VendorRoot);
+        string html = HtmlEmitter.Document(Bundle(vendor).Document);
+
+        Assert.Contains("<body class=\"uxc-page\" id=\"uxc-body\">", html, StringComparison.Ordinal);
+        Assert.Contains("<input type=\"text\" class=\"form-control uxc-textinput-2\" id=\"sem-00002\">", html, StringComparison.Ordinal);   // labelled: kept
+        Assert.Contains("<div class=\"col-12 col-md-6\" id=\"sem-00009-div-1\">", html, StringComparison.Ordinal);
+        string body = html[html.IndexOf("<body", StringComparison.Ordinal)..];
+        Assert.Equal(Regex.Count(body, "<[a-z]+[ >]"), Regex.Count(body, "<[a-z]+ [^>]* id=\""));   // every element
     }
 
     [Fact]

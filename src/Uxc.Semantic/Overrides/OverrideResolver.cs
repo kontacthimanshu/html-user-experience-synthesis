@@ -73,7 +73,7 @@ public sealed class OverrideConflictException : UxcRefusal
 /// by element id). An override that finds neither is unresolved: reported, never applied. Two overrides of one kind that
 /// resolve to one element, by id or anchor, are a conflict: none of them is applied, and the run is refused.
 /// </summary>
-/// <remarks>Resolution reads element ids and boxes only (vom.json), never pixels, so <c>uxc generate</c> can run it.</remarks>
+/// <remarks>Resolution reads element ids and boxes only (vom.json), never pixels, so <c>uxc regenerate</c> can run it.</remarks>
 public static class OverrideResolver
 {
     /// <summary>The overlap from which an anchor finds its element.</summary>

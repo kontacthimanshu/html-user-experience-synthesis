@@ -22,7 +22,7 @@ public sealed record GenerationIcon(ElementId SemanticId, string Glyph, string C
 /// <summary>
 /// <c>artifacts/generation-inputs.json</c> (tasks.md T198; FR-122, SC-009): every input of HTML/CSS generation a compile took
 /// from the pixels (text-line measurements, raster crops and the elements they cover, icon substitutions), so that
-/// <c>uxc generate</c> regenerates the page from the serialized model alone, without reading or reinterpreting any pixel.
+/// <c>uxc regenerate</c> regenerates the page from the serialized model alone, without reading or reinterpreting any pixel.
 /// </summary>
 public sealed record GenerationInputs(
     IReadOnlyList<GenerationTextLine> TextLines, IReadOnlyList<GenerationCrop> Crops, IReadOnlyList<ElementId> Covered, IReadOnlyList<GenerationIcon> Icons)

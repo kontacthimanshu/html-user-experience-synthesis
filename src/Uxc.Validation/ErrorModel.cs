@@ -84,7 +84,7 @@ public sealed class ErrorModel
         (double position, double size) = GeometryErrors(matching.Pairs);
 
         double meaningfulArea = VomMatcher.Comparable(sourceVom).Where(Meaningful).Sum(e => (double)e.Bounds.Area);
-        VomElement[] missing = [.. matching.UnmatchedSource.Where(Meaningful)];
+        VomElement[] missing = [.. matching.UnmatchedSource.Where(Meaningful).Where(e => !Reproduced(source, render, e.Bounds, _validation.AaFloorDeltaE))];
         double missingRegion = meaningfulArea > 0 ? Math.Min(1, missing.Sum(e => (double)e.Bounds.Area) / meaningfulArea) : 0;
 
         double boundary = BoundaryError(matching.Pairs);
@@ -108,6 +108,48 @@ public sealed class ErrorModel
         HardGateFailure[] hardGate = [.. missing.Select(e => new HardGateFailure(e.Id, e.PrimitiveType, e.Bounds))];
         return new ErrorMeasurement(components, weights, Math.Clamp(error, 0, 1), hardGate,
             DifferenceExtractor.Extract(source, render, matching, missing, extra, _validation.AaFloorDeltaE, targets));
+    }
+
+    /// <summary>
+    /// The most pixels of an unmatched source element's box, as a share of its perimeter, that the render may change past the
+    /// anti-aliasing floor for the element still to count as drawn.
+    /// </summary>
+    public const double ReproducedPerimeterShare = 0.02;
+
+    /// <summary>
+    /// Whether the render draws <paramref name="box"/> as the source does although no render element matched it: at most
+    /// <see cref="ReproducedPerimeterShare"/> of its perimeter in pixels differ by more than <paramref name="aaFloorDeltaE"/>.
+    /// The render's own segmentation can join a region to a neighbour through a corner pixel a level or two off (a table's
+    /// last row ran into the page through its rounded corner with 13 pixels changed of 68 324), and such a region is not
+    /// missing. Dropped content always changes more: text its glyphs, a faint box its whole border, a small icon any pixel.
+    /// </summary>
+    public static bool Reproduced(PixelMatrix source, PixelMatrix render, Box box, double aaFloorDeltaE)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(render);
+
+        if (box.X < 0 || box.Y < 0 || box.Right > Math.Min(source.Width, render.Width) || box.Bottom > Math.Min(source.Height, render.Height))
+        {
+            return false;
+        }
+
+        double allowed = ReproducedPerimeterShare * 2 * (box.Width + box.Height);
+        int changed = 0;
+        for (int y = box.Y; y < box.Bottom; y++)
+        {
+            ReadOnlySpan<Rgba> a = source.GetRow(y), b = render.GetRow(y);
+            for (int x = box.X; x < box.Right; x++)
+            {
+                Rgba p = a[x], q = b[x];
+                if ((p.R != q.R || p.G != q.G || p.B != q.B)
+                    && DeltaE.Ciede2000(Lab.FromSrgb(p.R, p.G, p.B), Lab.FromSrgb(q.R, q.G, q.B)) > aaFloorDeltaE && ++changed > allowed)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     /// <summary>ColorError over two matrices, aligned at the top-left.</summary>

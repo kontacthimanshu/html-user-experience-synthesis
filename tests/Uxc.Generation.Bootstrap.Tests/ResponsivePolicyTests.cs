@@ -75,18 +75,24 @@ public sealed class ResponsivePolicyTests
         return (model, new BootstrapMapper().Map(model).Elements);
     }
 
+    // Down to the stacking breakpoint the exact source layout stands (a narrower window scrolls); below it each row stacks:
+    // it wraps, every column takes the whole width, and each child fills its column.
     [Fact]
-    public void Below_the_home_breakpoint_rows_shrink_and_their_columns_fill()
+    public void Below_the_stacking_breakpoint_rows_stack_and_their_columns_fill()
     {
         (SemanticUiModel model, IReadOnlyList<StyleTarget> targets) = TwoColumns();
         CssMediaBlock block = ResponsivePolicy.Default.Overrides(model, targets, 1280)!;
         string Class(int n) => "." + targets.Single(t => t.SemanticId == Sem(n)).ClassName;
 
-        Assert.Equal("(max-width: 1199.98px)", block.Query);
-        Assert.Equal([Class(1), Class(2), Class(3)], block.Rules.Select(r => r.Selector));   // the row and its two children only
-        Assert.Equal([("width", "auto"), ("max-width", "100%")], block.Rules[0].Declarations.Select(d => (d.Property, d.Value)));
-        Assert.All(block.Rules.Skip(1), r => Assert.Equal([("width", "100%"), ("max-width", "100%"), ("margin-left", "0")], r.Declarations.Select(d => (d.Property, d.Value))));
+        Assert.Equal("(max-width: 767.98px)", block.Query);   // md, not the source's own (xl) breakpoint
+        Assert.Equal([Class(1), Class(1) + " > *", Class(2), Class(3)], block.Rules.Select(r => r.Selector));   // the row, its columns and its two children only
+        Assert.Equal([("width", "auto"), ("max-width", "100%"), ("flex-wrap", "wrap")], block.Rules[0].Declarations.Select(d => (d.Property, d.Value)));
+        Assert.Equal([("flex", "0 0 auto"), ("width", "100%")], block.Rules[1].Declarations.Select(d => (d.Property, d.Value)));
+        Assert.All(block.Rules.Skip(2), r => Assert.Equal([("width", "100%"), ("max-width", "100%"), ("margin-left", "0")], r.Declarations.Select(d => (d.Property, d.Value))));
         Assert.DoesNotContain(block.Rules, r => r.Selector == Class(5));   // the vertical stack is not reflowed
+
+        Assert.Equal("(max-width: 991.98px)", new ResponsivePolicy(new ResponsiveConfig { StackBelow = "lg" }).Overrides(model, targets, 1280)!.Query);
+        Assert.Null(ResponsivePolicy.Default.Overrides(model, targets, 700));   // narrower than md: nothing to stack
     }
 
     [Fact]

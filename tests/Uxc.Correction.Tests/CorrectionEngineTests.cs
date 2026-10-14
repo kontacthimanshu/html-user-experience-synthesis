@@ -211,7 +211,7 @@ public sealed class CorrectionEngineTests
     {
         Scene s = new();
         CorrectionResult<(Box, Box)> r = await Run(s, new(Y: 3), new());
-        ValidationReport report = new ValidationEngine(UxcConfig.Default).Report(r.Best.Evaluation.Measurement, "artifacts/source.pxr", "artifacts/render/source.pxr", r.Iterations);
+        ValidationReport report = new ValidationEngine(UxcConfig.Default).Report(r.Best.Evaluation.Measurement, "artifacts/source.pxr", "artifacts/render/page-at-source-width.pxr", r.Iterations);
 
         Assert.True(report.Passed);
         Assert.Equal(r.Iterations, report.Iterations);

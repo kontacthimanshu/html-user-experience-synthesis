@@ -1114,14 +1114,93 @@ public sealed class ContentClassifier
         }
         double[] strokes = [.. line.Select(b => blobs[b].Features.StrokeWidth).Order()];
 
-        // Ink colour: the solid ink's own colour, else the pixel-weighted mean of each blob's dominant member.
-        Color color = SolidInk(line, blobs, regions, map, matrix) ?? MeanInk(line, blobs, regions);
+        // Ink colour: the line's extreme colour against its background, else the solid ink's own colour, else the
+        // pixel-weighted mean of each blob's dominant member.
+        Color color = ContrastInk(bounds, matrix) ?? SolidInk(line, blobs, regions, map, matrix) ?? MeanInk(line, blobs, regions);
         List<ElementId> members = [.. line.SelectMany(b => blobs[b].Members).Order().Select(i => regions[i].Id)];
         return new TextLine(rank, bounds, line, members, baseline, xHeight, strokes[strokes.Length / 2], color);
     }
 
     /// <summary>The share of a line's solid glyph pixels that must hold one exact colour for it to be the line's ink.</summary>
     public const double SolidInkShare = 0.2;
+
+    /// <summary>The share of the line's largest contrast to its background a pixel must reach to count as ink.</summary>
+    public const double InkContrastShare = 0.8;
+
+    // The ink as the extreme of the line's anti-aliasing: every partly covered pixel blends the background towards the ink,
+    // channel by channel under subpixel (ClearType) rendering too, so the fully covered pixels are those farthest from the
+    // background. The background is the commonest colour of the ring just outside the line; the ink is the commonest exact
+    // colour among the pixels within InkContrastShare of the farthest. Thin subpixel text breaks into fringe columns and
+    // background gaps larger than any of its ink regions, so its largest member read white or orange; null when the line
+    // barely stands out (fewer than three such pixels, or a contrast under 24 RGB levels).
+    private static Color? ContrastInk(Box bounds, PixelMatrix matrix)
+    {
+        Dictionary<int, int> ring = [];
+        void Ring(int x, int y)
+        {
+            if ((uint)x < (uint)matrix.Width && (uint)y < (uint)matrix.Height)
+            {
+                Rgba p = matrix[x, y];
+                int key = (p.R << 16) | (p.G << 8) | p.B;
+                ring[key] = ring.GetValueOrDefault(key) + 1;
+            }
+        }
+
+        for (int x = bounds.X - 1; x <= bounds.Right; x++)
+        {
+            Ring(x, bounds.Y - 1);
+            Ring(x, bounds.Bottom);
+        }
+
+        for (int y = bounds.Y; y < bounds.Bottom; y++)
+        {
+            Ring(bounds.X - 1, y);
+            Ring(bounds.Right, y);
+        }
+
+        if (ring.Count == 0)
+        {
+            return null;
+        }
+
+        int bg = ring.OrderByDescending(c => c.Value).ThenBy(c => c.Key).First().Key;
+        int br = bg >> 16, bgG = (bg >> 8) & 0xFF, bb = bg & 0xFF;
+        static int Distance(Rgba p, int r, int g, int b) => ((p.R - r) * (p.R - r)) + ((p.G - g) * (p.G - g)) + ((p.B - b) * (p.B - b));
+
+        int farthest = 0;
+        for (int y = bounds.Y; y < bounds.Bottom; y++)
+        {
+            ReadOnlySpan<Rgba> row = matrix.GetRow(y);
+            for (int x = bounds.X; x < bounds.Right; x++)
+            {
+                farthest = Math.Max(farthest, Distance(row[x], br, bgG, bb));
+            }
+        }
+
+        if (farthest < 24 * 24)
+        {
+            return null;
+        }
+
+        double threshold = InkContrastShare * InkContrastShare * farthest;
+        Dictionary<int, int> counts = [];
+        for (int y = bounds.Y; y < bounds.Bottom; y++)
+        {
+            ReadOnlySpan<Rgba> row = matrix.GetRow(y);
+            for (int x = bounds.X; x < bounds.Right; x++)
+            {
+                Rgba p = row[x];
+                if (Distance(p, br, bgG, bb) >= threshold)
+                {
+                    int key = (p.R << 16) | (p.G << 8) | p.B;
+                    counts[key] = counts.GetValueOrDefault(key) + 1;
+                }
+            }
+        }
+
+        (int ink, int n) = counts.OrderByDescending(c => c.Value).ThenBy(c => c.Key).Select(c => (c.Key, c.Value)).First();
+        return n >= 3 ? new Color((byte)(ink >> 16), (byte)(ink >> 8), (byte)ink) : null;
+    }
 
     // The commonest exact colour of the line's solid glyph pixels (each blob's dominant member, its anti-aliased edge pixels
     // excluded), when it holds at least SolidInkShare of them: fully covered pixels are the ink itself, while a mean takes in

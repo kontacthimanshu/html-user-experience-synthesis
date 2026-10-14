@@ -35,10 +35,11 @@ public sealed class AnalyzeContractTests : IDisposable
         (int exit, string stdout, string stderr) = await Run("analyze", Mockup, "--out", analyzed);
         Assert.True(exit == 0, stderr);
         Assert.Contains("Analysis only", stdout, StringComparison.Ordinal);
-        Assert.True((await Run("compile", Mockup, "--out", compiled, "--no-validate")).Exit is 0 or 1);
+        Assert.True((await Run("generate", Mockup, "--out", compiled, "--no-validate")).Exit is 0 or 1);
 
-        // artifacts/ only: no page, no styles, no assets, no vendored files, no validation report or renders.
-        Assert.Equal(["artifacts"], Directory.GetFileSystemEntries(analyzed).Select(Path.GetFileName));
+        // artifacts/ and their report pages only: no page, no styles, no assets, no vendored files, no validation report or renders.
+        Assert.Equal(["artifacts", "reports"], Directory.GetFileSystemEntries(analyzed).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.False(File.Exists(Path.Combine(analyzed, "reports", "validation-report.html")), "no fidelity page without a validation");
         string[] written = [.. Directory.GetFiles(Path.Combine(analyzed, "artifacts"), "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(Path.Combine(analyzed, "artifacts"), f).Replace('\\', '/')).Order(StringComparer.Ordinal)];
         Assert.Equal(ModelArtefacts.Append("run-manifest.json").Order(StringComparer.Ordinal), written);
 
@@ -69,7 +70,7 @@ public sealed class AnalyzeContractTests : IDisposable
     }
 
     [Fact]
-    public async Task An_existing_output_is_refused_without_force_and_json_reports_one_object()
+    public async Task An_earlier_output_is_replaced_other_content_is_refused_and_json_reports_one_object()
     {
         string output = Path.Combine(_root, "twice");
         (int exit, string json, _) = await Run("analyze", Mockup, "--out", output, "--json");
@@ -81,7 +82,12 @@ public sealed class AnalyzeContractTests : IDisposable
             Assert.True(data.GetProperty("controls").GetInt32() > 0);
         }
 
-        Assert.Equal((int)ExitCode.InvalidRequest, (await Run("analyze", Mockup, "--out", output)).Exit);
-        Assert.Equal(0, (await Run("analyze", Mockup, "--out", output, "--force")).Exit);
+        Assert.Equal(0, (await Run("analyze", Mockup, "--out", output)).Exit);
+
+        string other = Path.Combine(_root, "other");
+        Directory.CreateDirectory(other);
+        File.WriteAllText(Path.Combine(other, "keep.txt"), "mine");
+        Assert.Equal((int)ExitCode.InvalidRequest, (await Run("analyze", Mockup, "--out", other)).Exit);
+        Assert.Equal(0, (await Run("analyze", Mockup, "--out", other, "--force")).Exit);
     }
 }

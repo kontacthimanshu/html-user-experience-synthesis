@@ -24,10 +24,10 @@ public sealed class CompilePipelineTests : IDisposable
 
     private static readonly string[] Required =
     [
-        "index.html", "styles/uxc.css", "vendor/bootstrap/bootstrap.min.css",
+        "index.html", "input-mock-up.png", "styles/uxc.css", "vendor/bootstrap/bootstrap.min.css",
         "artifacts/source.pxr", "artifacts/vom.json", "artifacts/spatial-graph.json", "artifacts/candidates.json",
         "artifacts/semantic-model.json", "artifacts/layout.json", "artifacts/ledger.json", "artifacts/explanations.json",
-        "artifacts/design-tokens.json", "artifacts/source-map.json", "artifacts/generation-inputs.json", "artifacts/render/source.png", "artifacts/render/source.pxr",
+        "artifacts/design-tokens.json", "artifacts/source-map.json", "artifacts/generation-inputs.json", "artifacts/render/page-at-source-width.png", "artifacts/render/page-at-source-width.pxr",
         "artifacts/validation-report.json", "artifacts/run-manifest.json",
     ];
 
@@ -66,7 +66,7 @@ public sealed class CompilePipelineTests : IDisposable
 
         // The render in the output is the render of the output's own page.
         using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(artifacts, "validation-report.json")));
-        Assert.Equal("artifacts/render/source.pxr", doc.RootElement.GetProperty("payload").GetProperty("renderPxr").GetString());
+        Assert.Equal("artifacts/render/page-at-source-width.pxr", doc.RootElement.GetProperty("payload").GetProperty("renderPxr").GetString());
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public sealed class CompilePipelineTests : IDisposable
         Assert.False(r.Accepted);
         Assert.False(r.Report.Validated);
         Assert.StartsWith("NOT VALIDATED", r.Notes[0], StringComparison.Ordinal);
-        Assert.False(File.Exists(Path.Combine(r.OutDirectory, "artifacts", "render", "source.png")));
+        Assert.False(File.Exists(Path.Combine(r.OutDirectory, "artifacts", "render", "page-at-source-width.png")));
         Assert.Equal("none", r.Manifest.Versions.Ocr);
         Assert.Contains(r.Notes, n => n.StartsWith("text not recognised", StringComparison.Ordinal));
         string report = Encoding.UTF8.GetString(File.ReadAllBytes(Path.Combine(r.OutDirectory, "artifacts", "validation-report.json")));
@@ -119,14 +119,20 @@ public sealed class CompilePipelineTests : IDisposable
     }
 
     [Fact]
-    public async Task An_existing_output_is_refused_without_force_and_replaced_with_it()
+    public async Task An_earlier_output_is_replaced_and_other_content_is_refused_without_force()
     {
         CompileOptions fast = new() { Input = Login, Out = "unused", Validate = false, Ocr = OcrMode.None };
         await Compile("same", fast);
+        await File.WriteAllTextAsync(Path.Combine(_root, "same", "stale.txt"), "old");
+        await Compile("same", fast);
+        Assert.False(File.Exists(Path.Combine(_root, "same", "stale.txt")));
 
-        UxcRefusal refused = await Assert.ThrowsAsync<UxcRefusal>(() => Compile("same", fast));
+        Directory.CreateDirectory(Path.Combine(_root, "other"));
+        await File.WriteAllTextAsync(Path.Combine(_root, "other", "keep.txt"), "mine");
+        UxcRefusal refused = await Assert.ThrowsAsync<UxcRefusal>(() => Compile("other", fast));
         Assert.Equal(ExitCode.InvalidRequest, refused.ExitCode);
-        await Compile("same", fast with { Force = true });
+        Assert.True(File.Exists(Path.Combine(_root, "other", "keep.txt")));
+        await Compile("other", fast with { Force = true });
     }
 
     [Fact]

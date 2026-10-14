@@ -15,7 +15,7 @@ using Uxc.Vom;
 namespace Uxc.Golden.Tests;
 
 // US11 acceptance (tasks.md T145; spec US11 scenarios 1–7 and the edge cases): fidelity is measured in a real browser, not
-// assumed. Scenarios 1–4, 6 and 7 compile login-basic through `uxc compile` and read the published report; scenario 5 and the
+// assumed. Scenarios 1–4, 6 and 7 compile login-basic through `uxc generate` and read the published report; scenario 5 and the
 // edge cases drive ValidationEngine.Evaluate with the source mock-up as the render, perturbed on purpose: an erased element
 // (high similarity, hard gate), anti-aliasing-level noise (below aaFloorDeltaE) and a one-pixel shift (sub-pixel rendering).
 //
@@ -66,7 +66,7 @@ public sealed class US11_ValidationTests
         {
             string output = Path.Combine(RunRoot.Value, golden + "-" + Guid.NewGuid().ToString("N"));
             StringWriter stdout = new(), stderr = new();
-            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", Path.Combine(GoldenDir(golden), "mockup.png"), "--out", output, .. options], stdout, stderr);
+            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(GoldenDir(golden), "mockup.png"), "--out", output, .. options], stdout, stderr);
             return new Compilation(exit, stdout.ToString(), stderr.ToString(), output);
         })).Value;
         Assert.True(c.Exit is 0 or 1, c.ToString());
@@ -82,7 +82,7 @@ public sealed class US11_ValidationTests
 
         Assert.True(c.Report.GetProperty("validated").GetBoolean(), "the run was not validated in a browser");
         Assert.Equal(PinnedChrome, c.Manifest.GetProperty("versions").GetProperty("chrome").GetString());
-        Assert.True(File.Exists(Path.Combine(c.Out, "artifacts", "render", "source.png")), "no browser render was published");
+        Assert.True(File.Exists(Path.Combine(c.Out, "artifacts", "render", "page-at-source-width.png")), "no browser render was published");
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class US11_ValidationTests
     {
         Compilation c = await Compile();
         PixelMatrix source = new ImageIngestor().Ingest(Path.Combine(Golden, "mockup.png")).Matrix;
-        PixelMatrix render = new ImageIngestor().Ingest(Path.Combine(c.Out, "artifacts", "render", "source.png")).Matrix;
+        PixelMatrix render = new ImageIngestor().Ingest(Path.Combine(c.Out, "artifacts", "render", "page-at-source-width.png")).Matrix;
 
         Assert.Equal((source.Width, source.Height), (render.Width, render.Height));
     }
@@ -99,9 +99,9 @@ public sealed class US11_ValidationTests
     public async Task The_screenshot_is_transformed_to_pxr()
     {
         Compilation c = await Compile();
-        string pxr = Path.Combine(c.Out, "artifacts", "render", "source.pxr");
+        string pxr = Path.Combine(c.Out, "artifacts", "render", "page-at-source-width.pxr");
 
-        Assert.Equal("artifacts/render/source.pxr", c.Report.GetProperty("renderPxr").GetString());
+        Assert.Equal("artifacts/render/page-at-source-width.pxr", c.Report.GetProperty("renderPxr").GetString());
         Assert.True(File.Exists(pxr), "the render PXR was not published");
         Assert.True(new FileInfo(pxr).Length > 0);
         Assert.True(File.Exists(Path.Combine(c.Out, "artifacts", "source.pxr")), "the source PXR was not published");

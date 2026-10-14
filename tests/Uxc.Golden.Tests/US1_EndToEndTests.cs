@@ -10,10 +10,10 @@ using Uxc.Testing;
 namespace Uxc.Golden.Tests;
 
 // US1 end-to-end acceptance (tasks.md T058; spec US1 Independent Test; quickstart Scenario A1). Every test drives the
-// real `uxc compile` in process and reads only the published output (contracts/cli.md §9).
+// real `uxc generate` in process and reads only the published output (contracts/cli.md §9).
 //
 // Written first, per the tasks.md conventions: these tests FAIL until the US1 pipeline lands (T077 CompilePipeline,
-// T078 the compile command); today `uxc compile` exits 6 naming T078. They carry the trait Story=US1, so the rest of
+// T078 the compile command); today `uxc generate` exits 6 naming T078. They carry the trait Story=US1, so the rest of
 // the suite can be run green meanwhile with: dotnet test --filter "Story!=US1".
 [Trait("Story", "US1")]
 public sealed partial class US1_EndToEndTests
@@ -51,7 +51,7 @@ public sealed partial class US1_EndToEndTests
     {
         string output = Path.Combine(RunRoot.Value, Path.GetFileName(Path.GetDirectoryName(input))! + "-" + Guid.NewGuid().ToString("N"));
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["compile", input, "--out", output, "--json"], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", input, "--out", output, "--json"], stdout, stderr);
         return new Compilation(exit, stdout.ToString(), stderr.ToString(), output);
     }
 
@@ -87,7 +87,7 @@ public sealed partial class US1_EndToEndTests
         "index.html", "styles/uxc.css",
         "artifacts/source.pxr", "artifacts/vom.json", "artifacts/spatial-graph.json", "artifacts/candidates.json",
         "artifacts/semantic-model.json", "artifacts/layout.json", "artifacts/ledger.json", "artifacts/explanations.json",
-        "artifacts/design-tokens.json", "artifacts/source-map.json", "artifacts/render/source.png", "artifacts/render/source.pxr",
+        "artifacts/design-tokens.json", "artifacts/source-map.json", "artifacts/render/page-at-source-width.png", "artifacts/render/page-at-source-width.pxr",
         "artifacts/validation-report.json", "artifacts/run-manifest.json",
     ];
 
@@ -100,6 +100,8 @@ public sealed partial class US1_EndToEndTests
 
         string[] missing = [.. RequiredFiles.Where(f => !File.Exists(Path.Combine(c.OutDirectory, f.Replace('/', Path.DirectorySeparatorChar))))];
         Assert.True(missing.Length == 0, $"missing: {string.Join(", ", missing)}");
+        string copy = Path.Combine(c.OutDirectory, "input-mock-up" + Path.GetExtension(input).ToLowerInvariant());
+        Assert.True(File.Exists(copy) && File.ReadAllBytes(copy).AsSpan().SequenceEqual(File.ReadAllBytes(input)), "the input is copied beside the page, byte for byte");
         Assert.NotEmpty(Directory.EnumerateFiles(Path.Combine(c.OutDirectory, "vendor", "bootstrap"), "*.css"));
         Assert.False(Directory.Exists(Path.Combine(c.OutDirectory, "diagnostics")), "diagnostics/ is written only with --diagnostics");
         Assert.False(File.Exists(Path.Combine(c.OutDirectory, "vendor", "bootstrap", "bootstrap.bundle.min.js")), "Bootstrap JS only with --interactive");

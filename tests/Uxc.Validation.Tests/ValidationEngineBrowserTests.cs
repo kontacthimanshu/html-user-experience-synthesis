@@ -68,7 +68,7 @@ public sealed class ValidationEngineBrowserTests(RendererFixture fixture) : ICla
         ValidationRun run = await engine.ValidateAsync(fixture.Renderer, Page(20), source, VomOf(source, dsf));
 
         Assert.Equal((160.0, 80.0, (double)dsf), (run.Render.Render.Viewport.Width, run.Render.Render.Viewport.Height, run.Render.Render.Viewport.DeviceScaleFactor));
-        ValidationReport report = engine.Report(run.Evaluation.Measurement, "artifacts/source.pxr", "artifacts/render/source.pxr");
+        ValidationReport report = engine.Report(run.Evaluation.Measurement, "artifacts/source.pxr", "artifacts/render/page-at-source-width.pxr");
         Assert.Equal(1, report.VisualSimilarity);
         Assert.True(report.Passed);
         Assert.Empty(report.UnresolvedDifferences);

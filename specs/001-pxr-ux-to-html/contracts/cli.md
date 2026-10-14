@@ -8,10 +8,10 @@ found, what was required, and a way forward (mirrors cssimg's refusal style).
 
 ---
 
-## 1. `uxc compile`
+## 1. `uxc generate`
 
 ```text
-uxc compile <input.(png|jpg|jpeg|webp|bmp|gif|tif|tiff|pxr)> --out <dir>
+uxc generate <input.(png|jpg|jpeg|webp|bmp|gif|tif|tiff|pxr)> --out <dir>
             [--scale <n>] [--config <file.json>] [--rules <dir>]... [--overrides <file.json>]
             [--threshold <0..1>] [--no-validate] [--no-correct] [--max-iterations <n>]
             [--breakpoints sm,md,lg,...] [--interactive] [--ocr tesseract|none]
@@ -20,7 +20,7 @@ uxc compile <input.(png|jpg|jpeg|webp|bmp|gif|tif|tiff|pxr)> --out <dir>
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `--out` | required | Output directory; must not exist unless `--force` (then replaced atomically) |
+| `--out` | required | Output directory. An existing one that is empty or an earlier uxc output (holds `artifacts/run-manifest.json`) is replaced atomically; any other existing path is refused (exit 4) unless `--force` |
 | `--scale` | `1` | Device scale factor of the mock-up (research R-004) |
 | `--config` | built-in defaults | Processing configuration ([run-artifacts.md §6](./run-artifacts.md)) |
 | `--rules` | built-in `rules/` | Additional rule directories; later directories override same `id` with a reported warning |
@@ -45,18 +45,18 @@ generate → render → validate → (correct → generate → render → valida
 uxc analyze <input> --out <dir> [--scale] [--config] [--rules] [--overrides] [--diagnostics] [--force] [--json]
 ```
 
-Stops after the Semantic UI Model. Writes `artifacts/` only (no HTML). Used for grammar development.
+Stops after the Semantic UI Model. Writes `artifacts/` and their report pages (`reports/`) only, no generated page. Used for grammar development.
 The artefacts are those of a compile up to the model, byte-identical to a compile's (`source.pxr`,
 `vom.json`, `spatial-graph.json`, `candidates.json`, `semantic-model.json`, `layout.json`,
 `design-tokens.json`, `ledger.json`, `explanations.json`, `run-manifest.json`); there is no
 `validation-report.json`, no render and no page. `--diagnostics` adds `diagnostics/` (no
-differences layer), `--force` replaces an existing `--out` as for compile, and the output is a valid
+differences layer), `--force` replaces an existing `--out` as for generate, and the output is a valid
 `<run-dir>` for `uxc explain`. Exit 0 on success.
 
-## 3. `uxc generate`
+## 3. `uxc regenerate`
 
 ```text
-uxc generate <run-dir> [--overrides <file>] [--interactive] [--json]
+uxc regenerate <run-dir> [--overrides <file>] [--interactive] [--json]
 ```
 
 Regenerates HTML/CSS from the run's serialized Semantic UI Model (plus overrides). Proves the
@@ -73,7 +73,8 @@ generator does not need pixels (FR-122, SC-009).
   `semantic-model.json`, `layout.json`, `explanations.json` (types and `overrides[]` updated), `source-map.json` and
   `run-manifest.json` (a `generate` stage appended, `digests.overrides` set). `vom.json`, `candidates.json`, the source and the
   other analysis artefacts are untouched; `validation-report.json` describes the compile's page until `uxc validate` runs.
-- Without overrides, the output is byte-identical to the compile's (only the manifest gains a stage).
+- Without overrides, the output is byte-identical to the compile's (only the manifest gains a stage, and with it its report
+  page, `reports/run-manifest.html`).
 
 ## 4. `uxc validate`
 
@@ -91,10 +92,10 @@ proceeds and the drift is recorded in the report.
 
 **Implementation (T152).** It reloads `source.pxr`, `vom.json` (restored as-is, inferred elements included) and
 `semantic-model.json`; nothing is re-analysed. Correction regenerates `styles/uxc.css` through the same stylesheet builder as
-`compile`, and rewrites the file only when a correction improved the output. It also rewrites:
+`uxc generate`, and rewrites the file only when a correction improved the output. It also rewrites:
 
 - `validation-report.json`;
-- `render/source.*` and `render/<breakpoint>.*`;
+- `render/page-at-source-width.*` and `render/<breakpoint>.*`;
 - `run-manifest.json`, with the current versions and an appended `validate` stage.
 
 Exit is `0` when accepted, `1` when not, and `4` for drift or for a directory that is not a compile output.
@@ -189,7 +190,7 @@ with the pinned browser.
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Success; for `compile`/`validate`: run `Accepted` |
+| `0` | Success; for `generate`/`validate`: run `Accepted` |
 | `1` | Completed but **not accepted**: fidelity below threshold or hard-gate failure; differences reported |
 | `2` | Input unreadable or refused (format, size, corrupt PXR) |
 | `3` | Region-ledger invariant violated (a region would have been silently lost) — internal defect |
@@ -199,11 +200,12 @@ with the pinned browser.
 
 Multiple conditions: the most severe wins, `6 > 3 > 5 > 2 > 4 > 1 > 0`.
 
-## 9. Output directory layout (`compile`)
+## 9. Output directory layout (`generate`)
 
 ```text
 <out>/
 ├── index.html                    generated page
+├── input-mock-up.<ext>           the input, copied byte for byte (extension lower-cased), to compare with the page
 ├── styles/uxc.css                PXR-derived CSS (fidelity layer)
 ├── vendor/bootstrap/…            vendored Bootstrap CSS (+ JS only with --interactive)
 ├── vendor/bootstrap-icons/…      only if icons were substituted
@@ -213,8 +215,14 @@ Multiple conditions: the most severe wins, `6 > 3 > 5 > 2 > 4 > 1 > 0`.
 │   ├── source.pxr                PXR of the input (or a copy of the given PXR)
 │   ├── vom.json  spatial-graph.json  candidates.json  semantic-model.json  layout.json
 │   ├── ledger.json  explanations.json  design-tokens.json  source-map.json  generation-inputs.json
-│   ├── render/<breakpoint>.png  render/<breakpoint>.pxr
+│   ├── render/page-at-source-width.png/.pxr   the generated page rendered at the mock-up's width
+│   ├── render/<breakpoint>.png  render/<breakpoint>.pxr   only with --breakpoints
 │   ├── validation-report.json
 │   └── run-manifest.json
+├── reports/                      readable pages of the artifacts: index.html, and one page per artifacts/*.json
+│                                 (a Report tab and a Field guide tab); static, self-contained, refreshed by validate and regenerate.
+│                                 source-map.html also has an Edit names tab, whose script renames ids and classes
+│                                 and edits ARIA in index.html, styles/uxc.css and artifacts/source-map.json
+├── edits/names.json              only after Edit names saved: every rename and ARIA edit (generated name → current)
 └── diagnostics/                  only with --diagnostics (overlays, see run-artifacts.md §7)
 ```

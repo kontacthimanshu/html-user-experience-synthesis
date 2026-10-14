@@ -277,4 +277,20 @@ public sealed class FontVerifierTests(RendererFixture fixture) : IClassFixture<R
         Assert.Empty(await new FontVerifier(UxcConfig.Default).VerifyAsync(fixture.Renderer, source, 1, [], Path.Combine(fixture.Directory, "fonts-none"), Vendor));
         Assert.False(File.Exists(Path.Combine(fixture.Directory, "fonts-none", "fonts.html")));
     }
+
+    // Where letters start (the text origin's evidence): past the faint column a diagonal stroke's anti-aliasing (or a sub-pixel
+    // fringe) spills before them, at the first pixel half as far from the background as the darkest ink.
+    [Fact]
+    public void Ink_starts_at_the_first_half_contrast_column_not_at_a_faint_fringe()
+    {
+        Testing.Builders.MatrixBuilder b = new(40, 20, Testing.Builders.MatrixBuilder.White);
+        b.Fill(10, 5, 1, 10, Testing.Builders.MatrixBuilder.Hex("#E3FFFF"))    // a pale cyan fringe column
+            .Fill(11, 5, 1, 10, Testing.Builders.MatrixBuilder.Hex("#C0C0C0"))  // a light anti-aliased edge
+            .Fill(12, 5, 6, 10, Testing.Builders.MatrixBuilder.Hex("#212529")); // the stroke
+        PixelMatrix m = b.Build();
+
+        Assert.Equal(12, FontVerifier.InkLeft(m, new Box(5, 2, 30, 16)));
+        Assert.Null(FontVerifier.InkLeft(new Testing.Builders.MatrixBuilder(40, 20, Testing.Builders.MatrixBuilder.White).Build(), new Box(5, 2, 30, 16)));
+        Assert.Null(FontVerifier.InkLeft(m, new Box(30, 2, 30, 16)));   // off the matrix
+    }
 }

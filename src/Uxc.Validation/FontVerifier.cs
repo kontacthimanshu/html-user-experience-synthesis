@@ -41,6 +41,13 @@ public sealed record FontChoice(ElementId VomId, string Family, double Size, int
 {
     /// <summary>The letter spacing it is drawn with (px), for a letter-spaced line; null otherwise.</summary>
     public double? LetterSpacing { get; init; }
+
+    /// <summary>
+    /// Where the line's text origin lies in the source (device px): its ink's start less the chosen face's own side bearing
+    /// there, as the verification render shows it. A field's value is inset to it, so its letters land where the source's do
+    /// whatever its first glyph: an "A" reaches back to its origin, an "E" starts a pixel past it.
+    /// </summary>
+    public double? OriginX { get; init; }
 }
 
 /// <summary>
@@ -165,9 +172,9 @@ public sealed class FontVerifier
         }
 
         Directory.CreateDirectory(workDirectory);
-        (Cell Cell, double Error)[] scored = await ScoreAsync(renderer, source, scale, cells, "fonts", workDirectory,
+        (Cell Cell, double Error, double? Origin)[] measured = await ScoreAsync(renderer, source, scale, cells, "fonts", workDirectory,
             sheet => Page(sheet, source, workDirectory, vendorRoot), cancellation).ConfigureAwait(false);
-        IReadOnlyList<FontChoice> chosen = Choose(scored);
+        IReadOnlyList<FontChoice> chosen = WithOrigins(Choose([.. measured.Select(m => (m.Cell, m.Error))]), measured);
         HashSet<ElementId> poor = [.. chosen.Where(c => c.Error > IdentifiedError).Select(c => c.VomId)];
         FontLine[] unidentified = [.. lines.Where(l => poor.Contains(l.VomId)).OrderBy(l => l.VomId)];
         return unidentified.Length == 0 || _systemFaces.Count == 0
@@ -206,11 +213,11 @@ public sealed class FontVerifier
     }
 
     // Renders each sheet of cells (its page written by `page`) and scores every cell against its line's source crop.
-    private static async Task<(Cell Cell, double Error)[]> ScoreAsync(
+    private static async Task<(Cell Cell, double Error, double? Origin)[]> ScoreAsync(
         PageRenderer renderer, PixelMatrix source, double scale, IReadOnlyList<Cell> cells, string name, string workDirectory,
         Func<IReadOnlyList<Cell>, string> page, CancellationToken cancellation)
     {
-        List<(Cell, double)> scored = [];
+        List<(Cell, double, double?)> scored = [];
         foreach (IGrouping<int, Cell> sheet in cells.GroupBy(c => c.Sheet).OrderBy(g => g.Key))
         {
             Cell[] these = [.. sheet];
@@ -218,10 +225,87 @@ public sealed class FontVerifier
             await File.WriteAllTextAsync(file, page(these), new UTF8Encoding(false), cancellation).ConfigureAwait(false);
             Viewport viewport = new(these.Max(c => c.Left + c.Width) + Gap, these.Max(c => c.Top + c.Height) + Gap);
             PageRender render = await renderer.RenderAsync(file, viewport, scale, string.Create(CultureInfo.InvariantCulture, $"{name}-{sheet.Key}"), cancellation: cancellation).ConfigureAwait(false);
-            scored.AddRange(these.Select(c => (c, GlyphError.Coverage(source, c.Line.Region, render.Matrix, c.Device(scale)))));
+            scored.AddRange(these.Select(c => (c, GlyphError.Coverage(source, c.Line.Region, render.Matrix, c.Device(scale)), Origin(source, render.Matrix, c, scale))));
         }
 
         return [.. scored];
+    }
+
+    // The source's text origin for a candidate (device px): the source line's ink start less the candidate's side bearing, the
+    // render's ink start less the span's origin (the cell's padding and phase). Both ink starts are read alike (InkLeft).
+    private static double? Origin(PixelMatrix source, PixelMatrix render, Cell cell, double scale)
+    {
+        Box line = cell.Line.Region;
+        Box around = new(line.X - 2, line.Y - 2, line.Width + 4, line.Height + 4);
+        return InkLeft(source, around) is int sourceInk && InkLeft(render, cell.Device(scale)) is int renderInk
+            ? sourceInk - (renderInk - ((cell.Left + CellPadding + cell.Candidate.Phase) * scale))
+            : null;
+    }
+
+    /// <summary>The verification cell's padding around its text (CSS px).</summary>
+    public const int CellPadding = 4;
+
+    /// <summary>
+    /// The first column of <paramref name="box"/> holding a pixel at least half as far from the background (the commonest
+    /// colour of the box's edge) as its farthest pixel: where letters start, past the faint anti-aliased or sub-pixel column
+    /// a diagonal stroke spills before them. Null for a box off the matrix or without contrast.
+    /// </summary>
+    public static int? InkLeft(PixelMatrix matrix, Box box)
+    {
+        ArgumentNullException.ThrowIfNull(matrix);
+        if (box.X < 0 || box.Y < 0 || box.Right > matrix.Width || box.Bottom > matrix.Height || box.Width < 3 || box.Height < 3)
+        {
+            return null;
+        }
+
+        Dictionary<int, int> edge = [];
+        void Count(int x, int y)
+        {
+            Rgba p = matrix[x, y];
+            int key = (p.R << 16) | (p.G << 8) | p.B;
+            edge[key] = edge.GetValueOrDefault(key) + 1;
+        }
+
+        for (int x = box.X; x < box.Right; x++)
+        {
+            Count(x, box.Y);
+            Count(x, box.Bottom - 1);
+        }
+
+        for (int y = box.Y + 1; y < box.Bottom - 1; y++)
+        {
+            Count(box.X, y);
+            Count(box.Right - 1, y);
+        }
+
+        int bg = edge.OrderByDescending(e => e.Value).ThenBy(e => e.Key).First().Key;
+        int Distance(Rgba p) => ((p.R - (bg >> 16)) * (p.R - (bg >> 16))) + ((p.G - ((bg >> 8) & 0xFF)) * (p.G - ((bg >> 8) & 0xFF))) + ((p.B - (bg & 0xFF)) * (p.B - (bg & 0xFF)));
+        int farthest = 0;
+        for (int y = box.Y; y < box.Bottom; y++)
+        {
+            for (int x = box.X; x < box.Right; x++)
+            {
+                farthest = Math.Max(farthest, Distance(matrix[x, y]));
+            }
+        }
+
+        if (farthest < 24 * 24)
+        {
+            return null;
+        }
+
+        for (int x = box.X; x < box.Right; x++)
+        {
+            for (int y = box.Y; y < box.Bottom; y++)
+            {
+                if (4 * Distance(matrix[x, y]) >= farthest)
+                {
+                    return x;
+                }
+            }
+        }
+
+        return null;
     }
 
     // The installed faces tried on the lines no bundled face identified. First a probe page tells which listed faces are
@@ -271,8 +355,8 @@ public sealed class FontVerifier
                 }
             }
 
-            (Cell Cell, double Error)[] scored = await ScoreAsync(renderer, source, scale, coarse, "installed-fonts", workDirectory,
-                sheet => InstalledPage(sheet, source), cancellation).ConfigureAwait(false);
+            (Cell Cell, double Error)[] scored = [.. (await ScoreAsync(renderer, source, scale, coarse, "installed-fonts", workDirectory,
+                sheet => InstalledPage(sheet, source), cancellation).ConfigureAwait(false)).Select(m => (m.Cell, m.Error))];
 
             // Fine: each style's two best faces, at whole sizes within two pixels of their best, at their best weight.
             List<Cell> fine = [];
@@ -294,8 +378,8 @@ public sealed class FontVerifier
                 }
             }
 
-            scored = [.. scored, .. await ScoreAsync(renderer, source, scale, fine, "installed-fonts-fine", workDirectory,
-                sheet => InstalledPage(sheet, source), cancellation).ConfigureAwait(false)];
+            scored = [.. scored, .. (await ScoreAsync(renderer, source, scale, fine, "installed-fonts-fine", workDirectory,
+                sheet => InstalledPage(sheet, source), cancellation).ConfigureAwait(false)).Select(m => (m.Cell, m.Error))];
             foreach (IGrouping<string, FontLine> style in tried)
             {
                 best[style.Key] = Ranked(scored, style).Cast<(Candidate, double)?>().FirstOrDefault();
@@ -537,6 +621,15 @@ public sealed class FontVerifier
     }
 
     private static bool Same(Candidate a, Candidate b) => (a.Family, a.Size, a.Weight) == (b.Family, b.Size, b.Weight);
+
+    // Each choice's text origin, from the cell that drew its line in the chosen typography (the least error among its spacings
+    // and phases).
+    private static IReadOnlyList<FontChoice> WithOrigins(IReadOnlyList<FontChoice> chosen, (Cell Cell, double Error, double? Origin)[] measured) =>
+        [.. chosen.Select(c => measured
+            .Where(m => m.Cell.Line.VomId == c.VomId && m.Cell.Candidate.Family == c.Family && m.Cell.Candidate.Size == c.Size && m.Cell.Candidate.Weight == c.Weight
+                && m.Cell.Candidate.Spacing == c.LetterSpacing)
+            .OrderBy(m => m.Error).ThenBy(m => m.Cell.Candidate.Phase).Select(m => m.Origin).FirstOrDefault() is double origin
+            ? c with { OriginX = origin } : c)];
 
     private static IReadOnlyList<FontChoice> Choose((Cell Cell, double Error)[] scored)
     {

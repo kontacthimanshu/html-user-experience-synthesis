@@ -19,7 +19,9 @@
   <link rel="stylesheet" href="styles/uxc.css">
   <title>…</title>
 </head>
-<body class="uxc-page">
+<body class="uxc-page" id="uxc-body">
+  <!-- every body element has an id: a form control's (labels point at it) is kept, a styled element's
+       is its sem-NNNNN, any other's <ancestor id>-<tag>-<n>, such as sem-00036-div-1 -->
   …
   <!-- only with --interactive and when the model needs it -->
   <script src="vendor/bootstrap/bootstrap.bundle.min.js" integrity="sha384-…"></script>
@@ -114,8 +116,9 @@ A fallback's reason is appended to the rule's source-map comment: `/* sem:00042 
   exactly the variable's (FR-152, FR-159). Every element computes exactly what it did before consolidation (verified).
 - Values: exact source values in `px` at the source breakpoint, colours exact (FR-152); no rounding
   beyond 1/64 px.
-- A media query block `@media (max-width: <home breakpoint − 0.02px>)` holds synthesised responsive
-  overrides; source-breakpoint rules are never altered by it.
+- A media query block `@media (max-width: <stacking breakpoint − 0.02px>)` (`responsive.stackBelow`, default `md`) holds
+  synthesised responsive overrides that stack each row's columns; source-breakpoint rules are never altered by it. Down
+  to that breakpoint the exact source layout applies (a narrower window scrolls, as the source page would).
 - Every rule carries a trailing comment `/* sem:00042 vom:00042 */` (source map, SC-025) unless
   `--minify`.
 - **Bootstrap overrides (FR-146/147, T138).** An element emitted with a Bootstrap component class
@@ -160,6 +163,22 @@ A fallback's reason is appended to the rule's source-map comment: `/* sem:00042 
     a reliable OCR'd caption or adjacent label, otherwise a type placeholder ("Image", "Logo", "Avatar"),
     plus `data-uxc-alt="todo"` for review;
   - **decorative** media gets `alt=""`.
+- WAI-ARIA names and relations, written after every body element has its id (`AriaRelations`), so
+  each reference resolves to an element of the page:
+  - a form control (or progress bar) that nothing names is `aria-labelledby` the text element just
+    before it (a check box, radio or switch: the text just after its wrapper); that text no longer
+    `aria-describedby` another field. A label ending in `*` gives `aria-required="true"`;
+  - `nav`, `aside`, `section`, forms, dialogs, toolbars, tab lists and tables are `aria-labelledby`
+    their first heading (a tab list or table: else the heading just before it); a dialog is also
+    `aria-describedby` its first text after the heading. A navigation, sidebar, dialog or toolbar
+    without a heading gets a placeholder `aria-label` ("Navigation", "Sidebar", "Dialog", "Toolbar",
+    numbered when repeated) with `data-uxc-aria="todo"` for review;
+  - a button, link or tab with no text is named after its Bootstrap Icons glyph (`bi-x` → "Close"),
+    else gets a placeholder ("Button", "Link", "Tab 1") with `data-uxc-aria="todo"`;
+  - an accordion header button `aria-controls` its panel, which is `role="region"` labelled by it;
+  - a `ul`/`ol` without a role gets `role="list"` (uxc.css removes list markers);
+  - a disabled link gets `aria-disabled="true"`.
+  No tab stop is added or removed (inactive tabs stay in the Tab order: there is no script for arrow keys).
 - Every Confirmed interactive control is keyboard-reachable in DOM order (FR-137, SC-021). This
   is verified by a Tab-traversal test in the pinned browser.
 - Accessibility attributes must not change rendering; this is checked because the fidelity
