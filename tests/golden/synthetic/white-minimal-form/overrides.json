@@ -2,21 +2,21 @@
   "schema": "uxc/overrides@1",
   "overrides": [
     {
-      "target": "vom:00025",
+      "target": "vom:00020",
       "anchor": { "x": 426, "y": 415, "width": 420, "height": 44 },
       "kind": "controlType",
       "value": "SearchInput",
       "note": "the field holding the \"Search projects\" hint is a search box: reviewer-confirmed (US14 scenario 1)"
     },
     {
-      "target": "vom:00030",
+      "target": "vom:00025",
       "anchor": { "x": 429, "y": 540, "width": 420, "height": 116 },
       "kind": "containerType",
       "value": "Fieldset",
       "note": "the \"About you\" group is a fieldset"
     },
     {
-      "target": "vom:00027",
+      "target": "vom:00022",
       "anchor": { "x": 430, "y": 164, "width": 420, "height": 65 },
       "kind": "layout",
       "value": { "kind": "HorizontalLayout" },
@@ -30,7 +30,7 @@
       "note": "corrected text; the label's geometry is unchanged (US14 scenario 3)"
     },
     {
-      "target": "vom:00027",
+      "target": "vom:00022",
       "anchor": { "x": 430, "y": 164, "width": 420, "height": 65 },
       "kind": "responsive",
       "value": { "stackBelow": "lg" },

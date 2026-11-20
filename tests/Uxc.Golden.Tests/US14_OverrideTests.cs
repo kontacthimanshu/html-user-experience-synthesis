@@ -108,7 +108,7 @@ public sealed class US14_OverrideTests
         Assert.True(exit == 0, $"generate exit {exit}: {stdout}{stderr}");
 
         SemanticUiModel model = Model(dir);
-        SemanticControl search = ControlOf(model, "vom:00025");
+        SemanticControl search = ControlOf(model, "vom:00020");
         Assert.Equal(ControlType.SearchInput, search.Type);
         Assert.Equal((ConfidenceState.Confirmed, ConfidenceSource.Override), (search.Confidence.State, search.Confidence.Source));
         Assert.Matches("<input\\b[^>]*type=\"search\"", Html(dir));   // quickstart F: the overridden region is an <input>
@@ -124,7 +124,7 @@ public sealed class US14_OverrideTests
         string dir = await Overridden("container");
         SemanticUiModel model = Model(dir);
 
-        SemanticContainer about = ContainerOf(model, "vom:00030");
+        SemanticContainer about = ContainerOf(model, "vom:00025");
         Assert.Equal((ContainerType.Fieldset, ConfidenceSource.Override), (about.Type, about.Confidence.Source));
         Assert.Matches($"<fieldset\\b[^>]*class=\"[^\"]*uxc-fieldset-{about.Id.Ordinal}\\b", Html(dir));
 
@@ -141,7 +141,7 @@ public sealed class US14_OverrideTests
     {
         string dir = await Overridden("layout");
         SemanticUiModel model = Model(dir);
-        SemanticContainer group = ContainerOf(model, "vom:00027");
+        SemanticContainer group = ContainerOf(model, "vom:00022");
 
         Assert.Equal(LayoutKind.Horizontal, model.Layout.Single(n => n.ContainerId == group.Id).Kind);
         Assert.Matches($"class=\"row\\b[^\"]*uxc-formgroup-{group.Id.Ordinal}\\b", Html(dir));   // a horizontal layout is a .row of columns
@@ -170,7 +170,7 @@ public sealed class US14_OverrideTests
     {
         string dir = await Overridden("responsive");
         SemanticUiModel model = Model(dir);
-        SemanticContainer group = ContainerOf(model, "vom:00027");
+        SemanticContainer group = ContainerOf(model, "vom:00022");
 
         Assert.Equal(992, model.Layout.Single(n => n.ContainerId == group.Id).ResponsiveHints.StackBelow);   // lg, in px (config breakpoints)
         Assert.Contains("col-lg-", Html(dir), StringComparison.Ordinal);   // the group's columns stack below lg, not md
@@ -192,7 +192,7 @@ public sealed class US14_OverrideTests
 
         (int exit, string stdout, string stderr) = await Generate(dir, Overrides);
         Assert.True(exit == 0, $"generate without any pixels: exit {exit}: {stdout}{stderr}");
-        Assert.Equal(ControlType.SearchInput, ControlOf(Model(dir), "vom:00025").Type);
+        Assert.Equal(ControlType.SearchInput, ControlOf(Model(dir), "vom:00020").Type);
     }
 
     [Fact]
@@ -221,7 +221,7 @@ public sealed class US14_OverrideTests
         string dir = await Fresh("anchor");
         string shifted = Edited(dir, entries =>
         {
-            foreach (JsonNode? e in entries.Where(e => e!["target"]!.GetValue<string>() == "vom:00025"))
+            foreach (JsonNode? e in entries.Where(e => e!["target"]!.GetValue<string>() == "vom:00020"))
             {
                 e!["target"] = "vom:09925";   // no such element: the anchor (the field's box) must find it
             }
@@ -229,7 +229,7 @@ public sealed class US14_OverrideTests
 
         (int exit, string stdout, string stderr) = await Generate(dir, shifted);
         Assert.True(exit == 0, $"generate exit {exit}: {stdout}{stderr}");
-        Assert.Equal(ControlType.SearchInput, ControlOf(Model(dir), "vom:00025").Type);
+        Assert.Equal(ControlType.SearchInput, ControlOf(Model(dir), "vom:00020").Type);
     }
 
     [Fact]
@@ -238,7 +238,7 @@ public sealed class US14_OverrideTests
         string dir = await Fresh("unresolved");
         string lost = Edited(dir, entries =>
         {
-            foreach (JsonNode? e in entries.Where(e => e!["target"]!.GetValue<string>() == "vom:00025"))
+            foreach (JsonNode? e in entries.Where(e => e!["target"]!.GetValue<string>() == "vom:00020"))
             {
                 e!["target"] = "vom:09925";
                 e["anchor"] = new JsonObject { ["x"] = 10, ["y"] = 10, ["width"] = 30, ["height"] = 30 };   // matches nothing
@@ -250,7 +250,7 @@ public sealed class US14_OverrideTests
         Assert.True(exit == 0, $"generate exit {exit}: {said}");
         Assert.Contains("vom:09925", said, StringComparison.Ordinal);
         Assert.Contains("unresolved", said, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal(ControlType.TextInput, ControlOf(Model(dir), "vom:00025").Type);   // not applied silently
+        Assert.Equal(ControlType.TextInput, ControlOf(Model(dir), "vom:00020").Type);   // not applied silently
         Assert.Equal(ControlType.Heading, ControlOf(Model(dir), "vom:00001").Type);      // the others still are
     }
 
@@ -261,7 +261,7 @@ public sealed class US14_OverrideTests
         string html = Html(dir);
         string conflicting = Edited(dir, entries => entries.Add(new JsonObject
         {
-            ["target"] = "vom:00025",
+            ["target"] = "vom:00020",
             ["anchor"] = new JsonObject { ["x"] = 426, ["y"] = 415, ["width"] = 420, ["height"] = 44 },
             ["kind"] = "controlType",
             ["value"] = "TextArea",
@@ -270,7 +270,7 @@ public sealed class US14_OverrideTests
         (int exit, string stdout, string stderr) = await Generate(dir, conflicting);
         Assert.Equal(4, exit);
         Assert.Contains("conflict", stdout + stderr, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("vom:00025", stdout + stderr, StringComparison.Ordinal);
+        Assert.Contains("vom:00020", stdout + stderr, StringComparison.Ordinal);
         Assert.Equal(html, Html(dir));   // nothing written
     }
 
@@ -283,7 +283,7 @@ public sealed class US14_OverrideTests
         (int exit, string stdout, string stderr) = await Run("generate", Path.Combine(Golden, "mockup.png"), "--out", output, "--no-validate", "--overrides", Overrides);
         Assert.True(exit is 0 or 1, $"compile exit {exit}: {stdout}{stderr}");
 
-        Assert.Equal(ControlType.SearchInput, ControlOf(Model(output), "vom:00025").Type);
+        Assert.Equal(ControlType.SearchInput, ControlOf(Model(output), "vom:00020").Type);
         using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(output, "artifacts", "run-manifest.json")));
         string? digest = manifest.RootElement.GetProperty("payload").GetProperty("digests").GetProperty("overrides").GetString();
         Assert.Matches("^sha256:[0-9a-f]{64}$", digest ?? string.Empty);

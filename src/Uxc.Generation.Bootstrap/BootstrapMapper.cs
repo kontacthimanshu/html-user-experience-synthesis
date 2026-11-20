@@ -298,11 +298,14 @@ public sealed class BootstrapMapper
             string cls = Register(table.Id, "Table", "table");
             List<List<ElementId>> rows = [];
             List<(ElementId Id, Box Box)> loose = [];
+            Dictionary<List<ElementId>, ElementId> rowOf = new(ReferenceEqualityComparer.Instance);   // a row container's cells → the row
             foreach (ElementId id in table.ChildIds.Where(id => !_nested.Contains(id)))
             {
                 if (_containers.TryGetValue(id, out SemanticContainer? row) && row.ChildIds.Count > 0)
                 {
-                    rows.Add([.. row.ChildIds]);
+                    List<ElementId> cells = [.. row.ChildIds];
+                    rows.Add(cells);
+                    rowOf[cells] = id;
                 }
                 else if (BoxOf(id) is Box box)
                 {
@@ -328,9 +331,31 @@ public sealed class BootstrapMapper
                 }
             }
 
-            rows = [.. rows.OrderBy(r => BoxOf(r[0])?.Y ?? int.MaxValue).Select(r => r.OrderBy(id => BoxOf(id)?.X ?? 0).ToList())];
-            HtmlElement Tr(List<ElementId> cells, string cell) =>
-                new("tr", [], [.. cells.Select(id => (HtmlNode)new HtmlElement(cell, cell == "th" ? [new("scope", "col")] : [], [Node(id)]))]);
+            // Rows in source order (a row container's cells left to right, keeping which row container they came from).
+            rows = [.. rows.OrderBy(r => BoxOf(r[0])?.Y ?? int.MaxValue)];
+            int columns = rows.Select(r => r.Count).DefaultIfEmpty(1).Max();
+
+            // A row container is a <tr> carrying its own class, so its measured place in the table's flow and its cells' gaps
+            // apply (the CSS generator lays a table's rows out in flow, like any other container). A lone element between rows
+            // (a rule, a stray mark) spans every column, so its width never becomes the first column's.
+            HtmlElement Tr(List<ElementId> cells, string cell)
+            {
+                List<ElementId> ordered = [.. cells.OrderBy(id => BoxOf(id)?.X ?? 0)];
+                List<HtmlAttribute> attributes = [];
+                if (rowOf.TryGetValue(cells, out ElementId rowId))
+                {
+                    // A horizontal row is a .row like any other (§3), its own rule neutralising the gutters.
+                    bool flex = _layoutOf.GetValueOrDefault(rowId)?.Kind == LayoutKind.Horizontal;
+                    string own = Register(rowId, "row", "tr");
+                    attributes.Add(new("class", flex ? $"row {own}" : own));
+                }
+
+                HtmlAttribute[] span = !rowOf.ContainsKey(cells) && ordered.Count == 1 && columns > 1
+                    ? [new("colspan", columns.ToString(CultureInfo.InvariantCulture))]
+                    : [];
+                return new("tr", attributes, [.. ordered.Select(id => (HtmlNode)new HtmlElement(cell, cell == "th" ? [new("scope", "col"), .. span] : span, [Node(id)]))]);
+            }
+
             List<HtmlNode> parts = [];
             if (rows.Count > 0)
             {

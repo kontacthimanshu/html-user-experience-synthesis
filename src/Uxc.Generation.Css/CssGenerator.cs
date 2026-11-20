@@ -466,7 +466,15 @@ public sealed class CssGenerator
             {
                 List<CssDeclaration> cells = [];
                 Complete(cells);
+                cells.Add(new("display", "block"));
                 yield return new CssRule(Repeat(target.ClassName, BootstrapDefaultsTable.TableCells.Specificity) + " > * > * > *", cells, map);
+
+                // The table's rows are laid out in flow like any container's children (each row at its measured margins, its
+                // cells at theirs), not by the table algorithm, which would size the columns from the widest cell (a full-width
+                // rule between rows) and move every other column away: the row groups have no box, and every row is a flex line
+                // of its cells (what a row container's own rule says too, so the two agree in any order), its cells blocks.
+                yield return new CssRule(selector + " > *", [new("display", "contents")], map);
+                yield return new CssRule(selector + " > * > *", [new("display", "flex"), new("flex-wrap", "nowrap"), new("align-items", "flex-start")], map);
             }
 
             if (_optionPadding.TryGetValue(id, out double optionPadding))

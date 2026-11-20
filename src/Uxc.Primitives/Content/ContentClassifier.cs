@@ -53,6 +53,8 @@ public enum ContentRole
 /// <param name="StrokeVariation">The coefficient of variation of that run width (0 = perfectly even strokes).</param>
 /// <param name="FillRatio">Ink pixels over the bounding-box area.</param>
 /// <param name="MidtoneShare">The share of member pixels whose ink coverage is between 0.2 and 0.8.</param>
+/// <param name="InkColumns">The widths, left to right, of the runs of columns holding ink, split by columns without any: the
+/// glyphs of a word whose letters only touch through their anti-aliasing (sub-pixel colour fringes are not ink).</param>
 /// <remarks>
 /// Stroke and fill are measured on <em>ink</em> pixels: a pixel's coverage is where its lightness lies between
 /// the background (the parent of the blob's largest region) and the ink (that region's colour), and ink means
@@ -60,7 +62,7 @@ public enum ContentRole
 /// </remarks>
 public sealed record ContentFeatures(
     Box Bounds, int PixelCount, int MemberCount, int SignificantColours, double DominantShare,
-    double StrokeWidth, double StrokeVariation, double FillRatio, double MidtoneShare);
+    double StrokeWidth, double StrokeVariation, double FillRatio, double MidtoneShare, IReadOnlyList<int>? InkColumns = null);
 
 /// <summary>A group of touching glyph-scale regions: a glyph, a symbol, or a patch of an image.</summary>
 public sealed record ContentBlob(int Index, IReadOnlyList<ElementId> Members, ContentFeatures Features, ContentKind Kind, int? LineIndex);
@@ -519,7 +521,7 @@ public sealed class ContentClassifier
         (double stroke, double variation) = Strokes(on, bounds.Width, bounds.Height);
         return (members, new ContentFeatures(bounds, pixels, members.Count, palette.Count, Math.Round(share, 4),
             stroke, Math.Round(variation, 4), Math.Round(inkCount / (double)(bounds.Width * bounds.Height), 4),
-            Math.Round(midtones / (double)Math.Max(1, memberPixels), 4)), dominant);
+            Math.Round(midtones / (double)Math.Max(1, memberPixels), 4), InkColumnRuns(on, bounds.Width, bounds.Height)), dominant);
     }
 
     // Lightness position between background (0) and ink (1); RGB projection when the two have similar lightness.
@@ -536,6 +538,38 @@ public sealed class ContentClassifier
     }
 
     // Stroke width per ink pixel = min(horizontal run, vertical run) through it; median and coefficient of variation.
+    // The widths of the runs of columns that hold at least one ink pixel.
+    private static int[] InkColumnRuns(bool[] on, int width, int height)
+    {
+        List<int> runs = [];
+        int run = 0;
+        for (int x = 0; x < width; x++)
+        {
+            bool ink = false;
+            for (int y = 0; y < height && !ink; y++)
+            {
+                ink = on[(y * width) + x];
+            }
+
+            if (ink)
+            {
+                run++;
+            }
+            else if (run > 0)
+            {
+                runs.Add(run);
+                run = 0;
+            }
+        }
+
+        if (run > 0)
+        {
+            runs.Add(run);
+        }
+
+        return [.. runs];
+    }
+
     private static (double Median, double Variation) Strokes(bool[] on, int width, int height)
     {
         int[] h = new int[on.Length], v = new int[on.Length];
@@ -665,10 +699,11 @@ public sealed class ContentClassifier
         // a word's letters, an eyebrow's above a title, keep their own line, and the letters of a vertical column (each alone
         // on its row, T212) never join one another.
         // A solid dot is no glyph-like blob once taller than five pixels (its stroke is its own width: the i of 40 px text), so
-        // the marks tried also take in the blobs left out of grouping; the diacritic test alone admits them.
+        // the marks tried also take in the blobs left out of grouping; the diacritic test alone admits them. A mark one pixel
+        // high is tried too: sub-pixel (ClearType) text draws a small i's dot as an orange and a blue pixel side by side.
         Dictionary<int, int> sizes = byX.GroupBy(Find).ToDictionary(g => g.Key, g => g.Count());
         int maxSide = byX.Length == 0 ? 0 : byX.Max(i => Math.Max(features[i].Bounds.Width, features[i].Bounds.Height));
-        int[] loose = [.. Enumerable.Range(0, n).Where(i => !glyphLike[i] && features[i].Bounds.Height >= 2 && Math.Max(features[i].Bounds.Width, features[i].Bounds.Height) <= maxSide / 2)];
+        int[] loose = [.. Enumerable.Range(0, n).Where(i => !glyphLike[i] && Math.Max(features[i].Bounds.Width, features[i].Bounds.Height) <= maxSide / 2)];
         int[] lefts = [.. byX.Select(i => features[i].Bounds.X)];
         List<int> joined = [];
         foreach (int m in byX.Where(i => sizes[Find(i)] == 1).Concat(loose).ToArray())
@@ -910,7 +945,27 @@ public sealed class ContentClassifier
         }
 
         ContentFeatures f = blobs[line[0]].Features;
-        return f.Bounds.Height >= 8 && f.Bounds.Width >= 3 * f.Bounds.Height && f.StrokeVariation <= 0.65;
+        return f.Bounds.Height >= 8 && f.Bounds.Width >= 3 * f.Bounds.Height && (f.StrokeVariation <= 0.65 || IsChainedWord(f));
+    }
+
+    /// <summary>
+    /// A word whose letters touch only through their sub-pixel (ClearType) fringes: one blob, but its ink falls apart into
+    /// glyphs at the columns without ink. A word has at least four of them, letter-sized (none wider than 1.2× the blob's
+    /// height, their median at most 0.8× it). Ink is measured against the blob's commonest colour, which in fringed text can be
+    /// a fringe, so the glyphs may cover only half the word's width ("Delivered": twelve runs over 33 of its 59 columns).
+    /// Its strokes vary more than a single glyph run's would (a D's bowl beside an l's stem), which is why the even-stroke
+    /// test missed it. A row of icons touching through their halos has square glyphs (median about 1× the height).
+    /// </summary>
+    private static bool IsChainedWord(ContentFeatures f)
+    {
+        if (f.InkColumns is not { Count: >= 4 } glyphs)
+        {
+            return false;
+        }
+
+        int[] widths = [.. glyphs.Order()];
+        double h = f.Bounds.Height;
+        return widths[^1] <= 1.2 * h && widths[widths.Length / 2] <= 0.8 * h;
     }
 
     /// <summary>
