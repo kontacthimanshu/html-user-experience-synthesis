@@ -31,7 +31,7 @@ public sealed partial class CliCompileContractTests : IDisposable
     private static async Task<(int Exit, string Out, string Err)> Run(params string[] args)
     {
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", .. args], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", .. args], stdout, stderr);
         return (exit, stdout.ToString(), stderr.ToString());
     }
 

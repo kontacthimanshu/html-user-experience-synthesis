@@ -25,7 +25,7 @@ public sealed class TextEffectStagesTests : IDisposable
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
     private Task<CompileResult> Compile(string name, bool validate = true) =>
-        new CompilePipeline().RunAsync(new CompileOptions { Input = Gallery, Out = Path.Combine(_root, name), Validate = validate });
+        new CompilePipeline().RunAsync(new CompileOptions { Internals = true, Input = Gallery, Out = Path.Combine(_root, name), Validate = validate });
 
     [Fact]
     public async Task One_verification_stage_settles_every_effect_and_the_report_lists_each_one_not_reproduced()

@@ -66,7 +66,7 @@ public sealed class US11_ValidationTests
         {
             string output = Path.Combine(RunRoot.Value, golden + "-" + Guid.NewGuid().ToString("N"));
             StringWriter stdout = new(), stderr = new();
-            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(GoldenDir(golden), "mockup.png"), "--out", output, .. options], stdout, stderr);
+            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", Path.Combine(GoldenDir(golden), "mockup.png"), "--out", output, .. options], stdout, stderr);
             return new Compilation(exit, stdout.ToString(), stderr.ToString(), output);
         })).Value;
         Assert.True(c.Exit is 0 or 1, c.ToString());
@@ -314,7 +314,7 @@ public sealed class US11_ValidationTests
         string expected = Path.Combine(Golden, "expected.json"), output = Path.Combine(RunRoot.Value, "accuracy-" + Guid.NewGuid().ToString("N"));
         Cli.Pipeline.CompileResult r = await new Cli.Pipeline.CompilePipeline().RunAsync(new Cli.Pipeline.CompileOptions
         {
-            Input = Path.Combine(Golden, "mockup.png"), Out = output, Validate = false, Expectations = expected,
+            Input = Path.Combine(Golden, "mockup.png"), Out = output, Validate = false, Expectations = expected, Internals = true,
         });
 
         SemanticAccuracyReport accuracy = r.Report.SemanticAccuracy ?? throw new InvalidOperationException("no semantic accuracy with expectations supplied");

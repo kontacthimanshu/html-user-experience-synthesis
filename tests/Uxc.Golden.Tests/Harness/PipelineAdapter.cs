@@ -27,6 +27,7 @@ public static class PipelineAdapter
             Input = input.SourcePxrPath ?? input.MockupPath,
             Out = input.OutputDirectory,
             Scale = ScaleFactor(input.Directory),
+            Internals = true,   // the harness reads the analysis artefacts
             Force = true,   // the harness creates the run directory before calling the pipeline
         };
 

@@ -68,7 +68,7 @@ public sealed class US12_ExplainabilityTests
         {
             string output = Path.Combine(Root.Value, key + "-" + Guid.NewGuid().ToString("N"));
             StringWriter stdout = new(), stderr = new();
-            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(golden, "mockup.png"), "--out", output, "--no-validate", .. options], stdout, stderr);
+            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", Path.Combine(golden, "mockup.png"), "--out", output, "--no-validate", .. options], stdout, stderr);
             return new Run(exit, stdout.ToString(), stderr.ToString(), output);
         })).Value;
         Assert.True(r.Exit is 0 or 1, r.ToString());

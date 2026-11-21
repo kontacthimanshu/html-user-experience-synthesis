@@ -56,7 +56,7 @@ public sealed partial class GeneratedOutputContractTests
     {
         string output = Path.Combine(RunRoot.Value, g + "-" + Guid.NewGuid().ToString("N"));
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(Synthetic, g, "mockup.png"), "--out", output, "--no-validate"], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", Path.Combine(Synthetic, g, "mockup.png"), "--out", output, "--no-validate"], stdout, stderr);
         Assert.True(exit is 0 or 1, $"{g}: exit {exit}: {stderr}");
         return new Output(output, await File.ReadAllTextAsync(Path.Combine(output, "index.html")), await File.ReadAllTextAsync(Path.Combine(output, "styles", "uxc.css")),
             ArtifactSerializer.ReadFile(Artifacts.SemanticModel, Path.Combine(output, "artifacts")).Payload);

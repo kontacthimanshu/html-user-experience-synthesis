@@ -57,6 +57,7 @@ public static class CommandCatalog
                 new("ocr", OptionKind.Value, "Text recognizer", Default: "tesseract", Validate: OneOf("tesseract", "none")),
                 Diagnostics,
                 new("minify", OptionKind.Flag, "Omit source-map comments and HTML whitespace"),
+                new("internals", OptionKind.Flag, "Also write the analysis artefacts (needed by validate, regenerate and explain)"),
                 new("deterministic", OptionKind.Flag, "Deterministic mode for every component (--no-deterministic permits parallel stages)", Default: "true", Negatable: true),
                 Force,
             ]),

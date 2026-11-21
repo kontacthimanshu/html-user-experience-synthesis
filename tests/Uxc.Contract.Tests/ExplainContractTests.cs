@@ -19,7 +19,7 @@ public sealed partial class ExplainContractTests
     {
         string output = Path.Combine(Path.GetTempPath(), "uxc-explain-contract-" + Guid.NewGuid().ToString("N"));
         int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(
-            ["generate", Path.Combine(TestPaths.RepositoryRoot, "tests", "golden", "synthetic", "login-basic", "mockup.png"), "--out", output, "--no-validate"],
+            ["generate", "--internals", Path.Combine(TestPaths.RepositoryRoot, "tests", "golden", "synthetic", "login-basic", "mockup.png"), "--out", output, "--no-validate"],
             new StringWriter(), new StringWriter());
         Assert.True(exit is 0 or 1, $"compile exit {exit}");
         return output;

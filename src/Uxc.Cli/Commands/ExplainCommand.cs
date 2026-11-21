@@ -140,8 +140,8 @@ public sealed class ExplainCommand : ICommandHandler
         string path = Path.Combine(run, "artifacts", file);
         if (!File.Exists(path))
         {
-            throw new UxcRefusal(ExitCode.InvalidRequest, $"{run} has no artifacts/{file}", "the output directory of a `uxc generate` run",
-                "pass the --out directory of a `uxc generate` run");
+            throw new UxcRefusal(ExitCode.InvalidRequest, $"{run} has no artifacts/{file}", "the output directory of a `uxc generate --internals` run",
+                "pass the --out directory of a `uxc generate` run written with --internals");
         }
 
         using JsonDocument doc = JsonDocument.Parse(File.ReadAllBytes(path));

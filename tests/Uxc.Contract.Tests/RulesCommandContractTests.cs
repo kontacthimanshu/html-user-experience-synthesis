@@ -313,7 +313,7 @@ public sealed partial class RulesCommandContractTests : IDisposable
         string output = Path.Combine(_root, "compiled");
         StringWriter stdout = new(), stderr = new();
         int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(
-            ["generate", Path.Combine(TestPaths.RepositoryRoot, "tests", "golden", "synthetic", "login-basic", "mockup.png"), "--out", output, "--no-validate", "--rules", Path.Combine(_root, "compile-rules")],
+            ["generate", "--internals", Path.Combine(TestPaths.RepositoryRoot, "tests", "golden", "synthetic", "login-basic", "mockup.png"), "--out", output, "--no-validate", "--rules", Path.Combine(_root, "compile-rules")],
             stdout, stderr);
 
         Assert.Equal((int)ExitCode.InvalidRequest, exit);

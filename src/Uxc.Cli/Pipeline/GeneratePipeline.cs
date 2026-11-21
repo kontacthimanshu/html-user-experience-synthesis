@@ -80,7 +80,7 @@ public sealed class GeneratePipeline
             if (!File.Exists(Path.Combine(run, required)))
             {
                 throw new UxcRefusal(ExitCode.InvalidRequest, $"{run} has no {required}",
-                    "the output directory of a `uxc generate` run (with artifacts/generation-inputs.json)", "pass the --out directory of a `uxc generate` run, generating it again if it predates uxc regenerate");
+                    "the output directory of a `uxc generate` run (with artifacts/generation-inputs.json)", "pass the --out directory of a `uxc generate --internals` run, generating it again if it was written without --internals or predates uxc regenerate");
             }
         }
 

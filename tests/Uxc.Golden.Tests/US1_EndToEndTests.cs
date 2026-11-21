@@ -51,7 +51,7 @@ public sealed partial class US1_EndToEndTests
     {
         string output = Path.Combine(RunRoot.Value, Path.GetFileName(Path.GetDirectoryName(input))! + "-" + Guid.NewGuid().ToString("N"));
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", input, "--out", output, "--json"], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", input, "--out", output, "--json"], stdout, stderr);
         return new Compilation(exit, stdout.ToString(), stderr.ToString(), output);
     }
 

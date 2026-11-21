@@ -47,7 +47,7 @@ public sealed partial class US1_TextTests
     {
         string output = Path.Combine(RunRoot.Value, n);
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Mockup, "--out", output, "--json", .. options], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", Mockup, "--out", output, "--json", .. options], stdout, stderr);
         return new Run(exit, stdout.ToString(), stderr.ToString(), output);
     })).Value;
 

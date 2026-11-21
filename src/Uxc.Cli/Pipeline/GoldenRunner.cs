@@ -141,6 +141,7 @@ public sealed class GoldenRunner
                 Out = output,
                 Scale = Scale(expected),
                 Expectations = expected,
+                Internals = true,   // every artefact, so --twice hashes the whole run
                 Force = true,
             }, cancellation).ConfigureAwait(false);
             return (new GoldenOutcome(name, r.Accepted ? ExitCode.Success : ExitCode.NotAccepted, null, r.Report.VisualSimilarity, r.Report.Threshold,

@@ -95,7 +95,7 @@ public sealed class US1_InputFormatTests
     {
         string output = Path.Combine(RunRoot.Value, Path.GetFileName(i).Replace('.', '-'));
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", i, "--out", output], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", i, "--out", output], stdout, stderr);
         return (exit, stderr.ToString(), output);
     })).Value;
 

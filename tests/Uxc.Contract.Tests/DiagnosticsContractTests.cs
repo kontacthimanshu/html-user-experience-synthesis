@@ -20,7 +20,7 @@ public sealed class DiagnosticsContractTests : IDisposable
     {
         string output = Path.Combine(_root, name);
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Mockup, "--out", output, "--no-validate", .. options], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", Mockup, "--out", output, "--no-validate", .. options], stdout, stderr);
         Assert.True(exit is 0 or 1, stderr.ToString());
         return output;
     }

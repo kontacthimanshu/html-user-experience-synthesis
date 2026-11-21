@@ -34,7 +34,7 @@ public sealed partial class ScriptPolicyContractTests
     {
         string output = Path.Combine(Path.GetTempPath(), "uxc-script-policy", golden + "-" + Guid.NewGuid().ToString("N"));
         StringWriter stdout = new(), stderr = new();
-        string[] args = ["generate", Path.Combine(Synthetic, golden, "mockup.png"), "--out", output, "--no-validate", .. interactive ? ["--interactive"] : Array.Empty<string>()];
+        string[] args = ["generate", "--internals", Path.Combine(Synthetic, golden, "mockup.png"), "--out", output, "--no-validate", .. interactive ? ["--interactive"] : Array.Empty<string>()];
         int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(args, stdout, stderr);
         Assert.True(exit is 0 or 1, $"{golden}: exit {exit}: {stderr}");
 
@@ -74,7 +74,7 @@ public sealed partial class ScriptPolicyContractTests
         foreach (string golden in new[] { "navigation-screen", "modal-dialog" })
         {
             string output = Path.Combine(Path.GetTempPath(), "uxc-script-policy", golden + "-needs-" + Guid.NewGuid().ToString("N"));
-            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(Synthetic, golden, "mockup.png"), "--out", output, "--no-validate"], new StringWriter(), new StringWriter());
+            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", Path.Combine(Synthetic, golden, "mockup.png"), "--out", output, "--no-validate"], new StringWriter(), new StringWriter());
             Assert.True(exit is 0 or 1, $"{golden}: exit {exit}");
             any |= ScriptPolicy.Needs(ArtifactSerializer.ReadFile(Artifacts.SemanticModel, Path.Combine(output, "artifacts")).Payload);
             Directory.Delete(output, recursive: true);

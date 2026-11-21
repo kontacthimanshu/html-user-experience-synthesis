@@ -35,7 +35,7 @@ public sealed class AnalyzeContractTests : IDisposable
         (int exit, string stdout, string stderr) = await Run("analyze", Mockup, "--out", analyzed);
         Assert.True(exit == 0, stderr);
         Assert.Contains("Analysis only", stdout, StringComparison.Ordinal);
-        Assert.True((await Run("generate", Mockup, "--out", compiled, "--no-validate")).Exit is 0 or 1);
+        Assert.True((await Run("generate", "--internals", Mockup, "--out", compiled, "--no-validate")).Exit is 0 or 1);
 
         // artifacts/ and their report pages only: no page, no styles, no assets, no vendored files, no validation report or renders.
         Assert.Equal(["artifacts", "reports"], Directory.GetFileSystemEntries(analyzed).Select(Path.GetFileName).Order(StringComparer.Ordinal));

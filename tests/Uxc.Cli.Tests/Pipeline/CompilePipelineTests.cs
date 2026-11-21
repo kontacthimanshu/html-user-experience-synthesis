@@ -32,7 +32,7 @@ public sealed class CompilePipelineTests : IDisposable
     ];
 
     private Task<CompileResult> Compile(string name, CompileOptions? overrides = null) =>
-        new CompilePipeline().RunAsync((overrides ?? new CompileOptions { Input = Login, Out = "unused" }) with { Out = Path.Combine(_root, name) });
+        new CompilePipeline().RunAsync((overrides ?? new CompileOptions { Internals = true, Input = Login, Out = "unused" }) with { Out = Path.Combine(_root, name) });
 
     [Fact]
     public async Task A_compile_writes_the_whole_output_and_a_consistent_report()
@@ -94,19 +94,19 @@ public sealed class CompilePipelineTests : IDisposable
             Ocr = Core.Configuration.UxcConfig.Default.Ocr with { Traineddata = Path.Combine(_root, "no-such.traineddata") },
         };
 
-        CompileResult r = await Compile("ocr-none", new CompileOptions { Input = Login, Out = "unused", Validate = false, Ocr = OcrMode.None, Config = missing });
+        CompileResult r = await Compile("ocr-none", new CompileOptions { Internals = true, Input = Login, Out = "unused", Validate = false, Ocr = OcrMode.None, Config = missing });
         Assert.Equal("none", r.Manifest.Versions.Ocr);
         Assert.Null(r.Manifest.Versions.Traineddata);
 
         UxcException refused = await Assert.ThrowsAnyAsync<UxcException>(() =>
-            Compile("ocr-on", new CompileOptions { Input = Login, Out = "unused", Validate = false, Ocr = OcrMode.Tesseract, Config = missing }));
+            Compile("ocr-on", new CompileOptions { Internals = true, Input = Login, Out = "unused", Validate = false, Ocr = OcrMode.Tesseract, Config = missing }));
         Assert.Equal(ExitCode.EnvironmentUnavailable, refused.ExitCode);
     }
 
     [Fact]
     public async Task Without_validation_the_run_is_never_accepted_and_says_so()
     {
-        CompileResult r = await Compile("nv", new CompileOptions { Input = Login, Out = "unused", Validate = false, Ocr = OcrMode.None });
+        CompileResult r = await Compile("nv", new CompileOptions { Internals = true, Input = Login, Out = "unused", Validate = false, Ocr = OcrMode.None });
 
         Assert.False(r.Accepted);
         Assert.False(r.Report.Validated);
@@ -141,7 +141,7 @@ public sealed class CompilePipelineTests : IDisposable
         string bogus = Path.Combine(_root, "not-an-image.png");
         await File.WriteAllTextAsync(bogus, "hello");
 
-        UxcException e = await Assert.ThrowsAnyAsync<UxcException>(() => Compile("bad", new CompileOptions { Input = bogus, Out = "unused" }));
+        UxcException e = await Assert.ThrowsAnyAsync<UxcException>(() => Compile("bad", new CompileOptions { Internals = true, Input = bogus, Out = "unused" }));
         Assert.Equal(ExitCode.InputRefused, e.ExitCode);
         Assert.False(Directory.Exists(Path.Combine(_root, "bad")));
     }

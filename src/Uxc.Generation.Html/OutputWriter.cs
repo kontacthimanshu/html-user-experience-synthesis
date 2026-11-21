@@ -35,6 +35,12 @@ public sealed record OutputBundle
     /// <summary>The source map, written to <c>artifacts/source-map.json</c>.</summary>
     public required SourceMapPayload SourceMap { get; init; }
 
+    /// <summary>
+    /// The bytes written to <c>artifacts/source-map.json</c> instead of serialising <see cref="SourceMap"/> (a trimmed,
+    /// published source map); null to serialise it.
+    /// </summary>
+    public byte[]? SourceMapContent { get; init; }
+
     /// <summary>The artefact envelope header.</summary>
     public required ArtifactHeader Header { get; init; }
 
@@ -82,7 +88,8 @@ public sealed class OutputWriter
 
     /// <summary>
     /// Whether <paramref name="target"/> may be written: it does not exist, <paramref name="force"/> is on, or it is a directory
-    /// that is empty or holds an earlier uxc output (<c>artifacts/run-manifest.json</c>), which a new run replaces as a whole.
+    /// that is empty or holds an earlier uxc output (<c>artifacts/run-manifest.json</c>, or <c>artifacts/source-map.json</c> for an
+    /// output written without the analysis artefacts), which a new run replaces as a whole.
     /// Anything else (a file, or a directory of other content) is refused, so a mistyped <c>--out</c> never deletes it.
     /// </summary>
     /// <exception cref="UxcRefusal">Exit 4: <paramref name="target"/> exists, is not an earlier output and <paramref name="force"/> is off.</exception>
@@ -101,7 +108,8 @@ public sealed class OutputWriter
 
     private static bool IsEarlierOutput(string target) =>
         Directory.Exists(target)
-        && (!Directory.EnumerateFileSystemEntries(target).Any() || File.Exists(Path.Combine(target, "artifacts", "run-manifest.json")));
+        && (!Directory.EnumerateFileSystemEntries(target).Any() || File.Exists(Path.Combine(target, "artifacts", "run-manifest.json"))
+            || File.Exists(Path.Combine(target, "artifacts", Semantic.Serialization.Artifacts.SourceMap.FileName)));
 
     /// <summary>Writes <paramref name="bundle"/> to <paramref name="outDirectory"/>; returns the files written, in path order.</summary>
     /// <exception cref="UxcRefusal">Exit 4: <paramref name="outDirectory"/> exists, is not an earlier output and <paramref name="force"/> is off. Exit 5: a vendored file fails its integrity check.</exception>
@@ -224,7 +232,7 @@ public sealed class OutputWriter
 
         files.AddRange(bundle.Assets);
         files.Add(new OutputFile("artifacts/" + Semantic.Serialization.Artifacts.SourceMap.FileName,
-            ArtifactSerializer.Serialize(Semantic.Serialization.Artifacts.SourceMap, bundle.Header, bundle.SourceMap)));
+            bundle.SourceMapContent ?? ArtifactSerializer.Serialize(Semantic.Serialization.Artifacts.SourceMap, bundle.Header, bundle.SourceMap)));
         files.AddRange(bundle.Artifacts.Select(a => a with { Path = "artifacts/" + a.Path }));
         files.AddRange(bundle.Diagnostics.Select(d => d with { Path = "diagnostics/" + d.Path }));
 

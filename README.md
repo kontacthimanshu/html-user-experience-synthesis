@@ -11,7 +11,10 @@ Then it checks its own work. It opens the page in a pinned Chrome, takes a scree
 mock-up pixel by pixel. Where they differ, it fixes the CSS and tries again.
 
 - **Offline and repeatable.** No network, no CDN. The same input always gives byte-identical output.
-- **Explainable.** Every decision records its evidence and the rule that made it. Ask `uxc explain` why.
+- **Explainable on request.** Every decision records its evidence and the rule that made it. Generate with `--internals`
+  and ask `uxc explain` why.
+- **Lean by default.** The output folder holds the page, its fidelity report and its source map (with the name editor),
+  nothing that shows how the mock-up was analysed. `--internals` adds the full analysis artefacts.
 - **Nothing is lost.** Every region of the picture is accounted for. Anything it cannot understand is kept as an
   image, never dropped.
 
@@ -62,20 +65,23 @@ These commands take one mock-up through every step. Replace `my-design.png` with
 
 ```powershell
 # 1. Generate: analyse, generate HTML/CSS, render in Chrome, compare, and auto-correct.
-uxc generate my-design.png --out out/my-design
+#    --internals keeps the analysis artefacts that steps 3-5 read; leave it out for a lean, shareable output.
+uxc generate my-design.png --out out/my-design --internals
 
 #    Useful options:
 #      --scale 2               the picture was exported at 2x (retina)
 #      --threshold 0.995       stricter pass mark (default 0.99)
 #      --interactive           include Bootstrap JS (tabs, accordions, modals)
 #      --diagnostics           write overlay images that show what was found
+#      --internals             also write the analysis artefacts (needed by explain, regenerate, validate)
 #      --breakpoints sm,md     also render at these Bootstrap breakpoints to check responsiveness
 #      --force                 replace an --out folder that is not an earlier uxc output
 #    Re-running into the same --out replaces the earlier output automatically.
 
 # 2. Look at the result.
 python -m http.server -d out/my-design
-#    out/my-design/reports/index.html   -> readable reports: score, differences, structure, decisions
+#    out/my-design/reports/index.html   -> readable reports: score, differences, source map
+#                                           (+ structure and decisions with --internals)
 
 # 3. Ask why an element was read the way it was.
 uxc explain out/my-design --at 120,240            # by pixel position
@@ -106,9 +112,9 @@ Full details are in [contracts/cli.md](specs/001-pxr-ux-to-html/contracts/cli.md
 | --- | --- |
 | `uxc generate <image> --out <dir>` | The whole job: analyse, generate HTML/CSS, render, compare and correct. |
 | `uxc analyze <image> --out <dir>` | Analyse only. Writes the model files and their report pages, no generated page. |
-| `uxc regenerate <run> [--overrides f]` | Rebuild HTML/CSS from a run's saved model, applying your overrides. Reads no pixels. |
-| `uxc validate <run>` | Re-render an output, compare it, optionally correct it, and rewrite the report. |
-| `uxc explain <run> --element <id>` / `--at x,y` | Show why an element got its type: evidence, rule and runners-up. |
+| `uxc regenerate <run> [--overrides f]` | Rebuild HTML/CSS from a run's saved model, applying your overrides. Reads no pixels. Needs a `--internals` run. |
+| `uxc validate <run>` | Re-render an output, compare it, optionally correct it, and rewrite the report. Needs a `--internals` run. |
+| `uxc explain <run> --element <id>` / `--at x,y` | Show why an element got its type: evidence, rule and runners-up. Needs a `--internals` run. |
 | `uxc rules list` / `uxc rules validate <path>` | List the active rules, or check your rule files against the schema. |
 | `uxc golden run [--twice]` / `uxc golden render` | Run the test goldens, or render an HTML page into a test mock-up. |
 
@@ -219,6 +225,8 @@ Fix the reading of one element without editing code. Put the fixes in an `overri
 
 ## What you get
 
+By default the output folder holds the page and only the reports you need to check and adjust it:
+
 ```text
 out/my-design/
 ├── index.html                  the generated page
@@ -228,31 +236,34 @@ out/my-design/
 ├── fonts/                      bundled fallback fonts actually used
 ├── assets/regions/             parts kept as images
 ├── artifacts/
-│   ├── validation-report.json  fidelity score and remaining differences
-│   ├── semantic-model.json     what each element is (framework-neutral)
-│   ├── explanations.json       evidence behind every decision
-│   ├── vom.json  layout.json  design-tokens.json  ledger.json  …
+│   ├── validation-report.json  fidelity score, pass mark, verdict, and where the page still differs
+│   ├── source-map.json         every element's id, tag, selector, classes and the mock-up area it came from
 │   └── render/                 Chrome screenshots of the generated page:
-│                               page-at-source-width.png/.pxr, plus one per --breakpoints
-├── reports/                    readable pages of every report file: open reports/index.html
+│                               page-at-source-width.png, plus one per --breakpoints
+├── reports/                    readable pages: index.html, the fidelity report and the source map (with Edit names)
 └── diagnostics/                overlays (only with --diagnostics)
 ```
 
+With `--internals` the run also writes the analysis artefacts (`semantic-model.json`, `explanations.json`, `vom.json`,
+`layout.json`, `design-tokens.json`, `ledger.json`, `candidates.json`, `spatial-graph.json`, `generation-inputs.json`,
+`run-manifest.json`, the `.pxr` matrices), the full fidelity report and source map, CSS source-map comments, and a report
+page for each. `uxc explain`, `uxc regenerate` and `uxc validate` read these, so they need a run written with `--internals`.
+
 ### Run reports
 
-Every run writes `reports/`, readable pages for all its report files. Open `reports/index.html`; it works straight
+Every run writes `reports/`, readable pages for its report files. Open `reports/index.html`; it works straight
 from disk, and the pages need no internet.
 
 | Page | Shows |
 | --- | --- |
 | Fidelity report | The visual match against the pass mark, where the differences are, and your mock-up beside the browser's render |
 | Source map | Every element of the page: its id, tag, CSS selector and classes, and the part of the mock-up it came from. Its **Edit names** tab renames ids and classes and edits ARIA (below) |
-| Run summary | Inputs, tool and browser versions, and the steps the run took |
-| Page structure | What each part was recognised as, how it nests, and its text |
-| Decisions explained | Why each element got its type: the winning rule, the evidence, the alternatives |
-| Design tokens, Layout | The repeated values, and how each container arranges its contents |
-| Region accounting | What became of every patch of the mock-up |
-| Visual elements, Recognition candidates, Spatial relationships, Generation inputs | The detailed working |
+| Run summary | Inputs, tool and browser versions, and the steps the run took (`--internals` only) |
+| Page structure | What each part was recognised as, how it nests, and its text (`--internals` only) |
+| Decisions explained | Why each element got its type: the winning rule, the evidence, the alternatives (`--internals` only) |
+| Design tokens, Layout | The repeated values, and how each container arranges its contents (`--internals` only) |
+| Region accounting | What became of every patch of the mock-up (`--internals` only) |
+| Visual elements, Recognition candidates, Spatial relationships, Generation inputs | The detailed working (`--internals` only) |
 
 Each page has a **Report** tab and a **Field guide** tab. The guide explains every field in plain words, with its
 technical name and an example. Long lists show their first 300 rows and link to the full JSON file. The pages adapt

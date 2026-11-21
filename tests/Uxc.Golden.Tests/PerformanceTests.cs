@@ -103,6 +103,7 @@ public sealed class PerformanceTests(ITestOutputHelper output) : IDisposable
     {
         CompileResult r = await new CompilePipeline().RunAsync(new CompileOptions
         {
+            Internals = true,
             Input = Input("synthetic/styled-text-gallery"), Out = Path.Combine(_root, "styled-text"), Force = true,
         });
         long verification = Stage(r.Manifest, "textEffectVerification");
@@ -117,6 +118,7 @@ public sealed class PerformanceTests(ITestOutputHelper output) : IDisposable
         Stopwatch clock = Stopwatch.StartNew();
         CompileResult r = await new CompilePipeline().RunAsync(new CompileOptions
         {
+            Internals = true,
             Input = Input("perf/desktop-1920"), Out = Path.Combine(_root, "desktop-compile"), Force = true,
         });
         long total = clock.ElapsedMilliseconds;
@@ -132,7 +134,7 @@ public sealed class PerformanceTests(ITestOutputHelper output) : IDisposable
         // A separate uxc process, so the peak is the compiler's alone (not the test host's); sampled while it runs.
         string exe = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "uxc.exe" : "uxc");
         ProcessStartInfo start = new(exe) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
-        foreach (string arg in new[] { "generate", Input("perf/large-4096"), "--out", Path.Combine(_root, "large"), "--no-validate", "--force" })
+        foreach (string arg in new[] { "generate", "--internals", Input("perf/large-4096"), "--out", Path.Combine(_root, "large"), "--no-validate", "--force" })
         {
             start.ArgumentList.Add(arg);
         }

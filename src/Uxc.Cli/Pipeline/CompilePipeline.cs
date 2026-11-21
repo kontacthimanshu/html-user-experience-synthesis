@@ -98,6 +98,14 @@ public sealed record CompileOptions
     /// <summary>Omit source-map comments from <c>uxc.css</c>.</summary>
     public bool Minify { get; init; }
 
+    /// <summary>
+    /// Also write the analysis artefacts (<c>--internals</c>): the VOM, spatial graph, candidates, ledger, explanations, layout,
+    /// design tokens, Semantic UI Model, generation inputs, run manifest, PXR matrices, the full fidelity report and source map,
+    /// and the CSS source-map comments. Off by default: the output then holds only the page, the conversion fidelity and the
+    /// source map (<see cref="PublishedOutput"/>). <c>uxc validate</c>, <c>regenerate</c> and <c>explain</c> need it on.
+    /// </summary>
+    public bool Internals { get; init; }
+
     /// <summary>Replace an existing output directory.</summary>
     public bool Force { get; init; }
 
@@ -527,25 +535,42 @@ public sealed class CompilePipeline
             IReadOnlyList<OutputFile> diagnostics = Diagnostics(analysis, render is null ? null : report);
 
             RunManifest manifest = Manifest(ingested, rules, ocr, scale);
-            List<OutputFile> artifacts =
-            [
-                .. AnalysisArtifacts(analysis, manifest),
-                new(ValidationReportArtifact.FileName, ValidationReportArtifact.Serialize(header, report)),
-                new(GenerationInputs.FileName, GenerationInputs.From(text, page.Raster, page.Substituted).Serialize(header)),   // for uxc regenerate (T198)
-            ];
+            // Without --internals only the conversion fidelity and the source map are published, trimmed (PublishedOutput).
+            bool internals = options.Internals;
+            List<OutputFile> artifacts = internals
+                ?
+                [
+                    .. AnalysisArtifacts(analysis, manifest),
+                    new(ValidationReportArtifact.FileName, ValidationReportArtifact.Serialize(header, report)),
+                    new(GenerationInputs.FileName, GenerationInputs.From(text, page.Raster, page.Substituted).Serialize(header)),   // for uxc regenerate (T198)
+                ]
+                : [new(ValidationReportArtifact.FileName, PublishedOutput.ValidationReport(ValidationReportArtifact.Serialize(header, report)))];
             if (render is not null)
             {
                 artifacts.Add(new($"render/{RenderName}.png", render.Png));
-                artifacts.Add(new($"render/{RenderName}.pxr", System.Text.Encoding.UTF8.GetBytes(render.PxrText)));
+                if (internals)
+                {
+                    artifacts.Add(new($"render/{RenderName}.pxr", System.Text.Encoding.UTF8.GetBytes(render.PxrText)));
+                }
             }
 
             foreach ((string name, PageRender breakpointRender) in breakpointRenders)
             {
                 artifacts.Add(new($"render/{name}.png", breakpointRender.Png));
-                artifacts.Add(new($"render/{name}.pxr", System.Text.Encoding.UTF8.GetBytes(breakpointRender.PxrText)));
+                if (internals)
+                {
+                    artifacts.Add(new($"render/{name}.pxr", System.Text.Encoding.UTF8.GetBytes(breakpointRender.PxrText)));
+                }
             }
 
-            OutputBundle bundle = Bundle(page, css, header, artifacts);
+            OutputBundle bundle = Bundle(page, internals ? css : PublishedOutput.Css(css), header, artifacts);
+            if (!internals)
+            {
+                bundle = bundle with
+                {
+                    SourceMapContent = PublishedOutput.SourceMap(ArtifactSerializer.Serialize(Artifacts.SourceMap, header, page.SourceMap), model),
+                };
+            }
             new OutputWriter(_vendor).Write(bundle with
             {
                 Assets = [.. bundle.Assets, new OutputFile(InputCopyPath(options.Input), File.ReadAllBytes(options.Input))],

@@ -69,7 +69,7 @@ public sealed class CompileCommandTests : IDisposable
         Assert.Null(CompileCommand.Options(Parse("m.png", "--out", "o")).Overrides);
 
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "m.png", "--out", Path.Combine(_dir, "o"), "--overrides", Path.Combine(_dir, "ov.json")], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", "m.png", "--out", Path.Combine(_dir, "o"), "--overrides", Path.Combine(_dir, "ov.json")], stdout, stderr);
         Assert.Equal(4, exit);
         Assert.False(Directory.Exists(Path.Combine(_dir, "o")));
     }

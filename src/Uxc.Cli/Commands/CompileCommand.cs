@@ -75,6 +75,7 @@ public sealed class CompileCommand : ICommandHandler
             Interactive = command.Flag("interactive"),
             Diagnostics = command.Flag("diagnostics"),
             Minify = command.Flag("minify"),
+            Internals = command.Flag("internals"),
             Force = command.Flag("force"),
             Deterministic = command.Flag("deterministic"),
         };

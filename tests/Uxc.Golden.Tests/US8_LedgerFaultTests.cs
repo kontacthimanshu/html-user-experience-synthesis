@@ -35,7 +35,7 @@ public sealed partial class US8_LedgerFaultTests
             ["generate"] = new CompileCommand(() => new CompilePipeline { Faults = new VomFault(fault) }),
         };
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(handlers).RunAsync(["generate", Mockup, "--out", output, "--no-validate"], stdout, stderr);
+        int exit = await new CliApp(handlers).RunAsync(["generate", "--internals", Mockup, "--out", output, "--no-validate"], stdout, stderr);
         return new Outcome(exit, stderr.ToString(), output);
     }
 

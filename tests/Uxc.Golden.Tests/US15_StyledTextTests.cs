@@ -66,7 +66,7 @@ public sealed partial class US15_StyledTextTests
 
         string output = Path.Combine(root, Golden + "-" + Guid.NewGuid().ToString("N"));
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(Dir, "mockup.png"), "--out", output, "--json"], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", Path.Combine(Dir, "mockup.png"), "--out", output, "--json"], stdout, stderr);
         return new Compilation(exit, stderr.ToString(), output, GoldenExpectation.Load(Dir));
     });
 

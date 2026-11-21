@@ -15,12 +15,12 @@ uxc generate <input.(png|jpg|jpeg|webp|bmp|gif|tif|tiff|pxr)> --out <dir>
             [--scale <n>] [--config <file.json>] [--rules <dir>]... [--overrides <file.json>]
             [--threshold <0..1>] [--no-validate] [--no-correct] [--max-iterations <n>]
             [--breakpoints sm,md,lg,...] [--interactive] [--ocr tesseract|none]
-            [--diagnostics] [--minify] [--deterministic] [--force] [--json]
+            [--diagnostics] [--minify] [--internals] [--deterministic] [--force] [--json]
 ```
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `--out` | required | Output directory. An existing one that is empty or an earlier uxc output (holds `artifacts/run-manifest.json`) is replaced atomically; any other existing path is refused (exit 4) unless `--force` |
+| `--out` | required | Output directory. An existing one that is empty or an earlier uxc output (holds `artifacts/run-manifest.json` or `artifacts/source-map.json`) is replaced atomically; any other existing path is refused (exit 4) unless `--force` |
 | `--scale` | `1` | Device scale factor of the mock-up (research R-004) |
 | `--config` | built-in defaults | Processing configuration ([run-artifacts.md §6](./run-artifacts.md)) |
 | `--rules` | built-in `rules/` | Additional rule directories; later directories override same `id` with a reported warning |
@@ -34,6 +34,7 @@ uxc generate <input.(png|jpg|jpeg|webp|bmp|gif|tif|tiff|pxr)> --out <dir>
 | `--ocr` | `tesseract` | Text recognizer (pinned traineddata, research R-009). Lines below the acceptance confidence are preserved visually. `none` is an explicit opt-out: the report warns "text not recognised", text area counts toward the raster-fallback ratio, and labels have no accessible name |
 | `--diagnostics` | off | Write diagnostic overlays (separate folder, FR-183) |
 | `--minify` | off | Omit source-map comments from `uxc.css` and whitespace from HTML. `artifacts/source-map.json` is still written |
+| `--internals` | off | Also write the analysis artefacts: `source.pxr`, `vom.json`, `spatial-graph.json`, `candidates.json`, `semantic-model.json`, `layout.json`, `ledger.json`, `explanations.json`, `design-tokens.json`, `generation-inputs.json`, `run-manifest.json`, the render `.pxr` files, the full `validation-report.json` and `source-map.json`, and the CSS source-map comments. Without it the output is the published set of §9. `uxc regenerate`, `validate` and `explain` need a run written with it |
 | `--deterministic` | on | Forces deterministic mode for every component (FR-186); `--no-deterministic` permits parallel stages |
 
 Pipeline: ingest → primitives → VOM → spatial graph → inference → layout → semantic model →
@@ -65,7 +66,7 @@ generator does not need pixels (FR-122, SC-009).
 - **Reads** `semantic-model.json`, `vom.json` (to resolve overrides by id, then anchor), `candidates.json` (the Probable reading
   `acceptProbable` accepts), `generation-inputs.json` (what the compile's generation took from the pixels), `source-map.json`
   (source regions), `explanations.json`, and the crops under `assets/regions/` as opaque bytes. Never `source.pxr`, the mock-up
-  or a render. A directory without these (not a compile output, or one from before `generation-inputs.json`) → exit 4.
+  or a render. A directory without these (not a compile output, one written without `--internals`, or one from before `generation-inputs.json`) → exit 4.
 - **Overrides** are read and checked before the run (invalid → exit 4), resolved against the VOM; a conflict → exit 4 before
   anything is written. Unresolved or inapplicable overrides are warnings (exit 0). A crop of an element an override made specific
   is dropped (generated live); a newly generic element gets no crop (none can be made without pixels), and that is reported.
@@ -98,7 +99,8 @@ proceeds and the drift is recorded in the report.
 - `render/page-at-source-width.*` and `render/<breakpoint>.*`;
 - `run-manifest.json`, with the current versions and an appended `validate` stage.
 
-Exit is `0` when accepted, `1` when not, and `4` for drift or for a directory that is not a compile output.
+Exit is `0` when accepted, `1` when not, and `4` for drift or for a directory that is not a compile output written with
+`--internals`.
 
 ## 5. `uxc explain`
 
@@ -202,27 +204,45 @@ Multiple conditions: the most severe wins, `6 > 3 > 5 > 2 > 4 > 1 > 0`.
 
 ## 9. Output directory layout (`generate`)
 
+By default a run publishes only the page, its conversion fidelity and its source map, so the output does not expose how the
+mock-up was analysed:
+
 ```text
 <out>/
 ├── index.html                    generated page
 ├── input-mock-up.<ext>           the input, copied byte for byte (extension lower-cased), to compare with the page
-├── styles/uxc.css                PXR-derived CSS (fidelity layer)
+├── styles/uxc.css                PXR-derived CSS (fidelity layer), without source-map comments
 ├── vendor/bootstrap/…            vendored Bootstrap CSS (+ JS only with --interactive)
 ├── vendor/bootstrap-icons/…      only if icons were substituted
 ├── fonts/…                       bundled fallback fonts actually used
 ├── assets/regions/<id>.png       raster-preserved regions (R-016)
+├── artifacts/
+│   ├── validation-report.json    conversion fidelity: visualSimilarity, threshold, passed, validated, disclaimer,
+│   │                             breakpoint checks, and the category and region of each unresolved difference and
+│   │                             each missing region (hardGateFailures)
+│   ├── source-map.json           per element: node, id, tag, selector, classes, and region (the mock-up area it reproduces)
+│   ├── render/page-at-source-width.png   the generated page rendered at the mock-up's width
+│   └── render/<breakpoint>.png   only with --breakpoints
+├── reports/                      index.html, validation-report.html (fidelity) and source-map.html, whose Edit names tab
+│                                 renames ids and classes and edits ARIA in index.html, styles/uxc.css and
+│                                 artifacts/source-map.json
+├── edits/names.json              only after Edit names saved: every rename and ARIA edit (generated name → current)
+└── diagnostics/                  only with --diagnostics (overlays, see run-artifacts.md §7)
+```
+
+With `--internals` the run also writes the analysis artefacts, untrimmed, and their report pages:
+
+```text
+<out>/
+├── styles/uxc.css                with source-map comments (/* sem:… vom:… */)
 ├── artifacts/
 │   ├── source.pxr                PXR of the input (or a copy of the given PXR)
 │   ├── vom.json  spatial-graph.json  candidates.json  semantic-model.json  layout.json
 │   ├── ledger.json  explanations.json  design-tokens.json  source-map.json  generation-inputs.json
 │   ├── render/page-at-source-width.png/.pxr   the generated page rendered at the mock-up's width
 │   ├── render/<breakpoint>.png  render/<breakpoint>.pxr   only with --breakpoints
-│   ├── validation-report.json
+│   ├── validation-report.json    the full report (error components and weights, iterations, attributed differences)
 │   └── run-manifest.json
-├── reports/                      readable pages of the artifacts: index.html, and one page per artifacts/*.json
-│                                 (a Report tab and a Field guide tab); static, self-contained, refreshed by validate and regenerate.
-│                                 source-map.html also has an Edit names tab, whose script renames ids and classes
-│                                 and edits ARIA in index.html, styles/uxc.css and artifacts/source-map.json
-├── edits/names.json              only after Edit names saved: every rename and ARIA edit (generated name → current)
-└── diagnostics/                  only with --diagnostics (overlays, see run-artifacts.md §7)
+└── reports/                      one page per artifacts/*.json (a Report tab and a Field guide tab); static,
+                                  self-contained, refreshed by validate and regenerate
 ```

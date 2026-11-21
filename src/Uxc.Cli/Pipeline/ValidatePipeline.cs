@@ -98,7 +98,7 @@ public sealed class ValidatePipeline
             if (!File.Exists(required))
             {
                 throw new UxcRefusal(ExitCode.InvalidRequest, $"{run} has no {Path.GetRelativePath(run, required)}",
-                    "the output directory of a `uxc generate` run", "pass the --out directory of a `uxc generate` run");
+                    "the output directory of a `uxc generate --internals` run", "pass the --out directory of a `uxc generate` run written with --internals");
             }
         }
 

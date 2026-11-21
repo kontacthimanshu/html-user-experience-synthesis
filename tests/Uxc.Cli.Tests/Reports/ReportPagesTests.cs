@@ -16,6 +16,7 @@ public sealed class CompiledLogin : IAsyncLifetime
 
     public async Task InitializeAsync() => await new CompilePipeline().RunAsync(new CompileOptions
     {
+        Internals = true,
         Input = Path.Combine(TestPaths.RepositoryRoot, "tests", "golden", "synthetic", "login-basic", "mockup.png"),
         Out = Out,
         Ocr = OcrMode.None,

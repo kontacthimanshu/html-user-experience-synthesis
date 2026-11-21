@@ -75,7 +75,7 @@ public sealed class US5_LayoutTests
         {
             string output = Path.Combine(RunRoot.Value, g + "-" + Guid.NewGuid().ToString("N"));
             StringWriter stdout = new(), stderr = new();
-            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(DirOf(g), "mockup.png"), "--out", output, "--json"], stdout, stderr);
+            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", Path.Combine(DirOf(g), "mockup.png"), "--out", output, "--json"], stdout, stderr);
             return new Compilation(exit, stderr.ToString(), output, GoldenExpectation.Load(DirOf(g)));
         })).Value;
         Assert.True(c.Exit is 0 or 1, c.ToString());

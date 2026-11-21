@@ -1142,6 +1142,10 @@
       "label": "Element id",
       "description": "The element's id attribute in index.html. Every element of the page has one: a styled element's is its sem- number, any other's is named after the element it sits in (sem-00036-div-1)."
     },
+    "source-map.json:region": {
+      "label": "Position in the mock-up",
+      "description": "The area of the mock-up the element reproduces, in pixels: width × height at (x, y). Layout wrappers have none."
+    },
     "sourceGeometry": {
       "label": "Position in the mock-up",
       "description": "Where it is in the mock-up: width × height at (x, y), in pixels."

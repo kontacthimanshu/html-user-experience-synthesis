@@ -68,7 +68,7 @@ public sealed class US8_UnknownPreservationTests
         {
             string output = Path.Combine(RunRoot.Value, $"unknown-widget-{r}-" + Guid.NewGuid().ToString("N"));
             StringWriter stdout = new(), stderr = new();
-            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(Golden, "mockup.png"), "--out", output, "--json"], stdout, stderr);
+            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", Path.Combine(Golden, "mockup.png"), "--out", output, "--json"], stdout, stderr);
             return new Compilation(exit, stdout.ToString(), stderr.ToString(), output, GoldenExpectation.Load(Golden));
         })).Value;
         Assert.True(c.Exit is 0 or 1, c.ToString());

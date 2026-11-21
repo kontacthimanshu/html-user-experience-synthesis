@@ -37,7 +37,7 @@ public sealed class US14_OverrideTests
     private static readonly Lazy<Task<string>> Base = new(async () =>
     {
         string output = Path.Combine(Root, "base");
-        (int exit, _, string stderr) = await Run("generate", Path.Combine(Golden, "mockup.png"), "--out", output, "--no-validate");
+        (int exit, _, string stderr) = await Run("generate", "--internals", Path.Combine(Golden, "mockup.png"), "--out", output, "--no-validate");
         Assert.True(exit is 0 or 1, $"compile exit {exit}: {stderr}");
         return output;
     });
@@ -280,7 +280,7 @@ public sealed class US14_OverrideTests
     public async Task Overrides_passed_to_compile_are_applied_and_digested_in_the_manifest()
     {
         string output = Path.Combine(Root, "compiled-" + Guid.NewGuid().ToString("N"));
-        (int exit, string stdout, string stderr) = await Run("generate", Path.Combine(Golden, "mockup.png"), "--out", output, "--no-validate", "--overrides", Overrides);
+        (int exit, string stdout, string stderr) = await Run("generate", "--internals", Path.Combine(Golden, "mockup.png"), "--out", output, "--no-validate", "--overrides", Overrides);
         Assert.True(exit is 0 or 1, $"compile exit {exit}: {stdout}{stderr}");
 
         Assert.Equal(ControlType.SearchInput, ControlOf(Model(output), "vom:00020").Type);

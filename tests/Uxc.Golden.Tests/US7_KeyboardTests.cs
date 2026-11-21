@@ -40,7 +40,7 @@ public sealed class US7_KeyboardTests
     {
         string output = Path.Combine(Path.GetTempPath(), "uxc-us7-keyboard", g + "-" + Guid.NewGuid().ToString("N"));
         StringWriter stdout = new(), stderr = new();
-        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(Synthetic, g, "mockup.png"), "--out", output, "--no-validate"], stdout, stderr);
+        int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", Path.Combine(Synthetic, g, "mockup.png"), "--out", output, "--no-validate"], stdout, stderr);
         Assert.True(exit is 0 or 1, $"{g}: exit {exit}: {stderr}");
         return (output, CompiledRun.Load(output).Output.Model);
     })).Value;

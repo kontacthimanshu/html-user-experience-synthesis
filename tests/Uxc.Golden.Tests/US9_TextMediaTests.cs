@@ -54,7 +54,7 @@ public sealed class US9_TextMediaTests
         {
             string output = Path.Combine(RunRoot.Value, Path.GetFileName(golden) + "-" + Guid.NewGuid().ToString("N"));
             StringWriter stdout = new(), stderr = new();
-            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", Path.Combine(golden, "mockup.png"), "--out", output, .. options], stdout, stderr);
+            int exit = await new CliApp(CliApp.DefaultHandlers).RunAsync(["generate", "--internals", Path.Combine(golden, "mockup.png"), "--out", output, .. options], stdout, stderr);
             return new Compilation(exit, stdout.ToString(), stderr.ToString(), output, GoldenExpectation.Load(golden));
         })).Value;
         Assert.True(c.Exit is 0 or 1, c.ToString());
