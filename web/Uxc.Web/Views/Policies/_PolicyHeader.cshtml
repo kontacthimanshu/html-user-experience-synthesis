@@ -1,0 +1,9 @@
+@model (string Title, Uxc.Web.Controllers.PolicyPage Page)
+<nav aria-label="Breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="/">@Model.Page.Brand</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+    </ol>
+</nav>
+<h1 class="h2 mb-1">@Model.Title</h1>
+<p class="text-body-secondary small mb-4">Last updated @Model.Page.Updated.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</p>

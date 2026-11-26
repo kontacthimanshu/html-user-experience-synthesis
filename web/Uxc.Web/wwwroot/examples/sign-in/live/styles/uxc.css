@@ -1,0 +1,292 @@
+@font-face {
+  font-family: uxc-arimo;
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/arimo/arimo-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: uxc-arimo;
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url("../fonts/arimo/arimo-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: uxc-arimo;
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("../fonts/arimo/arimo-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  --pxr-bg-1: #FFFFFF;
+  --pxr-text-1: #212529;
+  --pxr-radius-1: 6.25px;
+}
+
+body.uxc-page {
+  margin: 0;
+  background-color: #F3F4F6;
+}
+
+.uxc-page-0 {
+  box-sizing: border-box;
+  display: flow-root;
+  width: 1280px;
+  height: 800px;
+  margin: 0;
+  background-color: #F3F4F6;
+  border: 0;
+}
+
+.uxc-card-1 {
+  box-sizing: border-box;
+  display: flow-root;
+  width: 420px;
+  height: 480px;
+  margin: 150px 0 0 430px;
+  background-color: var(--pxr-bg-1);
+  border-style: solid;
+  border-width: 1px;
+  border-color: #DEE2E6;
+  border-radius: 12.25px 12.5px 12px 12px;
+  box-shadow: 0 4px 12px 0 #00000014;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.uxc-card-1 > .card-body {
+  color: inherit;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.uxc-row-24 {
+  box-sizing: border-box;
+  display: flex;
+  width: 62px;
+  height: 54px;
+  margin: 32px 0 0 179px;
+  --bs-gutter-x: 0;
+  --bs-gutter-y: 0;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.uxc-row-24 > * {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+
+.uxc-unknown-2 {
+  box-sizing: border-box;
+  display: block;
+  width: 62px;
+  height: 54px;
+  margin: 0;
+  background-color: #AC30B1;
+  border: 0;
+}
+
+.uxc-heading-3 {
+  box-sizing: border-box;
+  display: block;
+  width: 92px;
+  height: 26px;
+  margin: 28px 0 0 40px;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--pxr-text-1);
+  line-height: 21px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-form-21 {
+  box-sizing: border-box;
+  display: flow-root;
+  width: 340px;
+  height: 224px;
+  margin: 36px 0 0 40px;
+  border: 0;
+}
+
+.uxc-pattern-2 {
+  box-sizing: border-box;
+  border: 0;
+}
+
+.uxc-formgroup-22 {
+  display: flow-root;
+  width: 340px;
+  height: 58px;
+  margin: 0;
+}
+
+.uxc-label-4 {
+  box-sizing: border-box;
+  display: block;
+  width: 37px;
+  height: 10px;
+  margin: 0;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pxr-text-1);
+  line-height: 10px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-textinput-8 {
+  box-sizing: border-box;
+  display: block;
+  width: 340px;
+  height: 38px;
+  margin: 10px 0 0 0;
+  background-color: var(--pxr-bg-1);
+  border-style: solid;
+  border-width: 1px;
+  border-color: #CED4DA;
+  border-radius: var(--pxr-radius-1);
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  color: #6C757D;
+  padding: 0 0 0 12px;
+  line-height: 36px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.uxc-textinput-8::placeholder {
+  color: #6C757D;
+  opacity: 1;
+}
+
+.uxc-formgroup-23 {
+  display: flow-root;
+  width: 340px;
+  height: 58px;
+  margin: 24px 0 0 0;
+}
+
+.uxc-label-13 {
+  box-sizing: border-box;
+  display: block;
+  width: 66px;
+  height: 10px;
+  margin: 0;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pxr-text-1);
+  line-height: 10px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-passwordinput-14 {
+  box-sizing: border-box;
+  display: block;
+  width: 340px;
+  height: 38px;
+  margin: 10px 0 0 0;
+  background-color: var(--pxr-bg-1);
+  border-style: solid;
+  border-width: 1px;
+  border-color: #CED4DA;
+  border-radius: var(--pxr-radius-1);
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 14.546875px;
+  font-weight: 400;
+  letter-spacing: 0.484375px;
+  color: var(--pxr-text-1);
+  padding: 0 0 2.4375px 12.484375px;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.uxc-passwordinput-14::placeholder {
+  color: var(--pxr-text-1);
+  opacity: 1;
+}
+
+.uxc-button-19 {
+  box-sizing: border-box;
+  display: block;
+  width: 340px;
+  height: 44px;
+  margin: 40px 0 0 0;
+  background-color: #0D6EFD;
+  border: 0;
+  border-radius: 6px;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pxr-bg-1);
+  padding: 0;
+  text-align: center;
+  line-height: 44px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+body.uxc-page ul {
+  list-style: none;
+}
+
+body.uxc-page ol {
+  list-style: none;
+}
+
+.uxc-unknown-2 {
+  background-image: url("../assets/regions/sem-00002.png");
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-position: 0 0;
+  background-size: 62px 54px;
+}
+
+@media (max-width: 767.98px) {
+  .uxc-row-24 {
+    width: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .uxc-row-24 > * {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .uxc-unknown-2 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+}

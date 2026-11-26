@@ -1,0 +1,67 @@
+@model ContactForm
+@{
+    ViewData["Title"] = "Contact Us";
+    ViewData["Description"] = $"Questions about a conversion, a payment or the 95% fidelity guarantee? Write to the {Portal.Value.BrandName} team.";
+    ViewData["JsonLd"] = StructuredData.Breadcrumb(Context.RequestServices.GetRequiredService<SiteUrls>().Base(Context.Request), Portal.Value.BrandName, "Contact Us", "/contact");
+    bool sent = TempData["ContactSent"] is true;
+}
+<div class="row justify-content-center g-5">
+    <div class="col-lg-6">
+        <h1 class="h2 mb-3">Contact Us</h1>
+        <p class="text-body-secondary">Questions about a conversion, a payment, or the guarantee? Send us a message and we will reply by email.</p>
+        @if (sent)
+        {
+            <div class="alert alert-success" role="status">Thank you. Your message has been sent; we will reply to you by email.</div>
+        }
+        <form method="post" action="/contact" asp-antiforgery="true" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Name</label>
+                <input asp-for="Name" class="form-control" autocomplete="name" required />
+                <span asp-validation-for="Name" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email address</label>
+                <input asp-for="Email" type="email" class="form-control" autocomplete="email" required />
+                <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Reference" class="form-label"></label>
+                <input asp-for="Reference" class="form-control" />
+                <span asp-validation-for="Reference" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Message" class="form-label">Message</label>
+                <textarea asp-for="Message" class="form-control" rows="6" required></textarea>
+                <span asp-validation-for="Message" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="hp-field" aria-hidden="true">
+                <label for="Website">Leave this empty</label>
+                <input asp-for="Website" tabindex="-1" autocomplete="off" />
+            </div>
+            <button type="submit" class="btn btn-primary">Send message</button>
+        </form>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6">Email</h2>
+                <p><a href="mailto:@Portal.Value.SupportEmail">@Portal.Value.SupportEmail</a></p>
+                @if (!string.IsNullOrWhiteSpace(Portal.Value.SupportPhone))
+                {
+                    <h2 class="h6">Phone</h2>
+                    <p><a href="tel:@Portal.Value.SupportPhone.Replace(" ", string.Empty)">@Portal.Value.SupportPhone</a></p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Portal.Value.LegalName))
+                {
+                    <h2 class="h6">Business</h2>
+                    <p class="mb-0">@Portal.Value.LegalName</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Portal.Value.PostalAddress))
+                {
+                    <address class="mb-0 mt-1 pre-line">@Portal.Value.PostalAddress</address>
+                }
+            </div>
+        </div>
+    </div>
+</div>

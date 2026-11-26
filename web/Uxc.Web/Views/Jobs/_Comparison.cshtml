@@ -1,0 +1,18 @@
+@model ConversionJob
+<div class="row g-3 mt-2">
+    <div class="col-md-6">
+        <figure class="figure w-100">
+            <figcaption class="figure-caption mb-1">Your mock-up</figcaption>
+            <img class="img-fluid border rounded compare" src="/jobs/@Model.Id/mockup" alt="Your uploaded mock-up" loading="lazy" />
+        </figure>
+    </div>
+    @if (Model.HasPreview)
+    {
+        <div class="col-md-6">
+            <figure class="figure w-100">
+                <figcaption class="figure-caption mb-1">The generated page, rendered in Chrome</figcaption>
+                <img class="img-fluid border rounded compare" src="/jobs/@Model.Id/preview" alt="Screenshot of the generated HTML page" loading="lazy" />
+            </figure>
+        </div>
+    }
+</div>

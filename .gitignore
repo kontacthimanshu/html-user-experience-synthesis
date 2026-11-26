@@ -451,3 +451,6 @@ tools/tessdata/
 
 # Actual-vs-expected artefacts written by failing golden/snapshot tests
 *.actual.*
+
+# Web portal run-time data (customer uploads, outputs, mail)
+web/Uxc.Web/App_Data/

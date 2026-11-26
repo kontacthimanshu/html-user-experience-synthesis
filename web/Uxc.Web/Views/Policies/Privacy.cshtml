@@ -1,0 +1,75 @@
+@model Uxc.Web.Controllers.PolicyPage
+@inject SiteUrls Urls
+@{
+    ViewData["Title"] = "Privacy Policy";
+    ViewData["Description"] = $"What {Model.Brand} collects when you convert a mock-up (your details, your image and its result), why, who processes it, how long it is kept and your choices.";
+    ViewData["JsonLd"] = StructuredData.Breadcrumb(Urls.Base(Context.Request), Model.Brand, "Privacy Policy", "/privacy");
+}
+<div class="row justify-content-center">
+    <article class="col-lg-8 policy">
+        <partial name="_PolicyHeader" model='("Privacy Policy", Model)' />
+
+        <p>This policy explains how <strong>@Model.Business</strong> handles personal data when you use @Model.Brand at
+            <a href="@Model.SiteUrl">@Model.SiteUrl</a>.</p>
+
+        <h2 class="h5 mt-4">What we collect</h2>
+        <ul>
+            <li><strong>Your details:</strong> name, email address, company (optional) and billing address, entered before you
+                upload.</li>
+            <li><strong>Your mock-up and its result:</strong> the image you upload, the generated page, its fidelity report and,
+                when 95% is not reached, the reasons.</li>
+            <li><strong>Payment records:</strong> the Razorpay order and payment identifiers, amount, currency and status. Card,
+                UPI and bank details are handled by Razorpay and never reach us.</li>
+            <li><strong>Messages</strong> you send through the contact form.</li>
+            <li><strong>Technical data:</strong> IP addresses and request logs, used for security, rate limiting and fixing
+                problems.</li>
+        </ul>
+
+        <h2 class="h5 mt-4">Why we use it</h2>
+        <ul>
+            <li>To convert your mock-up, take payment, and deliver the package to your email address (performing our contract
+                with you).</li>
+            <li>To keep records of payments as the law requires.</li>
+            <li>To answer your questions and resolve problems.</li>
+            <li>To improve the converter, using the archived mock-ups and results (our legitimate interest). We do not sell
+                personal data, and we do not use it for advertising.</li>
+        </ul>
+
+        <h2 class="h5 mt-4">Who processes it</h2>
+        <ul>
+            <li><strong>Microsoft Azure:</strong> hosting, storage and sending email, on our behalf.</li>
+            <li><strong>Razorpay:</strong> payment processing, under its own privacy policy.</li>
+        </ul>
+        <p>Data may be processed outside your country, with the safeguards these providers offer.</p>
+
+        <h2 class="h5 mt-4">How long we keep it</h2>
+        <ul>
+            <li>Your result page and its files stay on the conversion server for @Model.RetentionDays days, then are deleted.</li>
+            <li>A private archive copy of each mock-up, its result and your details is kept in secure cloud storage to support
+                you and improve the converter, until you ask us to delete it.</li>
+            <li>Payment records are kept for as long as tax and accounting law requires.</li>
+        </ul>
+
+        <h2 class="h5 mt-4">Cookies</h2>
+        <p>We use only cookies the site needs to work: a security cookie that protects forms, and an encrypted cookie that
+            remembers the details you entered for up to 4 hours while you complete a conversion. There are no analytics or
+            advertising cookies.</p>
+
+        <h2 class="h5 mt-4">Your choices and rights</h2>
+        <p>You can ask for a copy of your data, its correction, or its deletion (including the archive copy) by writing to
+            <a href="mailto:@Model.SupportEmail">@Model.SupportEmail</a> from the email address you used. Mention your result
+            page's address if you have it. We answer within 30 days.</p>
+
+        <h2 class="h5 mt-4">Security</h2>
+        <p>Data travels over HTTPS and is stored in access-controlled cloud storage. Each result page has a long random
+            address known only to you, and is never listed by search engines.</p>
+
+        <h2 class="h5 mt-4">Children</h2>
+        <p>The service is meant for professionals and is not directed at children under 18.</p>
+
+        <h2 class="h5 mt-4">Changes</h2>
+        <p>We will post any change to this policy here, with a new date.</p>
+
+        <partial name="_PolicyContact" model="Model" />
+    </article>
+</div>

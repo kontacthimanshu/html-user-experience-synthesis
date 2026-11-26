@@ -1,0 +1,25 @@
+@model string
+@{
+    ViewData["Title"] = "Something went wrong";
+    int status = Context.Response.StatusCode;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7 text-center">
+        @if (status == 404)
+        {
+            <h1 class="h3">Page not found</h1>
+            <p class="text-body-secondary">The page does not exist, or the conversion it showed has expired and was deleted.</p>
+        }
+        else if (status == 429)
+        {
+            <h1 class="h3">Too many requests</h1>
+            <p class="text-body-secondary">Please wait a little and try again.</p>
+        }
+        else
+        {
+            <h1 class="h3">Something went wrong</h1>
+            <p class="text-body-secondary">Please try again. If it keeps happening, <a href="/contact">contact us</a> and quote reference <code>@Model</code>.</p>
+        }
+        <a class="btn btn-primary mt-2" href="/">Back to the home page</a>
+    </div>
+</div>

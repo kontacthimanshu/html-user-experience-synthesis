@@ -1,0 +1,92 @@
+@model IReadOnlyList<Example>
+@inject SiteUrls Urls
+@{
+    ViewData["Title"] = "Mock-up to HTML examples with measured fidelity";
+    ViewData["Description"] = "Real PNG mock-ups converted to Bootstrap HTML, side by side with the rendered page and the measured fidelity score, including one that fell short of 95% and would not be charged.";
+    string baseUrl = Urls.Base(Context.Request);
+    ViewData["JsonLd"] = StructuredData.Breadcrumb(baseUrl, Portal.Value.BrandName, "Examples", "/examples");
+    List<Example> passed = Model.Where(e => e.Passed).ToList();
+    List<Example> fellShort = Model.Where(e => !e.Passed).ToList();
+    int index = 0;
+}
+<nav aria-label="Breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="/">@Portal.Value.BrandName</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Examples</li>
+    </ol>
+</nav>
+<div class="row">
+    <div class="col-lg-9">
+        <h1 class="h2 mb-3">Mock-up to HTML examples</h1>
+        <p class="lead text-body-secondary">
+            Each example below is a PNG mock-up converted by the same converter you use, shown next to a screenshot of
+            the HTML page it produced. The percentage is the measured visual similarity between the two, the number the
+            95% guarantee is judged on.
+        </p>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-body-secondary">Examples are being prepared. <a href="/">Try your own mock-up</a> in the meantime.</p>
+}
+
+@foreach (Example e in passed.Concat(fellShort))
+{
+    if (e == fellShort.FirstOrDefault())
+    {
+        <h2 class="h4 mt-5 mb-2" id="below-95">When a mock-up falls short</h2>
+        <p class="text-body-secondary mb-4">Not every image reaches 95%. When one does not, you are not asked to pay, and the
+            result page explains why, like this:</p>
+    }
+
+    bool eager = index++ == 0;
+    string fidelity = FidelityAssessor.Percent(e.Similarity);
+    <article class="example card shadow-sm mb-4" id="@e.Slug" aria-labelledby="@(e.Slug)-title">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-2">
+                <h2 class="h5 mb-0" id="@(e.Slug)-title">@e.Title</h2>
+                @if (e.Passed)
+                {
+                    <span class="badge text-bg-success fs-6">@fidelity fidelity</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary fs-6">@fidelity fidelity · not charged</span>
+                }
+            </div>
+            <p class="text-body-secondary mb-3">@e.Summary <span class="text-nowrap">(@e.Width × @e.Height px)</span></p>
+            @if (!e.Passed && e.Reason is string reason)
+            {
+                <p class="alert alert-warning py-2 small mb-3"><strong>Why it was not charged:</strong> @reason</p>
+            }
+            <div class="row g-3">
+                <figure class="col-md-6 mb-0">
+                    <img class="example-shot border rounded" src="@e.Folder/mockup.png" width="@e.Width" height="@e.Height"
+                         alt="@($"{e.Title}: the original mock-up image")" loading="@(eager ? "eager" : "lazy")" decoding="async" />
+                    <figcaption class="small text-body-secondary mt-1">The mock-up (PNG)</figcaption>
+                </figure>
+                <figure class="col-md-6 mb-0">
+                    <img class="example-shot border rounded" src="@e.Folder/render.png" width="@e.Width" height="@e.Height"
+                         alt="@($"{e.Title}: the generated HTML page rendered in Chrome")" loading="@(eager ? "eager" : "lazy")" decoding="async" />
+                    <figcaption class="small text-body-secondary mt-1">The generated HTML, rendered in Chrome</figcaption>
+                </figure>
+            </div>
+            @if (e.Live)
+            {
+                <a class="btn btn-outline-primary btn-sm mt-3" href="@e.Folder/live/index.html" rel="nofollow">Open the generated HTML page</a>
+            }
+        </div>
+    </article>
+}
+
+<div class="card bg-body-tertiary border-0 mt-5">
+    <div class="card-body p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+            <h2 class="h5 mb-1">Convert your own mock-up</h2>
+            <p class="mb-0 text-body-secondary">@Pricing.Value.Summary, charged only at 95% fidelity or better.</p>
+        </div>
+        <a class="btn btn-primary" href="/">Start converting</a>
+    </div>
+</div>
+<p class="mt-4">How is fidelity measured? See the <a href="/faq#fidelity">FAQ</a>.</p>

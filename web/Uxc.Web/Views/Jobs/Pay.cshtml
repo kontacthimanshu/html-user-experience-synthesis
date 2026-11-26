@@ -1,0 +1,94 @@
+@model JobPage
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    ConversionJob job = Model.Job;
+    ViewData["Title"] = "Payment";
+    string similarity = job.VisualSimilarity is double s ? FidelityAssessor.Percent(s) : "—";
+    string base_ = $"/jobs/{job.Id}";
+    string token = Antiforgery.GetAndStoreTokens(Context).RequestToken!;
+    string theme = Context.RequestServices.GetRequiredService<IOptions<RazorpayOptions>>().Value.ThemeColor;
+    CustomerDetails? c = job.Customer;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <partial name="_WizardSteps" model="4" />
+        <div class="card shadow-sm" id="job" data-job-url="@base_" data-state="@job.State" data-poll="false" data-token="@token"
+             data-email="@job.Email" data-name="@c?.Name" data-brand="@Portal.Value.BrandName" data-theme="@theme">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">Step 4 of 4: Payment</h1>
+
+                <h2 class="h6 text-uppercase text-body-secondary">Order summary</h2>
+                <table class="table align-middle">
+                    <tbody>
+                        <tr>
+                            <td>
+                                Mock-up to HTML conversion<br />
+                                <span class="small text-body-secondary">@job.OriginalFileName · @job.Width × @job.Height px · measured fidelity <strong>@similarity</strong></span>
+                            </td>
+                            <td class="text-end fw-semibold">@Model.Price</td>
+                        </tr>
+                        <tr class="fw-bold">
+                            <td>Total</td>
+                            <td class="text-end">@Model.Price</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <h2 class="h6 text-uppercase text-body-secondary">Billed to</h2>
+                        @if (c is not null)
+                        {
+                            <address class="mb-0">
+                                <strong>@c.Name</strong><br />
+                                @if (c.Company is string company)
+                                {
+                                    @company<br />
+                                }
+                                @foreach (string line in c.AddressLines())
+                                {
+                                    @line<br />
+                                }
+                            </address>
+                        }
+                    </div>
+                    <div class="col-md-6">
+                        <h2 class="h6 text-uppercase text-body-secondary">Delivered to</h2>
+                        <p class="mb-0">@job.Email</p>
+                        <p class="small text-body-secondary">The HTML package is emailed as soon as payment is confirmed, and can be downloaded from your result page.</p>
+                    </div>
+                </div>
+
+                <div id="pay-error" class="alert alert-danger d-none" role="alert"></div>
+                @if (Model.PaymentsAvailable)
+                {
+                    <button type="button" class="btn btn-success btn-lg w-100" id="pay">Pay @Model.Price</button>
+                    <p class="small text-body-secondary text-center mt-2 mb-0">
+                        Secure payment by Razorpay, charged in @Model.Price.Currency.
+                        @(Model.Price.IsRupees ? "UPI, Indian cards, netbanking and wallets accepted." : "International cards accepted.")
+                        By paying you agree to the <a href="/terms">Terms</a> and the <a href="/refunds">Refund &amp; Cancellation Policy</a>.
+                    </p>
+                }
+                else if (Model.PaymentsSimulated)
+                {
+                    <form method="post" action="@base_/simulate-payment" asp-antiforgery="true">
+                        <button type="submit" class="btn btn-warning btn-lg w-100">Simulate payment of @Model.Price (development)</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="mb-0">Payments are not available right now. Please try again later.</p>
+                }
+                <p class="text-center mt-3 mb-0"><a href="@base_" class="small">Back to the result</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (Model.PaymentsAvailable)
+    {
+        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    }
+    <script src="~/js/job.js" asp-append-version="true"></script>
+}

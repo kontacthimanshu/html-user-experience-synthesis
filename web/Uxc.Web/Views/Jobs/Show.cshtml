@@ -1,0 +1,130 @@
+@model JobPage
+@{
+    ConversionJob job = Model.Job;
+    ViewData["Title"] = job.State switch
+    {
+        JobState.Queued or JobState.Converting => "Converting",
+        JobState.AwaitingPayment => "Congratulations",
+        JobState.FidelityNotMet => "Fidelity below 95%",
+        JobState.Failed => "Conversion failed",
+        _ => "Your conversion",
+    };
+    string similarity = job.VisualSimilarity is double s ? FidelityAssessor.Percent(s) : "not measured";
+    string threshold = FidelityAssessor.Percent(job.Threshold > 0 ? job.Threshold : ConversionOptions.GuaranteedMinimum);
+    bool belowBar = job.VisualSimilarity is not double measured || measured < (job.Threshold > 0 ? job.Threshold : ConversionOptions.GuaranteedMinimum);
+    bool converting = job.State is JobState.Queued or JobState.Converting;
+    bool poll = converting || job.State == JobState.Paid;
+    string base_ = $"/jobs/{job.Id}";
+    int step = job.State switch { JobState.Queued or JobState.Converting => 2, JobState.Paid or JobState.Delivered => 5, _ => 3 };
+    string greeting = job.Customer?.Name is string name ? name.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0] : "there";
+}
+<div class="row justify-content-center">
+<div class="col-lg-10">
+<partial name="_WizardSteps" model="step" />
+<div id="job" data-job-url="@base_" data-state="@job.State" data-poll="@(poll ? "true" : "false")"
+     data-estimated="@Model.EstimatedSeconds">
+
+    <p class="text-body-secondary small mb-2">Mock-up: <strong>@job.OriginalFileName</strong> (@job.Width × @job.Height px) · results to @job.Email</p>
+
+    @switch (job.State)
+    {
+        case JobState.Queued:
+        case JobState.Converting:
+            <div class="card shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <h1 class="h4 mb-1" id="progress-title">@(job.State == JobState.Queued ? "Waiting for a converter…" : "Converting and measuring your mock-up…")</h1>
+                    <p class="text-body-secondary mb-4" id="progress-detail">
+                        @(job.State == JobState.Queued && Model.QueuePosition > 0 ? $"{Model.QueuePosition} conversion(s) ahead of yours." : "This page updates by itself.")
+                    </p>
+                    <div class="progress mb-2" role="progressbar" aria-label="Conversion progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height: 1.5rem;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" id="convert-bar" style="width: 0%">0%</div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-body-secondary">
+                        <span id="convert-stage">@(job.State == JobState.Queued ? "Queued" : "Generating HTML, rendering in Chrome, comparing, correcting")</span>
+                        <span id="convert-eta">Estimated time: about @Model.EstimatedSeconds s</span>
+                    </div>
+                    <ol class="convert-stages small mt-4 mb-0">
+                        <li class="done">Uploaded</li>
+                        <li class="@(job.State == JobState.Converting ? "done" : "current")" id="stage-queued">Converter assigned</li>
+                        <li class="@(job.State == JobState.Converting ? "current" : string.Empty)" id="stage-converting">Generating HTML and measuring fidelity in Chrome</li>
+                        <li>Result</li>
+                    </ol>
+                    <p class="small text-body-secondary mt-4 mb-0">The time is an estimate from your image's size. Keep or bookmark this page's address: it is the way back to your result.</p>
+                </div>
+            </div>
+            break;
+
+        case JobState.AwaitingPayment:
+            <div class="card border-success shadow-sm congrats">
+                <div class="card-body p-4 p-md-5 text-center">
+                    <div class="congrats-icon mb-3" aria-hidden="true">&#127881;</div>
+                    <h1 class="h2 fw-bold">Congratulations, @greeting!</h1>
+                    <p class="lead mb-1">Your mock-up was converted to HTML with <strong>@similarity fidelity</strong>,</p>
+                    <p class="lead">@(job.VisualSimilarity >= 1 ? "a perfect match, " : string.Empty)at or above our @threshold guarantee.</p>
+                    <p class="text-body-secondary mb-4">
+                        Complete your payment of <strong>@Model.Price</strong> and we will email the HTML package to <strong>@job.Email</strong> straight away.
+                    </p>
+                    <a class="btn btn-success btn-lg px-5" href="@base_/pay" id="continue-to-payment">Continue to payment</a>
+                    <p class="small text-body-secondary mt-3 mb-0">Not ready? This page stays available for a few days; come back to it any time.</p>
+                </div>
+            </div>
+            <partial name="_Comparison" model="job" />
+            break;
+
+        case JobState.FidelityNotMet:
+        case JobState.Failed:
+            <div class="alert alert-warning" role="status">
+                <h1 class="h4 mb-1">
+                    @(job.State == JobState.Failed ? "We could not convert this mock-up"
+                        : belowBar ? $"Fidelity {similarity}: below the {threshold} guarantee"
+                        : $"Fidelity {similarity}, but the result could not be completed")
+                </h1>
+                <p class="mb-0"><strong>No money has been taken, and no payment will be requested.</strong>
+                    @(job.State == JobState.FidelityNotMet ? $"We only charge when the result reaches at least {threshold}." : string.Empty)</p>
+            </div>
+            <h2 class="h5 mt-4">@(belowBar ? "Why 95% fidelity could not be achieved" : "What went wrong")</h2>
+            <ol class="reasons">
+                @foreach (FidelityReason reason in job.Reasons)
+                {
+                    <li><strong>@reason.Title</strong><br /><span class="text-body-secondary">@reason.Detail</span></li>
+                }
+            </ol>
+            <h2 class="h6 mt-4">What usually helps</h2>
+            <ul class="small text-body-secondary">
+                <li>Upload one screen per image, exported at 1x, as PNG rather than JPEG.</li>
+                <li>Crop away browser chrome, device frames and empty margins.</li>
+                <li>Flat designs convert best; large photos, textures and text over images lower fidelity.</li>
+            </ul>
+            <a href="/upload" class="btn btn-primary">Try another mock-up</a>
+            @if (job.HasPreview)
+            {
+                <partial name="_Comparison" model="job" />
+            }
+            break;
+
+        case JobState.Paid:
+            <div class="alert alert-success" role="status">
+                <h1 class="h4 mb-1">Payment received, thank you</h1>
+                <p class="mb-0">We are emailing your HTML package to <strong>@job.Email</strong> now. You can also download it here.</p>
+            </div>
+            <a class="btn btn-primary" href="@base_/download">Download the HTML package</a>
+            break;
+
+        case JobState.Delivered:
+            <div class="alert alert-success" role="status">
+                <h1 class="h4 mb-1">Your HTML has been delivered</h1>
+                <p class="mb-0">The package was emailed to <strong>@job.Email</strong>. Check your spam folder if you cannot find it.
+                    Payment reference: <code>@job.PaymentId</code>.</p>
+            </div>
+            <a class="btn btn-primary" href="@base_/download">Download the HTML package</a>
+            <a class="btn btn-outline-secondary ms-2" href="/upload">Convert another mock-up</a>
+            <p class="small text-body-secondary mt-3">Unzip it and serve the <code>html</code> folder over HTTP (for example <code>python -m http.server -d html</code>) to view the page.</p>
+            break;
+    }
+</div>
+</div>
+</div>
+
+@section Scripts {
+    <script src="~/js/job.js" asp-append-version="true"></script>
+}

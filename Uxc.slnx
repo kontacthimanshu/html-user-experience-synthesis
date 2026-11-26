@@ -43,6 +43,10 @@
     <Project Path="tests/Uxc.Validation.Tests/Uxc.Validation.Tests.csproj" />
     <Project Path="tests/Uxc.Vom.Tests/Uxc.Vom.Tests.csproj" />
   </Folder>
+  <Folder Name="/web/">
+    <Project Path="web/Uxc.Web/Uxc.Web.csproj" />
+    <Project Path="web/Uxc.Web.Tests/Uxc.Web.Tests.csproj" />
+  </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Uxc.Tools.FontMetrics/Uxc.Tools.FontMetrics.csproj" />
     <Project Path="tools/Uxc.Tools.IconIndex/Uxc.Tools.IconIndex.csproj" />

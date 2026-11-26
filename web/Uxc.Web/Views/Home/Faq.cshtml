@@ -1,0 +1,51 @@
+@model IReadOnlyList<FaqEntry>
+@inject SiteUrls Urls
+@{
+    ViewData["Title"] = "Mock-up to HTML FAQ: fidelity, pricing and files";
+    ViewData["Description"] = $"Answers about converting PNG and JPEG mock-ups to HTML: how 95% fidelity is measured, what happens below 95%, the {Pricing.Value.Display} price, accepted files and what you receive.";
+    string baseUrl = Urls.Base(Context.Request);
+    ViewData["JsonLd"] = new[] { StructuredData.FaqPage(Model), StructuredData.Breadcrumb(baseUrl, Portal.Value.BrandName, "FAQ", "/faq") };
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="/">@Portal.Value.BrandName</a></li>
+                <li class="breadcrumb-item active" aria-current="page">FAQ</li>
+            </ol>
+        </nav>
+        <h1 class="h2 mb-3">Frequently asked questions</h1>
+        <p class="lead text-body-secondary mb-4">How the mock-up to HTML conversion works, how fidelity is measured, and what you pay for.</p>
+
+        <nav aria-label="Questions" class="mb-5">
+            <ul class="faq-index">
+                @foreach (FaqEntry entry in Model)
+                {
+                    <li><a href="#@entry.Id">@entry.Question</a></li>
+                }
+            </ul>
+        </nav>
+
+        @foreach (FaqEntry entry in Model)
+        {
+            <section class="faq-entry" id="@entry.Id" aria-labelledby="@(entry.Id)-q">
+                <h2 class="h5" id="@(entry.Id)-q">@entry.Question</h2>
+                @foreach (string paragraph in entry.Answer)
+                {
+                    <p>@paragraph</p>
+                }
+            </section>
+        }
+
+        <div class="card bg-body-tertiary border-0 mt-5">
+            <div class="card-body p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div>
+                    <h2 class="h5 mb-1">Ready to try it?</h2>
+                    <p class="mb-0 text-body-secondary">See the measured fidelity before you pay. Below 95%, you pay nothing.</p>
+                </div>
+                <a class="btn btn-primary" href="/">Convert a mock-up</a>
+            </div>
+        </div>
+        <p class="mt-4">Another question? <a href="/contact">Contact us</a>, or browse the <a href="/examples">examples</a>.</p>
+    </div>
+</div>

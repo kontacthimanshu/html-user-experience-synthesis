@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Uxc.Web: the internet-facing portal that sells uxc conversions (one mock-up -> one HTML deliverable).
+
+    It lives under web/ rather than src/ on purpose: src/ holds the compiler's layered projects, whose dependency graph
+    the architecture tests pin, and the portal is not one of those layers. The portal does not reference the compiler
+    in-process either. It runs the shipped uxc command line as a child process (Services/UxcProcessConverter.cs), so:
+      * the uxc console application ships unchanged and separately (src/Uxc.Cli);
+      * a slow, memory-hungry or crashing conversion cannot take the web server down, and is killed on timeout.
+
+    Shared build settings (warnings as errors, nullable, invariant globalization) come from /Directory.Build.props.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Uxc.Web</RootNamespace>
+    <AssemblyName>Uxc.Web</AssemblyName>
+    <!-- Customer data (uploads, outputs, contact messages) is written under App_Data at run time and never published. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);App_Data/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <!--
+    Azure services, reached by connection string or by the App Service's managed identity (Azure.Identity):
+      * the conversion archive, Azure Blob Storage (Services/ConversionArchive.cs);
+      * email, Azure Communication Services (Services/AcsEmailSender.cs).
+  -->
+  <ItemGroup>
+    <PackageReference Include="Azure.Communication.Email" Version="1.1.0" />
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.29.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Uxc.Web.Tests" />
+  </ItemGroup>
+
+</Project>

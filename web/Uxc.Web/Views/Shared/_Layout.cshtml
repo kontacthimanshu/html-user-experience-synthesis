@@ -1,0 +1,100 @@
+@inject SiteUrls Urls
+@{
+    // Per page: ViewData["Title"] (or ViewData["FullTitle"] for the whole <title>), ViewData["Description"],
+    // ViewData["NoIndex"] = true for pages that must stay out of search results, and ViewData["JsonLd"] for
+    // structured data (any object; serialized to JSON-LD).
+    string brand = Portal.Value.BrandName;
+    string title = ViewData["FullTitle"] as string ?? (ViewData["Title"] is string t ? $"{t} | {brand}" : brand);
+    string description = ViewData["Description"] as string
+        ?? "Convert a PNG or JPEG UI mock-up into semantic, responsive Bootstrap HTML. 95% fidelity guaranteed or no money is taken.";
+    string requestPath = Context.Request.Path.Value ?? "/";
+    string? page = SiteUrls.IndexablePages.FirstOrDefault(p => string.Equals(p, requestPath.TrimEnd('/').Length == 0 ? "/" : requestPath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase));
+    bool noIndex = ViewData["NoIndex"] is true || !Portal.Value.AllowIndexing || SiteUrls.IsPrivate(Context.Request.Path)
+        || Context.Response.StatusCode >= 400 || page is null;
+    string? canonical = noIndex ? null : Urls.Absolute(Context.Request, page!);
+    string socialImage = Urls.Absolute(Context.Request, "/img/og-card.png");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title</title>
+    <meta name="description" content="@description" />
+    @if (noIndex)
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+    else
+    {
+        <link rel="canonical" href="@canonical" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="@brand" />
+        <meta property="og:title" content="@title" />
+        <meta property="og:description" content="@description" />
+        <meta property="og:url" content="@canonical" />
+        <meta property="og:image" content="@socialImage" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="A UI mock-up converted to HTML, with the promise: 95% fidelity guaranteed or no money is taken" />
+        <meta property="og:locale" content="en_US" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="@title" />
+        <meta name="twitter:description" content="@description" />
+        <meta name="twitter:image" content="@socialImage" />
+    }
+    <meta name="theme-color" content="#0d6efd" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @if (!noIndex && ViewData["JsonLd"] is object data)
+    {
+        @* System.Text.Json escapes <, > and & by default, so the data cannot close the script element. The ! opts the
+           element out of the script tag helper, which would otherwise write the type as application/ld&#x2B;json. *@
+        <!script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(data))</!script>
+    }
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 p-2 bg-body border rounded" href="#content">Skip to content</a>
+    <header>
+        <nav class="navbar navbar-expand-sm border-bottom bg-body" aria-label="Main">
+            <div class="container">
+                <a class="navbar-brand fw-semibold" href="/">@brand</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="nav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item"><a class="nav-link" href="/">Convert</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/examples">Examples</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/faq">FAQ</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/contact">Contact Us</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main id="content" class="flex-grow-1 py-4 py-md-5">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+    <footer class="border-top py-4 text-body-secondary small">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
+            <span>&copy; @DateTime.UtcNow.Year @brand · 95% fidelity guaranteed or no money is taken.</span>
+            <nav aria-label="Footer" class="text-sm-end">
+                <a href="/examples" class="link-secondary">Examples</a> · <a href="/faq" class="link-secondary">FAQ</a> ·
+                <a href="/about" class="link-secondary">About</a> · <a href="/contact" class="link-secondary">Contact Us</a><br />
+                <a href="/terms" class="link-secondary">Terms &amp; Conditions</a> · <a href="/privacy" class="link-secondary">Privacy Policy</a> ·
+                <a href="/refunds" class="link-secondary">Refund &amp; Cancellation</a> · <a href="/delivery" class="link-secondary">Delivery Policy</a>
+            </nav>
+        </div>
+    </footer>
+    <script src="~/lib/bootstrap/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,867 @@
+@font-face {
+  font-family: uxc-arimo;
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/arimo/arimo-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: uxc-arimo;
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url("../fonts/arimo/arimo-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: uxc-arimo;
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("../fonts/arimo/arimo-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: uxc-inter;
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/inter/inter-latin-400-normal.woff2") format("woff2");
+}
+
+:root {
+  --pxr-bg-1: #0D6EFD;
+  --pxr-bg-2: #FFFFFF;
+  --pxr-text-1: #212529;
+  --pxr-spacing-1: 10px;
+  --pxr-spacing-2: 14px;
+}
+
+body.uxc-page {
+  margin: 0;
+  background-color: #F3F4F6;
+}
+
+.uxc-page-0 {
+  box-sizing: border-box;
+  display: flow-root;
+  width: 1280px;
+  height: 800px;
+  margin: 0;
+  background-color: #F3F4F6;
+  border: 0;
+}
+
+.uxc-card-1 {
+  box-sizing: border-box;
+  display: flow-root;
+  width: 600px;
+  height: 502px;
+  margin: 120px 0 0 340px;
+  background-color: var(--pxr-bg-2);
+  border-style: solid;
+  border-width: 1px;
+  border-color: #DEE2E6;
+  border-radius: 8.25px;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.uxc-card-1 > .card-body {
+  color: inherit;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.uxc-heading-2 {
+  box-sizing: border-box;
+  display: block;
+  width: 195px;
+  height: 22px;
+  margin: 36px 0 0 31px;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--pxr-text-1);
+  line-height: 17px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-paragraph-3 {
+  box-sizing: border-box;
+  display: block;
+  width: 113px;
+  height: 15px;
+  margin: 28px 0 0 31px;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pxr-text-1);
+  line-height: 13px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-row-30 {
+  box-sizing: border-box;
+  display: flex;
+  width: 150px;
+  height: 16px;
+  margin: 14px 0 0 31px;
+  --bs-gutter-x: 0;
+  --bs-gutter-y: 0;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.uxc-row-30 > * {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+
+.uxc-pattern-1 {
+  box-sizing: border-box;
+  color: inherit;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  box-shadow: none;
+}
+
+.uxc-radiobutton-4 {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  line-height: inherit;
+}
+
+.uxc-radiobutton-4.uxc-radiobutton-4 > .form-check-input {
+  float: none;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.uxc-paragraph-5 {
+  box-sizing: border-box;
+  display: block;
+  width: 124px;
+  height: 13px;
+  margin: 3px 0 0 10px;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--pxr-text-1);
+  line-height: 10px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-row-31 {
+  box-sizing: border-box;
+  display: flex;
+  width: 144px;
+  height: 16px;
+  margin: 20px 0 0 31px;
+  --bs-gutter-x: 0;
+  --bs-gutter-y: 0;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.uxc-row-31 > * {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+
+.uxc-pattern-2 {
+  box-sizing: border-box;
+  color: inherit;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  box-shadow: none;
+}
+
+.uxc-radiobutton-6 {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  line-height: inherit;
+}
+
+.uxc-radiobutton-6.uxc-radiobutton-6 > .form-check-input {
+  float: none;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--pxr-bg-1);
+  border-color: var(--pxr-bg-1);
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.uxc-paragraph-7 {
+  box-sizing: border-box;
+  display: block;
+  width: 118px;
+  height: 13px;
+  margin: 3px 0 0 10px;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--pxr-text-1);
+  line-height: 10px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-row-32 {
+  box-sizing: border-box;
+  display: flex;
+  width: 87px;
+  height: 16px;
+  margin: 20px 0 0 31px;
+  --bs-gutter-x: 0;
+  --bs-gutter-y: 0;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.uxc-row-32 > * {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+
+.uxc-radiobutton-9 {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  line-height: inherit;
+}
+
+.uxc-radiobutton-9.uxc-radiobutton-9 > .form-check-input {
+  float: none;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.uxc-paragraph-10 {
+  box-sizing: border-box;
+  display: block;
+  width: 61px;
+  height: 13px;
+  margin: 3px 0 0 10px;
+  background: none;
+  border: 0;
+  font-family: uxc-inter, sans-serif;
+  font-size: 14.09375px;
+  font-weight: 400;
+  color: var(--pxr-text-1);
+  line-height: 9px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-paragraph-14 {
+  box-sizing: border-box;
+  display: block;
+  width: 129px;
+  height: 15px;
+  margin: 43px 0 0 31px;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pxr-text-1);
+  line-height: 13px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-row-33 {
+  box-sizing: border-box;
+  display: flex;
+  width: 310px;
+  height: 16px;
+  margin: 14px 0 0 31px;
+  --bs-gutter-x: 0;
+  --bs-gutter-y: 0;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.uxc-row-33 > * {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+
+.uxc-radiobutton-15 {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  line-height: inherit;
+}
+
+.uxc-radiobutton-15.uxc-radiobutton-15 > .form-check-input {
+  float: none;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--pxr-bg-1);
+  border-color: var(--pxr-bg-1);
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.uxc-paragraph-18 {
+  box-sizing: border-box;
+  display: block;
+  width: 30px;
+  height: 10px;
+  margin: 3px 0 0 10px;
+  background: none;
+  border: 0;
+  font-family: uxc-inter, sans-serif;
+  font-size: 13.796875px;
+  font-weight: 400;
+  color: transparent;
+  line-height: 10px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-radiobutton-16 {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 0 0 64px;
+  padding: 0;
+  min-height: 0;
+  line-height: inherit;
+}
+
+.uxc-radiobutton-16.uxc-radiobutton-16 > .form-check-input {
+  float: none;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.uxc-paragraph-19 {
+  box-sizing: border-box;
+  display: block;
+  width: 44px;
+  height: 13px;
+  margin: 3px 0 0 10px;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--pxr-text-1);
+  line-height: 10px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-radiobutton-17 {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 0 0 50px;
+  padding: 0;
+  min-height: 0;
+  line-height: inherit;
+}
+
+.uxc-radiobutton-17.uxc-radiobutton-17 > .form-check-input {
+  float: none;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.uxc-paragraph-20 {
+  box-sizing: border-box;
+  display: block;
+  width: 44px;
+  height: 10px;
+  margin: 3px 0 0 10px;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--pxr-text-1);
+  line-height: 10px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-paragraph-21 {
+  box-sizing: border-box;
+  display: block;
+  width: 103px;
+  height: 15px;
+  margin: 43px 0 0 31px;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pxr-text-1);
+  line-height: 13px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-row-34 {
+  box-sizing: border-box;
+  display: flex;
+  width: 164px;
+  height: 16px;
+  margin: 14px 0 0 31px;
+  --bs-gutter-x: 0;
+  --bs-gutter-y: 0;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.uxc-row-34 > * {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+
+.uxc-radiobutton-22 {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  line-height: inherit;
+}
+
+.uxc-radiobutton-22.uxc-radiobutton-22 > .form-check-input {
+  float: none;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.uxc-paragraph-24 {
+  box-sizing: border-box;
+  display: block;
+  width: 24px;
+  height: 10px;
+  margin: 3px 0 0 9px;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--pxr-text-1);
+  line-height: 10px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-radiobutton-23 {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 0 0 71px;
+  padding: 0;
+  min-height: 0;
+  line-height: inherit;
+}
+
+.uxc-radiobutton-23.uxc-radiobutton-23 > .form-check-input {
+  float: none;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.uxc-paragraph-25 {
+  box-sizing: border-box;
+  display: block;
+  width: 18px;
+  height: 10px;
+  margin: 3px 0 0 10px;
+  background: none;
+  border: 0;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--pxr-text-1);
+  line-height: 10px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.uxc-row-35 {
+  box-sizing: border-box;
+  display: flex;
+  width: 536px;
+  height: 40px;
+  margin: 50px 0 0 31px;
+  --bs-gutter-x: 0;
+  --bs-gutter-y: 0;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.uxc-row-35 > * {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+
+.uxc-button-26 {
+  box-sizing: border-box;
+  display: block;
+  width: 100px;
+  height: 40px;
+  margin: 0;
+  background-color: var(--pxr-bg-2);
+  border-style: solid;
+  border-width: 1px;
+  border-color: #6C757D;
+  border-radius: 6.25px;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #6C757D;
+  padding: 0;
+  text-align: center;
+  line-height: 38px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.uxc-button-27 {
+  box-sizing: border-box;
+  display: block;
+  width: 100px;
+  height: 40px;
+  margin: 0 0 0 336px;
+  background-color: var(--pxr-bg-1);
+  border: 0;
+  border-radius: 6.25px;
+  font-family: Arial, uxc-arimo, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--pxr-bg-2);
+  padding: 0;
+  text-align: center;
+  line-height: 40px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+body.uxc-page ul {
+  list-style: none;
+}
+
+body.uxc-page ol {
+  list-style: none;
+}
+
+.uxc-paragraph-10 {
+  background-image: url("../assets/regions/sem-00010-vom-00010.png");
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-position: 0 0;
+  background-size: 61px 13px;
+}
+
+.uxc-paragraph-18 {
+  background-image: url("../assets/regions/sem-00018-vom-00018.png");
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-position: -3px -3px;
+  background-size: 36px 16px;
+}
+
+@media (max-width: 767.98px) {
+  .uxc-row-30 {
+    width: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .uxc-row-30 > * {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .uxc-radiobutton-4 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-paragraph-5 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-row-31 {
+    width: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .uxc-row-31 > * {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .uxc-radiobutton-6 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-paragraph-7 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-row-32 {
+    width: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .uxc-row-32 > * {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .uxc-radiobutton-9 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-paragraph-10 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-row-33 {
+    width: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .uxc-row-33 > * {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .uxc-radiobutton-15 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-paragraph-18 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-radiobutton-16 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-paragraph-19 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-radiobutton-17 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-paragraph-20 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-row-34 {
+    width: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .uxc-row-34 > * {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .uxc-radiobutton-22 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-paragraph-24 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-radiobutton-23 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-paragraph-25 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-row-35 {
+    width: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .uxc-row-35 > * {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .uxc-button-26 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .uxc-button-27 {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+}

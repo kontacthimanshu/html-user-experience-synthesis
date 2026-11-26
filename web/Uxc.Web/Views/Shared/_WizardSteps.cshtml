@@ -1,0 +1,21 @@
+@model int
+@{
+    string[] steps = ["Your details", "Upload & convert", "Result", "Payment"];
+}
+<nav aria-label="Progress" class="mb-4">
+    <ol class="wizard-steps">
+        @for (int i = 0; i < steps.Length; i++)
+        {
+            int n = i + 1;
+            string state = n < Model ? "done" : n == Model ? "current" : "todo";
+            <li class="wizard-step @state" aria-current="@(n == Model ? "step" : null)">
+                <span class="wizard-n" aria-hidden="true">@(n < Model ? "✓" : n.ToString(System.Globalization.CultureInfo.InvariantCulture))</span>
+                <span class="wizard-label">@steps[i]</span>
+                @if (n < Model)
+                {
+                    <span class="visually-hidden">(completed)</span>
+                }
+            </li>
+        }
+    </ol>
+</nav>

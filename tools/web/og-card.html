@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- The social sharing card (1200 × 630), rendered to wwwroot/img/og-card.png by build_images.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #0b1f3a 0%, #0d47a1 100%);
+    color: #fff; display: flex; align-items: center; gap: 48px; padding: 0 64px; box-sizing: border-box;
+  }
+  .text { flex: 0 0 560px; }
+  .site { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 700; color: #fff; margin: 0 0 28px; }
+  .site svg { width: 40px; height: 40px; }
+  h1 { font-size: 58px; line-height: 1.05; margin: 0 0 24px; font-weight: 800; letter-spacing: -1px; }
+  p { font-size: 26px; line-height: 1.35; margin: 0 0 32px; color: #cfe2ff; }
+  .badge { display: inline-block; background: #d1e7dd; color: #0a3622; border-radius: 999px; padding: 12px 24px;
+           font-size: 21px; font-weight: 700; white-space: nowrap; }
+  .visual { flex: 1; min-width: 0; position: relative; height: 430px; }
+  .shot { position: absolute; width: 430px; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.45); background: #fff; }
+  .shot img { display: block; width: 100%; border-radius: 12px; }
+  .a { top: 0; left: 0; transform: rotate(-3deg); }
+  .b { top: 150px; left: 34px; padding: 18px 20px; box-sizing: border-box; background: #111827; color: #e5e7eb;
+       font: 18px/1.5 Consolas, "Cascadia Mono", monospace; }
+  .tag { color: #7dd3fc; } .attr { color: #fca5a5; } .val { color: #86efac; }
+  .score { position: absolute; right: 0; top: 340px; background: #198754; color: #fff; border-radius: 12px;
+           padding: 12px 20px; font-size: 28px; font-weight: 800; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+</style>
+</head>
+<body>
+  <div class="text">
+    <div class="site"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0d6efd"/><path d="M24 20 12 32l12 12M40 20l12 12-12 12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="m27 33 4 4 7-9" fill="none" stroke="#9eeaf9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>somockup.com</div>
+    <h1>Your UI mock&#8209;up, as real HTML</h1>
+    <p>PNG or JPEG in. Semantic, responsive Bootstrap&nbsp;5 out. Fidelity measured in Chrome, pixel by pixel.</p>
+    <span class="badge">&#10004; 95% fidelity guaranteed or no money is taken</span>
+  </div>
+  <div class="visual">
+    <div class="shot a"><img src="../../web/Uxc.Web/wwwroot/examples/sales-dashboard/mockup.png" alt=""></div>
+    <div class="shot b">
+      <div><span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"card"</span><span class="tag">&gt;</span></div>
+      <div>&nbsp;&nbsp;<span class="tag">&lt;h2</span> <span class="attr">class</span>=<span class="val">"h6"</span><span class="tag">&gt;</span>Revenue<span class="tag">&lt;/h2&gt;</span></div>
+      <div>&nbsp;&nbsp;<span class="tag">&lt;p</span> <span class="attr">class</span>=<span class="val">"display-6"</span><span class="tag">&gt;</span>$48,210<span class="tag">&lt;/p&gt;</span></div>
+      <div>&nbsp;&nbsp;<span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"region"</span><span class="tag">&gt;</span>Region<span class="tag">&lt;/label&gt;</span></div>
+      <div>&nbsp;&nbsp;<span class="tag">&lt;input</span> <span class="attr">class</span>=<span class="val">"form-control"</span><span class="tag">&gt;</span></div>
+      <div><span class="tag">&lt;/div&gt;</span></div>
+    </div>
+    <div class="score">99.01%</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,191 @@
+.guarantee-badge {
+    background: #d1e7dd;
+    color: #0a3622;
+    border: 1px solid #a3cfbb;
+    border-radius: 999px;
+    padding: .4rem .9rem;
+    font-weight: 600;
+}
+
+.checklist li {
+    padding-left: 1.6rem;
+    position: relative;
+    margin-bottom: .4rem;
+}
+
+.checklist li::before {
+    content: "\2713";
+    position: absolute;
+    left: 0;
+    color: #198754;
+    font-weight: 700;
+}
+
+.step {
+    border: 1px solid var(--bs-border-color);
+    border-radius: .5rem;
+    padding: 1.25rem;
+    height: 100%;
+}
+
+.step-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--bs-primary);
+    color: #fff;
+    font-weight: 600;
+    margin-bottom: .75rem;
+}
+
+.reasons li {
+    margin-bottom: .9rem;
+}
+
+.compare {
+    max-height: 70vh;
+    object-fit: contain;
+    object-position: top left;
+    background: #fff;
+}
+
+.pre-line {
+    white-space: pre-line;
+}
+
+/* The contact form's spam trap: off-screen for people, visible to bots. */
+.hp-field {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+/* The purchase wizard's step indicator. */
+.wizard-steps {
+    display: flex;
+    gap: .5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: none;
+}
+
+.wizard-step {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .875rem;
+    color: var(--bs-secondary-color);
+    border-top: 3px solid var(--bs-border-color);
+    padding-top: .5rem;
+}
+
+.wizard-step.current {
+    color: var(--bs-body-color);
+    font-weight: 600;
+    border-top-color: var(--bs-primary);
+}
+
+.wizard-step.done {
+    border-top-color: var(--bs-success);
+}
+
+.wizard-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: var(--bs-secondary-bg);
+    font-size: .8rem;
+}
+
+.wizard-step.current .wizard-n {
+    background: var(--bs-primary);
+    color: #fff;
+}
+
+.wizard-step.done .wizard-n {
+    background: var(--bs-success);
+    color: #fff;
+}
+
+@media (max-width: 575.98px) {
+    .wizard-step:not(.current) .wizard-label {
+        display: none;
+    }
+}
+
+/* Stages under the conversion progress bar. */
+.convert-stages {
+    padding-left: 1.2rem;
+    color: var(--bs-secondary-color);
+}
+
+.convert-stages .done {
+    color: var(--bs-success);
+}
+
+.convert-stages .done::marker {
+    content: "\2713  ";
+}
+
+.convert-stages .current {
+    color: var(--bs-body-color);
+    font-weight: 600;
+}
+
+.congrats-icon {
+    font-size: 3rem;
+    line-height: 1;
+}
+
+/* FAQ page. */
+.faq-index {
+    columns: 2 18rem;
+    padding-left: 1.2rem;
+}
+
+.faq-index li {
+    margin-bottom: .35rem;
+    break-inside: avoid;
+}
+
+.faq-entry {
+    padding-top: 1.25rem;
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--bs-border-color);
+    scroll-margin-top: 1rem;
+}
+
+/* Examples. Width/height attributes reserve the space, so the page does not jump while images load. */
+.example-shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #fff;
+}
+
+.example {
+    scroll-margin-top: 1rem;
+}
+
+.example-teaser img {
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+}
+
+.example-teaser:hover,
+.example-teaser:focus-visible {
+    border-color: var(--bs-primary);
+}

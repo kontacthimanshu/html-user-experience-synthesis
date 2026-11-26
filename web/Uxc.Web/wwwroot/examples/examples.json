@@ -1,0 +1,112 @@
+[
+  {
+    "slug": "sales-dashboard",
+    "title": "Sales dashboard",
+    "summary": "Filter fields above a grid of metric cards, with a highlighted progress card.",
+    "width": 1280,
+    "height": 800,
+    "similarity": 0.9901,
+    "passed": true,
+    "live": true,
+    "reason": null
+  },
+  {
+    "slug": "orders-table",
+    "title": "Orders table",
+    "summary": "A striped data table with a header row and right-aligned amounts.",
+    "width": 1280,
+    "height": 800,
+    "similarity": 0.9791,
+    "passed": true,
+    "live": true,
+    "reason": null
+  },
+  {
+    "slug": "registration-form",
+    "title": "Registration form",
+    "summary": "A sign-up card with paired name fields, email, passwords, a terms checkbox and a link.",
+    "width": 1280,
+    "height": 800,
+    "similarity": 0.9908,
+    "passed": true,
+    "live": true,
+    "reason": null
+  },
+  {
+    "slug": "settings-panel",
+    "title": "Settings panel",
+    "summary": "A list of settings, each with a description and an on/off switch.",
+    "width": 1280,
+    "height": 800,
+    "similarity": 0.9957,
+    "passed": true,
+    "live": true,
+    "reason": null
+  },
+  {
+    "slug": "shipping-options",
+    "title": "Shipping options",
+    "summary": "Grouped radio buttons, stacked and inline, with Back and Continue buttons.",
+    "width": 1280,
+    "height": 800,
+    "similarity": 0.9971,
+    "passed": true,
+    "live": true,
+    "reason": null
+  },
+  {
+    "slug": "sign-in",
+    "title": "Sign-in page",
+    "summary": "A compact sign-in card with email and password fields.",
+    "width": 1280,
+    "height": 800,
+    "similarity": 1.0,
+    "passed": true,
+    "live": true,
+    "reason": null
+  },
+  {
+    "slug": "media-card",
+    "title": "Media card",
+    "summary": "A card with a photograph, an avatar, an icon button, text and a call to action.",
+    "width": 1280,
+    "height": 800,
+    "similarity": 0.9823,
+    "passed": true,
+    "live": true,
+    "reason": null
+  },
+  {
+    "slug": "typography",
+    "title": "Typography specimen",
+    "summary": "Headings, body text and text styles at several sizes and weights.",
+    "width": 1280,
+    "height": 800,
+    "similarity": 0.9823,
+    "passed": true,
+    "live": true,
+    "reason": null
+  },
+  {
+    "slug": "contact-form",
+    "title": "Contact form",
+    "summary": "Two columns of fields, a multi-line message and a button.",
+    "width": 1280,
+    "height": 800,
+    "similarity": 0.9953,
+    "passed": true,
+    "live": true,
+    "reason": null
+  },
+  {
+    "slug": "activity-feed",
+    "title": "Activity feed with overlays",
+    "summary": "A header with badges, a featured banner with a ribbon, a floating tooltip and a floating action button.",
+    "width": 1280,
+    "height": 800,
+    "similarity": 0.8995,
+    "passed": false,
+    "live": false,
+    "reason": "The measured similarity is 89.95%, below 95%. Remaining differences: missing content (13), unexpected content (8), position (7), size (7)."
+  }
+]

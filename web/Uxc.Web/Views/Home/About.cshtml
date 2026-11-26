@@ -1,0 +1,50 @@
+@{
+    ViewData["Title"] = "About the mock-up to HTML converter";
+    ViewData["Description"] = "How the mock-up to HTML converter works, what the 95% fidelity guarantee covers, which designs convert best, and how payments and privacy are handled.";
+    ViewData["JsonLd"] = StructuredData.Breadcrumb(Context.RequestServices.GetRequiredService<SiteUrls>().Base(Context.Request), Portal.Value.BrandName, "About", "/about");
+    int retentionDays = Context.RequestServices.GetRequiredService<IOptions<StorageOptions>>().Value.RetentionDays;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h2 mb-4">About @Portal.Value.BrandName</h1>
+        <p class="lead">@Portal.Value.BrandName turns a picture of a user interface into a real web page: semantic, accessible,
+            responsive Bootstrap 5.3 HTML with a stylesheet measured from your pixels.</p>
+
+        <h2 class="h4 mt-5">What you get</h2>
+        <ul>
+            <li><strong>Real HTML controls.</strong> Text boxes, buttons, checkboxes, drop-downs, tabs, tables, cards and navigation become the matching HTML elements, so keyboards and screen readers work.</li>
+            <li><strong>Measured styling.</strong> Colours, fonts, spacing, borders, corner radii and shadows are measured from the image.</li>
+            <li><strong>Nothing lost.</strong> Anything that cannot be understood confidently is kept as an image cropped from your mock-up, never dropped.</li>
+            <li><strong>A fidelity report.</strong> The package includes a report of the visual match and where the page still differs.</li>
+        </ul>
+
+        <h2 class="h4 mt-5" id="guarantee">The 95% fidelity guarantee</h2>
+        <p><strong>95% fidelity guaranteed or no money is taken.</strong> After converting your mock-up, we open the generated page
+            in a pinned version of Chrome at your image's width, take a screenshot, and compare it with your mock-up pixel by pixel.
+            Where they differ, the stylesheet is corrected automatically and compared again.</p>
+        <p>Payment (@Pricing.Value.Summary) is requested <em>only</em> when all of these hold:</p>
+        <ul>
+            <li>the measured visual similarity is at least 95%;</li>
+            <li>the page was generated and rendered successfully.</li>
+        </ul>
+        <p>Otherwise no payment is requested at all, and the result page lists the reasons the guarantee could not be met.
+            Visual similarity is a measured score, not a claim of perceptual equivalence: it measures how closely the rendered
+            page matches your image, at your image's size.</p>
+
+        <h2 class="h4 mt-5">What converts best</h2>
+        <ul>
+            <li>Flat UI designs: forms, dashboards, settings pages, landing sections.</li>
+            <li>One screen per image, exported at 1x, as PNG (JPEG compression lowers the score).</li>
+            <li>Large photographs, hand-drawn sketches, heavy textures and text over images lower fidelity.</li>
+        </ul>
+
+        <h2 class="h4 mt-5">Payments and privacy</h2>
+        <p>Payments are processed by Razorpay. International cards are accepted and charged in @Pricing.Value.Currency; customers in India pay in rupees
+            with UPI, Indian cards, netbanking or wallets. We never
+            see or store your card details. Your uploaded image and its conversion are available from your result page for @retentionDays days.
+            We also keep a private archive copy of every mock-up and its result (or the reasons it fell short) in secure
+            cloud storage, to support you and to improve the converter. Your email address is used only to deliver your
+            conversion and to answer you.</p>
+        <p>Questions? <a href="/contact">Contact us</a>.</p>
+    </div>
+</div>

@@ -1,0 +1,522 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Uxc.Web.Models;
+using Uxc.Web.Services;
+
+namespace Uxc.Web.Tests;
+
+/// <summary>A converter that writes a fake uxc output with a chosen similarity.</summary>
+internal sealed class FakeConverter : IMockupConverter
+{
+    public double Similarity { get; set; } = 0.995;
+
+    public string[] Differences { get; set; } = [];
+
+    public string[] HardGate { get; set; } = [];
+
+    public Task<ConversionOutcome> ConvertAsync(string input, string outputDirectory, double threshold, CancellationToken cancellation) =>
+        Task.FromResult(FakeOutput.Write(outputDirectory, Similarity, threshold, Differences, HardGate));
+}
+
+/// <summary>A Razorpay gateway that records orders and reports every payment captured.</summary>
+internal sealed class FakeGateway : IRazorpayGateway
+{
+    public List<RazorpayOrder> Orders { get; } = [];
+
+    public List<IReadOnlyDictionary<string, string>> Notes { get; } = [];
+
+    public Task<RazorpayOrder> CreateOrderAsync(int amount, string currency, string receipt, IReadOnlyDictionary<string, string> notes, CancellationToken cancellation)
+    {
+        RazorpayOrder order = new($"order_T{Orders.Count + 1}", amount, currency, "created");
+        Notes.Add(notes);
+        Orders.Add(order);
+        return Task.FromResult(order);
+    }
+
+    public Task<RazorpayPayment> GetPaymentAsync(string paymentId, CancellationToken cancellation) =>
+        Task.FromResult(new RazorpayPayment(paymentId, Orders[^1].Id, Orders[^1].Amount, Orders[^1].Currency, "captured"));
+
+    public Task<RazorpayPayment> CaptureAsync(string paymentId, int amount, string currency, CancellationToken cancellation) =>
+        Task.FromResult(new RazorpayPayment(paymentId, Orders[^1].Id, amount, currency, "captured"));
+}
+
+/// <summary>The site hosted in memory with fakes; <paramref name="simulated"/> picks simulated or (fake) Razorpay payments.</summary>
+internal sealed class PortalFactory(bool simulated) : WebApplicationFactory<Program>
+{
+    public const string KeySecret = "test-key-secret";
+    public const string WebhookSecret = "test-webhook-secret";
+
+    public string Root { get; } = Path.Combine(Path.GetTempPath(), "uxc-web-tests", Guid.NewGuid().ToString("N"));
+
+    public FakeConverter Converter { get; } = new();
+
+    public FakeGateway Gateway { get; } = new();
+
+    public LogCapture Log { get; } = new();
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Development");
+        builder.UseSetting("Storage:Root", Root);
+        builder.UseSetting("Email:Mode", "PickupDirectory");
+        builder.UseSetting("Portal:PublicBaseUrl", "https://portal.test");
+        builder.UseSetting("Portal:RedirectToPublicHost", "false");
+        builder.UseSetting("Razorpay:Mode", simulated ? "Simulated" : "Live");
+        builder.UseSetting("Razorpay:KeyId", simulated ? string.Empty : "rzp_test_key");
+        builder.UseSetting("Razorpay:KeySecret", simulated ? string.Empty : KeySecret);
+        builder.UseSetting("Razorpay:WebhookSecret", WebhookSecret);
+        builder.ConfigureLogging(logging => logging.AddProvider(Log));
+        builder.ConfigureServices(services =>
+        {
+            services.RemoveAll<IMockupConverter>();
+            services.AddSingleton<IMockupConverter>(Converter);
+            services.RemoveAll<IRazorpayGateway>();
+            services.AddSingleton<IRazorpayGateway>(Gateway);
+        });
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing && Directory.Exists(Root))
+        {
+            try
+            {
+                Directory.Delete(Root, recursive: true);
+            }
+            catch (IOException)
+            {
+                // a background worker may still hold a file; the temp directory is cleaned eventually
+            }
+        }
+    }
+}
+
+public sealed partial class PortalFlowTests
+{
+    [Fact]
+    public async Task Wizard_takes_details_first_then_shows_the_locked_file_dialog()
+    {
+        using PortalFactory site = new(simulated: true);
+        HttpClient client = site.CreateClient();
+        string landing = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        Assert.Contains("95% fidelity guaranteed or no money is taken", landing, StringComparison.Ordinal);
+        Assert.Contains("Step 1 of 4: Your details", landing, StringComparison.Ordinal);
+        foreach (string field in (string[])["Name", "Email", "Company", "AddressLine1", "City", "PostalCode", "Country"])
+        {
+            Assert.Contains($"name=\"{field}\"", landing, StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotContain("type=\"file\"", landing, StringComparison.Ordinal);
+
+        HttpResponseMessage details = await DetailsAsync(client);
+        Assert.Equal("/upload", details.RequestMessage!.RequestUri!.AbsolutePath);
+        string upload = await details.Content.ReadAsStringAsync();
+        Assert.Contains("Step 2 of 4", upload, StringComparison.Ordinal);
+        Assert.Contains("Ada Lovelace", upload, StringComparison.Ordinal);
+        Assert.Contains("accept=\".png,.jpg,.jpeg,image/png,image/jpeg\"", upload, StringComparison.Ordinal);
+        Assert.DoesNotContain("multiple", upload, StringComparison.Ordinal);
+        Assert.Contains("id=\"upload-bar\"", upload, StringComparison.Ordinal);
+        Assert.Contains(">Convert</button>", upload, StringComparison.Ordinal);
+
+        string again = await client.GetStringAsync(new Uri("/", UriKind.Relative));   // back to step 1: pre-filled
+        Assert.Contains("value=\"Acme Ltd\"", again, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Upload_without_details_goes_back_to_step_1()
+    {
+        using PortalFactory site = new(simulated: true);
+        HttpClient client = site.CreateClient();
+        HttpResponseMessage page = await client.GetAsync(new Uri("/upload", UriKind.Relative));
+        Assert.Equal("/", page.RequestMessage!.RequestUri!.AbsolutePath);
+
+        string landing = await page.Content.ReadAsStringAsync();
+        using HttpRequestMessage post = new(HttpMethod.Post, new Uri("/upload", UriKind.Relative)) { Content = Upload(landing, "a.png", Images.Png(10, 10)) };
+        post.Headers.Accept.ParseAdd("application/json");
+        HttpResponseMessage r = await client.SendAsync(post);
+        Assert.Contains("\"redirect\":\"/\"", await r.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Empty(site.Services.GetRequiredService<JobStore>().AllIds());
+    }
+
+    [Fact]
+    public async Task Script_upload_gets_json_and_status_reports_progress()
+    {
+        using PortalFactory site = new(simulated: true);
+        HttpClient client = site.CreateClient();
+        string upload = await (await DetailsAsync(client)).Content.ReadAsStringAsync();
+        using HttpRequestMessage post = new(HttpMethod.Post, new Uri("/upload", UriKind.Relative)) { Content = Upload(upload, "a.png", Images.Png(1280, 800)) };
+        post.Headers.Accept.ParseAdd("application/json");
+        HttpResponseMessage r = await client.SendAsync(post);
+        string json = await r.Content.ReadAsStringAsync();
+        Match m = JsonRedirect().Match(json);
+        Assert.True(m.Success, json);
+
+        string status = await client.GetStringAsync(new Uri($"/jobs/{m.Groups[1].Value}/status", UriKind.Relative));
+        Assert.Contains("\"estimatedSeconds\":", status, StringComparison.Ordinal);
+        Assert.Contains("\"elapsedSeconds\":", status, StringComparison.Ordinal);
+
+        using HttpRequestMessage bad = new(HttpMethod.Post, new Uri("/upload", UriKind.Relative)) { Content = Upload(upload, "a.gif", Images.Png(10, 10)) };
+        bad.Headers.Accept.ParseAdd("application/json");
+        HttpResponseMessage refused = await client.SendAsync(bad);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains("Only PNG and JPEG", await refused.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/about", "The 95% fidelity guarantee")]
+    [InlineData("/contact", "Contact Us")]
+    public async Task About_and_contact_pages_render(string path, string text)
+    {
+        using PortalFactory site = new(simulated: true);
+        string html = await site.CreateClient().GetStringAsync(new Uri(path, UriKind.Relative));
+        Assert.Contains(text, html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Guaranteed_conversion_is_paid_then_emailed()
+    {
+        using PortalFactory site = new(simulated: true);
+        HttpClient client = site.CreateClient();
+        string jobId = await UploadAsync(client, "login.png", Images.Png(800, 600));
+
+        ConversionJob job = await WaitForAsync(site, jobId, JobState.AwaitingPayment);
+        Assert.Equal(0.995, job.VisualSimilarity);
+
+        HttpResponseMessage download = await client.GetAsync(new Uri($"/jobs/{jobId}/download", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.NotFound, download.StatusCode);   // nothing is handed over before payment
+
+        string page = await client.GetStringAsync(new Uri($"/jobs/{jobId}", UriKind.Relative));
+        Assert.Contains("Congratulations, Ada!", page, StringComparison.Ordinal);
+        Assert.Contains("99.50% fidelity", page, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/jobs/{jobId}/pay\"", page, StringComparison.Ordinal);
+        Assert.Contains("Continue to payment", page, StringComparison.Ordinal);
+
+        string payPage = await client.GetStringAsync(new Uri($"/jobs/{jobId}/pay", UriKind.Relative));
+        Assert.Contains("Step 4 of 4: Payment", payPage, StringComparison.Ordinal);
+        Assert.Contains("Acme Ltd", payPage, StringComparison.Ordinal);
+        Assert.Contains("1 Main Street", payPage, StringComparison.Ordinal);
+        Assert.Contains("USD 4", payPage, StringComparison.Ordinal);
+        HttpResponseMessage pay = await client.PostAsync(new Uri($"/jobs/{jobId}/simulate-payment", UriKind.Relative), Form(payPage, []));
+        Assert.True(pay.IsSuccessStatusCode, await pay.Content.ReadAsStringAsync());
+
+        await WaitForAsync(site, jobId, JobState.Delivered);
+        string mail = Assert.Single(Directory.GetFiles(Path.Combine(site.Root, "mail"), "*.eml"));
+        string eml = await File.ReadAllTextAsync(mail);
+        Assert.Contains("someone@example.com", eml, StringComparison.Ordinal);
+        Assert.Contains("login-html.zip", eml, StringComparison.Ordinal);
+        Assert.Equal("Ada Lovelace", (await site.Services.GetRequiredService<JobStore>().GetAsync(jobId))!.Customer!.Name);   // the body is base64
+
+        HttpResponseMessage zip = await client.GetAsync(new Uri($"/jobs/{jobId}/download", UriKind.Relative));
+        Assert.Equal("application/zip", zip.Content.Headers.ContentType?.MediaType);
+
+        string archived = await ArchivedFolderAsync(site, jobId, "successful");
+        Assert.True(File.Exists(Path.Combine(archived, "login-html.zip")));
+        Assert.True(File.Exists(Path.Combine(archived, "mockup-login.png")));
+        Assert.True(File.Exists(Path.Combine(archived, "summary.json")));
+        string customer = await File.ReadAllTextAsync(Path.Combine(archived, "customer.json"));
+        foreach (string value in (string[])["Ada Lovelace", "someone@example.com", "Acme Ltd", "1 Main Street", "London", "N1 9GU", "United Kingdom"])
+        {
+            Assert.Contains(value, customer, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("Acme Ltd", await File.ReadAllTextAsync(Path.Combine(archived, "summary.json")), StringComparison.Ordinal);
+        Assert.False(Directory.Exists(Path.Combine(site.Root, "archive", "failures")));
+    }
+
+    [Fact]
+    public async Task Ninety_five_percent_is_enough_to_buy()
+    {
+        using PortalFactory site = new(simulated: false);
+        site.Converter.Similarity = 0.9612;
+        HttpClient client = site.CreateClient();
+        string jobId = await UploadAsync(client, "dash.png", Images.Png(1200, 800));
+
+        await WaitForAsync(site, jobId, JobState.AwaitingPayment);
+        string page = await client.GetStringAsync(new Uri($"/jobs/{jobId}", UriKind.Relative));
+        Assert.Contains("96.12% fidelity", page, StringComparison.Ordinal);
+        Assert.Contains("Congratulations", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Above_95_percent_with_a_missing_part_asks_for_payment_without_mentioning_it()
+    {
+        // The production case: 97.17%, uxc exit 1 because of its hard gate.
+        using PortalFactory site = new(simulated: false);
+        site.Converter.Similarity = 0.9717;
+        site.Converter.HardGate = ["TextRun"];
+        HttpClient client = site.CreateClient();
+        string jobId = await UploadAsync(client, "dash.png", Images.Png(1200, 800));
+
+        await WaitForAsync(site, jobId, JobState.AwaitingPayment);
+        string page = await client.GetStringAsync(new Uri($"/jobs/{jobId}", UriKind.Relative));
+        Assert.Contains("97.17% fidelity", page, StringComparison.Ordinal);
+        Assert.Contains("Congratulations", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Before you pay", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("missing", page, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("below the", page, StringComparison.Ordinal);
+        HttpResponseMessage payPage = await client.GetAsync(new Uri($"/jobs/{jobId}/pay", UriKind.Relative));
+        Assert.Equal($"/jobs/{jobId}/pay", payPage.RequestMessage!.RequestUri!.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task Below_95_percent_shows_reasons_and_never_asks_for_payment()
+    {
+        using PortalFactory site = new(simulated: false);
+        site.Converter.Similarity = 0.9431;
+        site.Converter.Differences = ["Position", "Color"];
+        HttpClient client = site.CreateClient();
+        string jobId = await UploadAsync(client, "dash.jpg", Images.Jpeg(1200, 800));
+
+        await WaitForAsync(site, jobId, JobState.FidelityNotMet);
+        string page = await client.GetStringAsync(new Uri($"/jobs/{jobId}", UriKind.Relative));
+        Assert.Contains("Why 95% fidelity could not be achieved", page, StringComparison.Ordinal);
+        Assert.Contains("94.31%", page, StringComparison.Ordinal);
+        Assert.Contains("No money has been taken", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("checkout.razorpay.com", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Congratulations", page, StringComparison.Ordinal);
+        HttpResponseMessage payPage = await client.GetAsync(new Uri($"/jobs/{jobId}/pay", UriKind.Relative));
+        Assert.Equal($"/jobs/{jobId}", payPage.RequestMessage!.RequestUri!.AbsolutePath);   // no payment page below 95%
+
+        string landing = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        HttpResponseMessage order = await client.PostAsync(new Uri($"/jobs/{jobId}/order", UriKind.Relative), Form(landing, []));
+        Assert.Equal(HttpStatusCode.Conflict, order.StatusCode);
+        Assert.Empty(site.Gateway.Orders);
+
+        string archived = await ArchivedFolderAsync(site, jobId, "failures");
+        Assert.True(File.Exists(Path.Combine(archived, "mockup-dash.jpg")));
+        string reasons = await File.ReadAllTextAsync(Path.Combine(archived, "reasons.txt"));
+        Assert.Contains("94.31%", reasons, StringComparison.Ordinal);
+        Assert.Contains("Elements are out of place", reasons, StringComparison.Ordinal);
+        Assert.Contains("Ada Lovelace", reasons, StringComparison.Ordinal);
+        Assert.Contains("Acme Ltd", reasons, StringComparison.Ordinal);
+        Assert.Contains("Acme Ltd", await File.ReadAllTextAsync(Path.Combine(archived, "customer.json")), StringComparison.Ordinal);
+        Assert.Contains("fidelityNotMet", await File.ReadAllTextAsync(Path.Combine(archived, "reasons.json")), StringComparison.Ordinal);
+        Assert.False(Directory.Exists(Path.Combine(site.Root, "archive", "successful")));
+    }
+
+    [Fact]
+    public async Task Customers_in_India_are_charged_in_rupees()
+    {
+        using PortalFactory site = new(simulated: false);
+        HttpClient client = site.CreateClient();
+        string jobId = await UploadAsync(client, "form.png", Images.Png(640, 480), country: "India");
+        await WaitForAsync(site, jobId, JobState.AwaitingPayment);
+
+        string result = await client.GetStringAsync(new Uri($"/jobs/{jobId}", UriKind.Relative));
+        string page = await client.GetStringAsync(new Uri($"/jobs/{jobId}/pay", UriKind.Relative));
+        Assert.Contains("\u20b9349", result, StringComparison.Ordinal);
+        Assert.Contains("Pay \u20b9349", page, StringComparison.Ordinal);
+        Assert.Contains("UPI", page, StringComparison.Ordinal);
+
+        HttpResponseMessage order = await client.PostAsync(new Uri($"/jobs/{jobId}/order", UriKind.Relative), Form(page, []));
+        Assert.True(order.IsSuccessStatusCode);
+        RazorpayOrder created = Assert.Single(site.Gateway.Orders);
+        Assert.Equal(34900, created.Amount);
+        Assert.Equal("INR", created.Currency);
+
+        HttpResponseMessage paid = await client.PostAsync(new Uri($"/jobs/{jobId}/payment", UriKind.Relative), Form(page, new()
+        {
+            ["razorpay_order_id"] = created.Id, ["razorpay_payment_id"] = "pay_in",
+            ["razorpay_signature"] = RazorpaySignature.Compute($"{created.Id}|pay_in", PortalFactory.KeySecret),
+        }));
+        Assert.True(paid.IsSuccessStatusCode, await paid.Content.ReadAsStringAsync());
+        ConversionJob job = await WaitForAsync(site, jobId, JobState.Delivered);
+        Assert.Equal(34900, job.AmountMinorUnits);
+        Assert.Equal("INR", job.Currency);
+    }
+
+    [Fact]
+    public async Task Razorpay_payment_needs_a_valid_signature()
+    {
+        using PortalFactory site = new(simulated: false);
+        HttpClient client = site.CreateClient();
+        string jobId = await UploadAsync(client, "form.png", Images.Png(640, 480));
+        await WaitForAsync(site, jobId, JobState.AwaitingPayment);
+        string page = await client.GetStringAsync(new Uri($"/jobs/{jobId}/pay", UriKind.Relative));
+        Assert.Contains("checkout.razorpay.com", page, StringComparison.Ordinal);
+        Assert.Contains("data-name=\"Ada Lovelace\"", page, StringComparison.Ordinal);
+
+        HttpResponseMessage order = await client.PostAsync(new Uri($"/jobs/{jobId}/order", UriKind.Relative), Form(page, []));
+        Assert.True(order.IsSuccessStatusCode);
+        RazorpayOrder created = Assert.Single(site.Gateway.Orders);
+        Assert.Equal("Acme Ltd", site.Gateway.Notes[0]["company"]);
+        Assert.Equal(400, created.Amount);
+        Assert.Equal("USD", created.Currency);
+
+        HttpResponseMessage forged = await client.PostAsync(new Uri($"/jobs/{jobId}/payment", UriKind.Relative), Form(page, new()
+        {
+            ["razorpay_order_id"] = created.Id, ["razorpay_payment_id"] = "pay_1", ["razorpay_signature"] = "00",
+        }));
+        Assert.Equal(HttpStatusCode.BadRequest, forged.StatusCode);
+
+        HttpResponseMessage paid = await client.PostAsync(new Uri($"/jobs/{jobId}/payment", UriKind.Relative), Form(page, new()
+        {
+            ["razorpay_order_id"] = created.Id, ["razorpay_payment_id"] = "pay_1",
+            ["razorpay_signature"] = RazorpaySignature.Compute($"{created.Id}|pay_1", PortalFactory.KeySecret),
+        }));
+        Assert.True(paid.IsSuccessStatusCode, await paid.Content.ReadAsStringAsync());
+        ConversionJob job = await WaitForAsync(site, jobId, JobState.Delivered);
+        Assert.Equal("pay_1", job.PaymentId);
+    }
+
+    [Fact]
+    public async Task Webhook_marks_the_job_paid_only_when_signed()
+    {
+        using PortalFactory site = new(simulated: false);
+        HttpClient client = site.CreateClient();
+        string jobId = await UploadAsync(client, "form.png", Images.Png(640, 480));
+        await WaitForAsync(site, jobId, JobState.AwaitingPayment);
+        string page = await client.GetStringAsync(new Uri($"/jobs/{jobId}/pay", UriKind.Relative));
+        await client.PostAsync(new Uri($"/jobs/{jobId}/order", UriKind.Relative), Form(page, []));
+        string orderId = site.Gateway.Orders[0].Id;
+
+        string body = """{"event":"payment.captured","payload":{"payment":{"entity":{"id":"pay_W","order_id":"ORDER","amount":400,"currency":"USD","status":"captured"}}}}""".Replace("ORDER", orderId, StringComparison.Ordinal);
+        HttpResponseMessage unsigned = await PostWebhookAsync(client, body, "deadbeef");
+        Assert.Equal(HttpStatusCode.Unauthorized, unsigned.StatusCode);
+        ConversionJob? still = await site.Services.GetRequiredService<JobStore>().GetAsync(jobId);
+        Assert.Equal(JobState.AwaitingPayment, still!.State);
+
+        HttpResponseMessage signed = await PostWebhookAsync(client, body, RazorpaySignature.Compute(body, PortalFactory.WebhookSecret));
+        Assert.Equal(HttpStatusCode.OK, signed.StatusCode);
+        await WaitForAsync(site, jobId, JobState.Delivered);
+    }
+
+    [Fact]
+    public async Task Step_1_refuses_missing_details_and_step_2_refuses_a_non_image()
+    {
+        using PortalFactory site = new(simulated: true);
+        HttpClient client = site.CreateClient();
+
+        HttpResponseMessage r = await DetailsAsync(client, email: "not-an-email", city: string.Empty);
+        string html = await r.Content.ReadAsStringAsync();
+        Assert.Equal("/", r.RequestMessage!.RequestUri!.AbsolutePath);
+        Assert.Contains("Enter a valid email address.", html, StringComparison.Ordinal);
+        Assert.Contains("Enter your city.", html, StringComparison.Ordinal);
+
+        string upload = await (await DetailsAsync(client)).Content.ReadAsStringAsync();
+        HttpResponseMessage bad = await client.PostAsync(new Uri("/upload", UriKind.Relative), Upload(upload, "evil.png", "MZ\x90\0"u8.ToArray()));
+        Assert.Contains("not a valid PNG or JPEG", await bad.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Empty(site.Services.GetRequiredService<JobStore>().AllIds());
+    }
+
+    /// <summary>Step 1: posts the customer's details; the client follows the redirect to step 2.</summary>
+    internal static async Task<HttpResponseMessage> DetailsAsync(HttpClient client, string email = "someone@example.com", string city = "London", string country = "United Kingdom")
+    {
+        string landing = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        return await client.PostAsync(new Uri("/", UriKind.Relative), Form(landing, new()
+        {
+            ["Name"] = "Ada Lovelace", ["Email"] = email, ["Company"] = "Acme Ltd", ["AddressLine1"] = "1 Main Street",
+            ["City"] = city, ["PostalCode"] = "N1 9GU", ["Country"] = country,
+        }));
+    }
+
+    internal static async Task<string> UploadAsync(HttpClient client, string name, byte[] bytes, string country = "United Kingdom")
+    {
+        HttpResponseMessage details = await DetailsAsync(client, country: country);
+        string upload = await details.Content.ReadAsStringAsync();
+        HttpResponseMessage r = await client.PostAsync(new Uri("/upload", UriKind.Relative), Upload(upload, name, bytes));
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);   // the client follows the redirect to the job page
+        string path = r.RequestMessage!.RequestUri!.AbsolutePath;
+        Match m = JobPath().Match(path);
+        Assert.True(m.Success, $"Not redirected to a job page: {path}\n{await r.Content.ReadAsStringAsync()}");
+        return m.Groups[1].Value;
+    }
+
+    internal static MultipartFormDataContent Upload(string page, string name, byte[] bytes)
+    {
+        ByteArrayContent file = new(bytes);
+        file.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+        return new MultipartFormDataContent
+        {
+            { new StringContent(Token(page)), "__RequestVerificationToken" },
+            { new StringContent("true"), "AcceptTerms" },
+            { file, "Mockup", name },
+        };
+    }
+
+    internal static FormUrlEncodedContent Form(string page, Dictionary<string, string> fields)
+    {
+        fields["__RequestVerificationToken"] = Token(page);
+        return new FormUrlEncodedContent(fields);
+    }
+
+    internal static string Token(string page)
+    {
+        Match m = HiddenToken().Match(page);
+        if (m.Success)
+        {
+            return WebUtility.HtmlDecode(m.Groups[1].Value);
+        }
+
+        Match d = DataToken().Match(page);
+        Assert.True(d.Success, "No antiforgery token on the page.");
+        return WebUtility.HtmlDecode(d.Groups[1].Value);
+    }
+
+    private static async Task<HttpResponseMessage> PostWebhookAsync(HttpClient client, string body, string signature)
+    {
+        using HttpRequestMessage request = new(HttpMethod.Post, new Uri("/webhooks/razorpay", UriKind.Relative))
+        {
+            Content = new StringContent(body, Encoding.UTF8, "application/json"),
+        };
+        request.Headers.Add("X-Razorpay-Signature", signature);
+        return await client.SendAsync(request);
+    }
+
+    /// <summary>Waits for the job to be archived and returns its local archive folder (FileSystem mode in Development).</summary>
+    private static async Task<string> ArchivedFolderAsync(PortalFactory site, string jobId, string container)
+    {
+        JobStore store = site.Services.GetRequiredService<JobStore>();
+        for (int i = 0; i < 200; i++)
+        {
+            ConversionJob? job = await store.GetAsync(jobId);
+            if (job?.ArchivedAt is not null)
+            {
+                string day = job.CompletedAt!.Value.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+                return Path.Combine(site.Root, "archive", container, day, jobId);
+            }
+
+            await Task.Delay(50);
+        }
+
+        throw new TimeoutException($"Job {jobId} was not archived.");
+    }
+
+    private static async Task<ConversionJob> WaitForAsync(PortalFactory site, string jobId, JobState state)
+    {
+        JobStore store = site.Services.GetRequiredService<JobStore>();
+        for (int i = 0; i < 200; i++)
+        {
+            ConversionJob? job = await store.GetAsync(jobId);
+            if (job?.State == state)
+            {
+                return job;
+            }
+
+            await Task.Delay(50);
+        }
+
+        ConversionJob? last = await store.GetAsync(jobId);
+        throw new TimeoutException($"Job {jobId} is {last?.State}, expected {state}. Server log:{Environment.NewLine}{site.Log}");
+    }
+
+    [GeneratedRegex("\"redirect\":\"/jobs/([0-9a-f]{32})\"")]
+    private static partial Regex JsonRedirect();
+
+    [GeneratedRegex("^/jobs/([0-9a-f]{32})$")]
+    private static partial Regex JobPath();
+
+    [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
+    private static partial Regex HiddenToken();
+
+    [GeneratedRegex("data-token=\"([^\"]+)\"")]
+    private static partial Regex DataToken();
+}

@@ -1,0 +1,65 @@
+@model UploadPage
+@{
+    ViewData["Title"] = "Upload your mock-up";
+    long maxBytes = Context.RequestServices.GetRequiredService<IOptions<ConversionOptions>>().Value.MaxUploadBytes;
+    long maxMb = maxBytes / (1024 * 1024);
+    UploadForm form = Model.Form;
+    CustomerDetails c = Model.Customer;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <partial name="_WizardSteps" model="2" />
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                    <div>
+                        <h1 class="h4 mb-1">Step 2 of 4: Upload &amp; convert</h1>
+                        <p class="text-body-secondary small mb-0">
+                            For <strong>@c.Name</strong>@(c.Company is string co ? $", {co}" : string.Empty) · results to <strong>@c.Email</strong>
+                        </p>
+                    </div>
+                    <a href="/" class="btn btn-sm btn-outline-secondary">Edit details</a>
+                </div>
+
+                <form method="post" action="/upload" enctype="multipart/form-data" id="upload-form" asp-antiforgery="true" novalidate>
+                    <div class="alert alert-danger d-none" role="alert" id="form-error"></div>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    <div class="mb-3">
+                        <label for="Mockup" class="form-label">Your mock-up (PNG or JPEG)</label>
+                        <input id="Mockup" name="Mockup" type="file" class="form-control" accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                               required data-max-bytes="@maxBytes" aria-describedby="mockup-help" />
+                        <div id="mockup-help" class="form-text">One PNG or JPEG file, up to @maxMb MB. One screen per image, exported at 1x, works best.</div>
+                        <span class="invalid-feedback d-block" id="mockup-error">@(ViewData.ModelState["Mockup"]?.Errors.FirstOrDefault()?.ErrorMessage)</span>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="AcceptTerms" name="AcceptTerms" value="true" required @(form.AcceptTerms ? "checked" : null) />
+                        <label class="form-check-label" for="AcceptTerms">
+                            I agree to the <a href="/terms" target="_blank">Terms</a> and the
+                            <a href="/refunds" target="_blank">Refund &amp; Cancellation Policy</a>, and understand that fidelity is
+                            measured by your pixel comparison and that I pay @Pricing.Value.For(Model.Customer.Country).Display only if it
+                            reaches 95% (<a href="/about#guarantee" target="_blank">how it is measured</a>).
+                        </label>
+                        <span class="invalid-feedback d-block" id="terms-error">@(ViewData.ModelState["AcceptTerms"]?.Errors.FirstOrDefault()?.ErrorMessage)</span>
+                    </div>
+
+                    <div id="upload-progress" class="d-none mb-3" aria-live="polite">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span id="upload-label">Uploading your mock-up…</span>
+                            <span id="upload-percent">0%</span>
+                        </div>
+                        <div class="progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height: 1.25rem;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" id="upload-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100" id="upload-submit">Convert</button>
+                    <p class="form-text text-center mt-2 mb-0">No payment now. You see the result's fidelity first.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/site.js" asp-append-version="true"></script>
+}

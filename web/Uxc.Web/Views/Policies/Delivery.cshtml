@@ -1,0 +1,34 @@
+@model Uxc.Web.Controllers.PolicyPage
+@inject SiteUrls Urls
+@{
+    ViewData["Title"] = "Shipping & Delivery Policy";
+    ViewData["Description"] = $"{Model.Brand} delivers digitally: the HTML package is emailed within minutes of payment and can be downloaded from your result page. Nothing is shipped.";
+    ViewData["JsonLd"] = StructuredData.Breadcrumb(Urls.Base(Context.Request), Model.Brand, "Shipping & Delivery Policy", "/delivery");
+}
+<div class="row justify-content-center">
+    <article class="col-lg-8 policy">
+        <partial name="_PolicyHeader" model='("Shipping & Delivery Policy", Model)' />
+
+        <h2 class="h5 mt-4">Digital delivery only</h2>
+        <p>@Model.Brand sells a digital product: the HTML package converted from your mock-up. Nothing is shipped physically,
+            and there are no shipping charges. We deliver worldwide.</p>
+
+        <h2 class="h5 mt-4">When and how</h2>
+        <ul>
+            <li>The package is emailed to the address you entered, usually within minutes of a successful payment.</li>
+            <li>Packages up to @Model.AttachmentMegabytes MB are attached to the email; larger ones are sent as a secure download
+                link.</li>
+            <li>You can also download it from your result page for @Model.RetentionDays days after the conversion.</li>
+            <li>The package is a zip file with the HTML page, its stylesheet, fonts, Bootstrap, any image crops from your mock-up,
+                and the fidelity report.</li>
+        </ul>
+
+        <h2 class="h5 mt-4">If it does not arrive</h2>
+        <p>Check your spam or junk folder for mail from @Model.Brand, then download the package from your result page. If you
+            still do not have it within 24 hours of paying, write to <a href="mailto:@Model.SupportEmail">@Model.SupportEmail</a>
+            and we will send it again. A package we cannot deliver within 7 days is refunded in full (see the
+            <a href="/refunds">Refund &amp; Cancellation Policy</a>).</p>
+
+        <partial name="_PolicyContact" model="Model" />
+    </article>
+</div>

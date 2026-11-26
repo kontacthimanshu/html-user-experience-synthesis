@@ -1,0 +1,169 @@
+@model CustomerDetails
+@inject SiteUrls Urls
+@inject ExampleCatalog Examples
+@{
+    ViewData["FullTitle"] = $"Mock-up to HTML converter, 95% fidelity guaranteed | {Portal.Value.BrandName}";
+    string description = $"Convert a PNG or JPEG UI mock-up, Figma export or screenshot into semantic, responsive Bootstrap 5 HTML. {Pricing.Value.Summary}: 95% fidelity guaranteed or no money is taken.";
+    ViewData["Description"] = description;
+    ViewData["JsonLd"] = StructuredData.Home(Urls.Base(Context.Request), Portal.Value, Pricing.Value, description);
+    List<Example> showcase = Examples.All.Where(e => e.Passed).Take(3).ToList();
+}
+<section class="row g-5">
+    <div class="col-lg-5">
+        <p class="guarantee-badge d-inline-flex align-items-center gap-2 mb-3" role="note">
+            <span aria-hidden="true">&#10004;</span> 95% fidelity guaranteed or no money is taken
+        </p>
+        <h1 class="display-6 fw-bold">Turn your UI mock-up into real HTML</h1>
+        <p class="lead text-body-secondary">
+            Upload a PNG or JPEG of a screen design. We turn it into semantic, responsive Bootstrap 5 HTML and CSS,
+            render it in a real browser and compare it with your image pixel by pixel.
+        </p>
+        <ul class="list-unstyled checklist">
+            <li>Real form controls, headings, tables and layout, not a picture in a page</li>
+            <li>Measured fidelity shown <strong>before</strong> you pay</li>
+            <li>Below 95%? You pay nothing, and we show you why</li>
+            <li>The finished package is emailed to you</li>
+        </ul>
+        <p class="fs-4 fw-semibold mb-0">@Pricing.Value.Display <span class="fs-6 fw-normal text-body-secondary">per mock-up</span></p>
+        @foreach (KeyValuePair<string, CountryPrice> regional in Pricing.Value.Countries)
+        {
+            <p class="text-body-secondary mb-0">@(new Price(regional.Value.AmountMinorUnits, regional.Value.Currency).Display) for customers in @regional.Key</p>
+        }
+    </div>
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <partial name="_WizardSteps" model="1" />
+                <h2 class="h5 mb-1">Step 1 of 4: Your details</h2>
+                <p class="text-body-secondary small">We send the HTML to your email address. The billing address appears on your receipt.</p>
+                <form method="post" action="/" asp-antiforgery="true" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label"></label>
+                            <input asp-for="Name" class="form-control" autocomplete="name" required maxlength="100" />
+                            <span asp-validation-for="Name" class="invalid-feedback d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" type="email" class="form-control" autocomplete="email" required maxlength="254" placeholder="you@example.com" />
+                            <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Company" class="form-label"></label>
+                            <input asp-for="Company" class="form-control" autocomplete="organization" maxlength="120" />
+                            <span asp-validation-for="Company" class="invalid-feedback d-block"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="AddressLine1" class="form-label"></label>
+                            <input asp-for="AddressLine1" class="form-control" autocomplete="address-line1" required maxlength="120" />
+                            <span asp-validation-for="AddressLine1" class="invalid-feedback d-block"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="AddressLine2" class="form-label"></label>
+                            <input asp-for="AddressLine2" class="form-control" autocomplete="address-line2" maxlength="120" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="City" class="form-label"></label>
+                            <input asp-for="City" class="form-control" autocomplete="address-level2" required maxlength="80" />
+                            <span asp-validation-for="City" class="invalid-feedback d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="State" class="form-label"></label>
+                            <input asp-for="State" class="form-control" autocomplete="address-level1" maxlength="80" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PostalCode" class="form-label"></label>
+                            <input asp-for="PostalCode" class="form-control" autocomplete="postal-code" required maxlength="20" />
+                            <span asp-validation-for="PostalCode" class="invalid-feedback d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Country" class="form-label"></label>
+                            <input asp-for="Country" class="form-control" autocomplete="country-name" required maxlength="60" list="countries" />
+                            <datalist id="countries">
+                                @foreach (string c in Countries.Names)
+                                {
+                                    <option value="@c"></option>
+                                }
+                            </datalist>
+                            <span asp-validation-for="Country" class="invalid-feedback d-block"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Continue to upload</button>
+                    <p class="form-text text-center mt-2 mb-0">No payment now. You see the result's fidelity first.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mt-5 pt-lg-3">
+    <h2 class="h4 mb-4">How it works</h2>
+    <div class="row g-4">
+        <div class="col-md-3"><div class="step"><span class="step-n">1</span><h3 class="h6">Your details</h3><p class="small text-body-secondary mb-0">Tell us who you are and where to send the HTML.</p></div></div>
+        <div class="col-md-3"><div class="step"><span class="step-n">2</span><h3 class="h6">Upload &amp; convert</h3><p class="small text-body-secondary mb-0">Choose one PNG or JPEG. It is converted, rendered in Chrome and compared with your image.</p></div></div>
+        <div class="col-md-3"><div class="step"><span class="step-n">3</span><h3 class="h6">See the result</h3><p class="small text-body-secondary mb-0">At 95% or better you can buy it. Below 95% you pay nothing and see the reasons.</p></div></div>
+        <div class="col-md-3"><div class="step"><span class="step-n">4</span><h3 class="h6">Pay &amp; receive</h3><p class="small text-body-secondary mb-0">Pay @Pricing.Value.Summary and the HTML, CSS, assets and fidelity report arrive by email.</p></div></div>
+    </div>
+</section>
+
+<section class="mt-5 pt-lg-3" aria-labelledby="works-with">
+    <h2 class="h4 mb-3" id="works-with">From any design tool to clean HTML</h2>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <h3 class="h6">PNG, JPEG, Figma, Sketch or a screenshot</h3>
+            <p class="small text-body-secondary mb-0">Export a frame from Figma, Sketch, Adobe XD or Penpot, or take a screenshot. One screen per image, at 1x, as PNG for the best score.</p>
+        </div>
+        <div class="col-md-4">
+            <h3 class="h6">Semantic, accessible Bootstrap 5.3</h3>
+            <p class="small text-body-secondary mb-0">Headings, labelled form controls, buttons, tables, cards and navigation become real HTML elements, laid out with Bootstrap's responsive grid.</p>
+        </div>
+        <div class="col-md-4">
+            <h3 class="h6">Measured, not guessed</h3>
+            <p class="small text-body-secondary mb-0">Every page is rendered in Chrome and compared with your image pixel by pixel. You see the score before you pay.</p>
+        </div>
+    </div>
+</section>
+@if (showcase.Count > 0)
+{
+    <section class="mt-5" aria-labelledby="examples-heading">
+        <div class="d-flex align-items-baseline justify-content-between mb-3">
+            <h2 class="h4 mb-0" id="examples-heading">Examples</h2>
+            <a href="/examples">All examples &rarr;</a>
+        </div>
+        <div class="row g-4">
+            @foreach (Example e in showcase)
+            {
+                <div class="col-md-4">
+                    <a class="example-teaser card h-100 text-decoration-none" href="/examples#@e.Slug">
+                        <img class="card-img-top border-bottom" src="@e.Folder/render.png" width="@e.Width" height="@e.Height" loading="lazy" decoding="async"
+                             alt="@($"{e.Title}: the HTML page generated from the mock-up")" />
+                        <span class="card-body d-flex justify-content-between align-items-baseline gap-2">
+                            <span class="fw-semibold text-body">@e.Title</span>
+                            <span class="badge text-bg-success">@FidelityAssessor.Percent(e.Similarity)</span>
+                        </span>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="mt-5" aria-labelledby="faq-heading">
+    <h2 class="h4 mb-3" id="faq-heading">Questions</h2>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <h3 class="h6"><a href="/faq#fidelity">What does 95% fidelity mean?</a></h3>
+            <p class="small text-body-secondary mb-0">The generated page is rendered in Chrome at your image's width and compared with it pixel by pixel.</p>
+        </div>
+        <div class="col-md-4">
+            <h3 class="h6"><a href="/faq#guarantee">What if it does not reach 95%?</a></h3>
+            <p class="small text-body-secondary mb-0">You pay nothing, and the result page shows the reasons.</p>
+        </div>
+        <div class="col-md-4">
+            <h3 class="h6"><a href="/faq#package">What do I receive?</a></h3>
+            <p class="small text-body-secondary mb-0">A zip with index.html, its stylesheet, fonts, Bootstrap and a fidelity report, by email.</p>
+        </div>
+    </div>
+    <p class="mt-3"><a href="/faq">All questions &rarr;</a></p>
+</section>

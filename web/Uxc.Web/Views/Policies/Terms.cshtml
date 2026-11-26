@@ -1,0 +1,63 @@
+@model Uxc.Web.Controllers.PolicyPage
+@inject SiteUrls Urls
+@{
+    ViewData["Title"] = "Terms & Conditions";
+    ViewData["Description"] = $"The terms for converting mock-ups to HTML with {Model.Brand}: the 95% fidelity guarantee, prices, payment, delivery, your content and our liability.";
+    ViewData["JsonLd"] = StructuredData.Breadcrumb(Urls.Base(Context.Request), Model.Brand, "Terms & Conditions", "/terms");
+}
+<div class="row justify-content-center">
+    <article class="col-lg-8 policy">
+        <partial name="_PolicyHeader" model='("Terms & Conditions", Model)' />
+
+        <p>These terms apply when you use @Model.Brand at <a href="@Model.SiteUrl">@Model.SiteUrl</a>, a service operated by
+            <strong>@Model.Business</strong> ("we", "us"). By converting a mock-up or paying for one, you agree to them.</p>
+
+        <h2 class="h5 mt-4">1. The service</h2>
+        <p>@Model.Brand converts one image of a user interface (a PNG or JPEG "mock-up") into an HTML page with its stylesheet,
+            fonts and assets (the "package"). Each conversion is measured: the generated page is rendered in a browser at your
+            image's width and compared with your image, giving a visual similarity score. No account is needed.</p>
+
+        <h2 class="h5 mt-4">2. The 95% fidelity guarantee</h2>
+        <p>You are asked to pay only when a conversion meets all of these: a measured visual similarity of at least 95%, and a
+            page that was generated and rendered successfully. Otherwise no payment is requested and the result page explains why.
+            You see the score before you pay. The score is a
+            measurement of the rendered page against your image at your image's size, not a promise that the page looks
+            identical on every device or browser.</p>
+
+        <h2 class="h5 mt-4">3. Price and payment</h2>
+        <p>The price is @Model.Pricing.Summary, shown before you pay and fixed when you start the payment. The currency follows
+            the billing country you enter. Payments are processed by Razorpay; we never receive or store your card or bank
+            details. Taxes, where applicable, are included in the price shown. Paying is optional: a result you do not pay for
+            is simply not delivered.</p>
+
+        <h2 class="h5 mt-4">4. Delivery</h2>
+        <p>Paid packages are delivered by email and can be downloaded from your result page, as described in the
+            <a href="/delivery">Delivery Policy</a>. Refunds are covered by the <a href="/refunds">Refund &amp; Cancellation Policy</a>.</p>
+
+        <h2 class="h5 mt-4">5. Your content</h2>
+        <ul>
+            <li>You must have the right to use the images you upload. Do not upload anything unlawful, or anything that
+                infringes someone else's rights or contains personal data you may not share.</li>
+            <li>You keep all rights in your mock-ups. You allow us to store and process them, and their results, to provide the
+                service, to support you, and to improve the converter, as described in the <a href="/privacy">Privacy Policy</a>.</li>
+            <li>Once paid, you may use the delivered HTML and CSS for any lawful purpose, including commercial work. The
+                package includes third-party components (Bootstrap and fonts) under their own open-source licences, which are
+                included in it.</li>
+        </ul>
+
+        <h2 class="h5 mt-4">6. Acceptable use</h2>
+        <p>Do not misuse the service: no attempts to disrupt it, to get around its limits or payment, or to access other
+            customers' results. We may refuse or stop conversions that break these terms.</p>
+
+        <h2 class="h5 mt-4">7. Liability</h2>
+        <p>The service and packages are provided "as is". To the extent the law allows, we are not liable for indirect or
+            consequential losses, and our total liability for any conversion is limited to the amount you paid for it. Nothing in
+            these terms limits rights you have as a consumer that cannot be limited by law.</p>
+
+        <h2 class="h5 mt-4">8. Changes and law</h2>
+        <p>We may update these terms; the version shown when you pay applies to that payment. These terms are governed by the
+            laws of India, and disputes are subject to the jurisdiction of the courts of India.</p>
+
+        <partial name="_PolicyContact" model="Model" />
+    </article>
+</div>
