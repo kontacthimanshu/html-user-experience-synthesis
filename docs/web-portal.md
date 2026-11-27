@@ -1,18 +1,24 @@
 # Web portal (`web/Uxc.Web`)
 
-An ASP.NET Core MVC site that sells uxc conversions: one PNG/JPEG mock-up in, one HTML package out, **USD 4 per
-mock-up, charged only when the measured fidelity is at least 95%**. The `uxc` console application is unchanged and
-still ships on its own (`src/Uxc.Cli`). The portal does not load the compiler in-process. It runs the `uxc` executable
-as a child process: `uxc generate <input> --out <dir> --threshold 0.95 --json`.
+An ASP.NET Core MVC site that sells uxc conversions: one PNG/JPEG mock-up in, one HTML package out, **USD 5 per
+mock-up, charged only when the measured fidelity reaches the configured bar (95% as shipped)**. The `uxc` console
+application is unchanged and still ships on its own (`src/Uxc.Cli`). The portal does not load the compiler in-process.
+It runs the `uxc` executable as a child process: `uxc generate <input> --out <dir> --threshold <bar> --json`.
+
+**The bar.** `Conversion:FidelityThreshold` sets it anywhere from **0.95 to 0.999 (95% to 99.9%)**, in whole tenths of
+a percent (0.95, 0.985, 0.999); any other value stops the site starting. Every label (landing page, FAQ, About,
+policies, result and payment pages, the Razorpay description, structured data) shows `ConversionOptions.Bar`, so
+changing the setting changes them all. A job keeps the bar it was judged on. `tools/web/build_examples.py` and
+`tools/web/build_images.py` read the same setting from `appsettings.json`; rerun them after changing it.
 
 ## Pages
 
 | Address | What it is |
 | --- | --- |
-| `/` | Landing page and **wizard step 1, Your details**: the "95% fidelity guaranteed or no money is taken" badge; name, email, company (optional) and billing address |
+| `/` | Landing page and **wizard step 1, Your details**: the "&lt;bar&gt; fidelity guaranteed or no money is taken" badge; name, email, company (optional) and billing address |
 | `/upload` | **Step 2, Upload & convert**: the single-file PNG/JPEG picker, the terms checkbox and **Convert**, with an upload progress bar (redirects to step 1 without details) |
-| `/jobs/{id}` | **Step 3, Result**: a conversion progress bar, then either **Congratulations** with the measured fidelity and **Continue to payment** (95% reached), or **why 95% could not be achieved** (nothing charged) |
-| `/jobs/{id}/pay` | **Step 4, Payment**: order summary, billing details and the Razorpay button (only for a job that reached 95%) |
+| `/jobs/{id}` | **Step 3, Result**: a conversion progress bar, then either **Congratulations** with the measured fidelity and **Continue to payment** (bar reached), or **why &lt;bar&gt; fidelity could not be achieved** (nothing charged) |
+| `/jobs/{id}/pay` | **Step 4, Payment**: order summary, billing details and the Razorpay button (for a job that reached the bar, or one below it bought as it is, which needs a ticked confirmation) |
 | `/examples` | Worked examples: golden mock-ups next to the page uxc generated, with the measured fidelity (and two that fell short) |
 | `/faq` | Frequently asked questions, with FAQPage structured data |
 | `/about` | The service, how fidelity is measured, payments and privacy |
@@ -31,19 +37,27 @@ as a child process: `uxc generate <input> --out <dir> --threshold 0.95 --json`.
 3. **Convert.** A bounded queue (25 jobs) feeds `MaxConcurrent` uxc processes. A run that exceeds `TimeoutMinutes` is
    killed together with its whole process tree.
 4. **Decide.** The score decides. The job is sold when uxc completed (exit 0, or 1 for "not accepted"), the page was
-   rendered and validated, the visual similarity is ≥ the threshold (never below 0.95), and `index.html` exists. uxc's
+   rendered and validated, the visual similarity is ≥ the configured bar (0.95 to 0.999), and `index.html` exists. uxc's
    own acceptance also needs its hard gate clear (no meaningful region missing); the portal does not, and does not
    mention missing regions on a sold result (they still appear among the reasons of one below the threshold). Otherwise the job is `FidelityNotMet` or
    `Failed`, and the page lists the reasons. They come
    from `validation-report.json` (differences grouped by colour, position, size, border, text, missing or unexpected
    content, with example regions) and from uxc's error envelope, with server paths removed.
+   **Buying below the bar.** A `FidelityNotMet` job that produced a measured page (`PaymentService.CanBuyAsIs`) offers
+   "Buy it as it is". The order needs `acceptBelowGuarantee=true` (a checkbox on the payment page; without it `/order`
+   answers 400), which records `AcceptedBelowGuaranteeAt`; only such a job's payment counts, and it sets
+   `BoughtBelowGuarantee`. It stays archived as `fidelityNotMet` (`MetGuarantee` is false). A `Failed` job can never be bought.
 5. **Pay.** The Razorpay order is created on the server. The amount and currency come from configuration, never from
    the browser. The Checkout signature is verified, and Razorpay is then asked for the payment. Only `captured`
    payments with the right order, amount and currency count; `authorized` payments are captured first. The webhook
    (`payment.captured`, `order.paid`) covers customers who close the tab first. Marking a job paid is idempotent.
-6. **Deliver.** The output is zipped (`html/…` plus a README) and emailed (see [Email](#email)): as an attachment up to
+6. **Deliver.** The output is zipped (`html/…` plus a README, and `MANUAL-FIXES.txt` for a page bought below the bar)
+   and emailed (see [Email](#email)): as an attachment up to
    7 MB with Azure Communication Services (15 MB over SMTP), otherwise as a download link. Failed sends are retried up
-   to 5 times. Paid customers can also download from the job page.
+   to 5 times. Paid customers can also download from the job page. For a page bought below the bar, the email, the job
+   page and `MANUAL-FIXES.txt` list the manual fixes (`Services/ManualFixes.cs`): parts of the mock-up missing from the
+   page first, then fonts uxc could not identify (from its warnings), then each remaining difference pinned to the
+   smallest element of `source-map.json` that holds it, naming its CSS class and its box in the mock-up; at most 20.
 7. **Archive.** Every finished conversion is copied to Azure Blob Storage (see [Archive](#archive)).
 8. **Forget.** Local copies are deleted after `Storage:RetentionDays` (7), but never before they are archived.
 
@@ -53,7 +67,7 @@ As soon as a conversion has its verdict, a background worker writes it to one of
 named by the day the conversion finished (UTC), with one sub-folder per job:
 
 ```text
-failures/                                   below 95%, or the conversion failed
+failures/                                   below the bar, or the conversion failed
   2026-11-26/
     <jobId>/
       mockup-<original name>.png|jpg        the customer's original upload
@@ -65,7 +79,7 @@ failures/                                   below 95%, or the conversion failed
       validation-report.json                the fidelity report (when the page was rendered)
       render.png                            the browser's screenshot (when there is one)
 
-successful/                                 95% or more
+successful/                                 the bar or more
   2026-11-26/
     <jobId>/
       <name>-html.zip                       the real package, the same zip the customer receives
@@ -183,7 +197,7 @@ DNS at GoDaddy (Domain → DNS → DNS Records), shown for Azure App Service; ot
 ## Razorpay
 
 **How payments work.**
-1. A job that reached 95% shows **Pay** on `/jobs/{id}/pay`.
+1. A job that reached the bar shows **Pay** on `/jobs/{id}/pay`.
 2. The server creates a Razorpay order for the price and currency of the customer's billing country (below).
 3. Razorpay Checkout opens, pre-filled with the customer's name and email.
 4. The server verifies the Checkout signature, then fetches the payment from Razorpay. It accepts the payment only when
@@ -191,18 +205,24 @@ DNS at GoDaddy (Domain → DNS → DNS Records), shown for Azure App Service; ot
 5. The webhook (`payment.captured`, `order.paid`) covers customers who close the tab first.
 6. Marking a job paid happens once, and delivery follows.
 
-**Prices.** `Pricing:AmountMinorUnits`/`Currency` is the default (USD 4). `Pricing:Countries` overrides it per billing
-country (the Country entered in step 1). The shipped setting charges **India ₹349 in INR**: Indian cards, UPI,
+**Prices.** `Pricing:AmountMinorUnits`/`Currency` is the default (USD 5). `Pricing:Countries` overrides it per billing
+country (the Country entered in step 1). The shipped setting charges **India ₹500 in INR**: Indian cards, UPI,
 netbanking and wallets generally cannot pay an order in a foreign currency, while international cards can pay INR.
 
 ```json
-"Pricing": { "AmountMinorUnits": 400, "Currency": "USD", "Countries": { "India": { "AmountMinorUnits": 34900, "Currency": "INR" } } }
+"Pricing": { "AmountMinorUnits": 500, "Currency": "USD", "AsIsAmountMinorUnits": 400,
+             "Countries": { "India": { "AmountMinorUnits": 50000, "Currency": "INR", "AsIsAmountMinorUnits": 40000 } } }
 ```
+
+`AsIsAmountMinorUnits` is the price of a page bought as it is, below the bar: USD 4 (one dollar less) and ₹400 (₹100
+less) as shipped. 0 charges the full price; a value above the full price stops the site starting.
 
 The price is fixed when the order is created, and the payment is checked against that order's amount and currency.
 
 **Settings.** `Razorpay:KeyId`, `Razorpay:KeySecret` and `Razorpay:WebhookSecret`. In Azure, `azure-deploy/deploy.ps1`
-asks for them and keeps them only in Key Vault. It refuses a test key (`rzp_test_`) unless given `-AllowTestKeys`.
+stores the key id and key secret as the web app's settings (`Razorpay__KeyId`, `Razorpay__KeySecret`; asked for on
+the first run, carried over on later runs, live keys only) and the webhook secret in Key Vault. To change the keys,
+run `az webapp config appsettings set --resource-group <group> --name <app> --settings Razorpay__KeyId=rzp_live_... Razorpay__KeySecret=...` (the app restarts with them; later runs keep them).
 
 **In the Razorpay Dashboard** (by you):
 1. Complete activation (KYC) and add `https://somockup.com` as the business website. The review checks the website's

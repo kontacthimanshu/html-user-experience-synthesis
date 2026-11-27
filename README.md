@@ -18,7 +18,7 @@ mock-up pixel by pixel. Where they differ, it fixes the CSS and tries again.
 - **Nothing is lost.** Every region of the picture is accounted for. Anything it cannot understand is kept as an
   image, never dropped.
 
-**Web portal.** `web/Uxc.Web` is an ASP.NET Core MVC site that sells conversions (USD 4 per mock-up, charged only at ≥ 95% fidelity, Razorpay, delivery by email). It runs this CLI as a child process; see [docs/web-portal.md](docs/web-portal.md). [azure-deploy/](azure-deploy/README.md) deploys it to Azure with one script.
+**Web portal.** `web/Uxc.Web` is an ASP.NET Core MVC site that sells conversions (USD 5 per mock-up, charged only at or above a configurable 95–99.9% fidelity bar, 95% as shipped, Razorpay, delivery by email). It runs this CLI as a child process; see [docs/web-portal.md](docs/web-portal.md). [azure-deploy/](azure-deploy/README.md) deploys it to Azure with one script.
 
 ## Quick start
 

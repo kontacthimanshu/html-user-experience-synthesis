@@ -52,10 +52,10 @@ public sealed class PortalOptions
             : null;
 }
 
-/// <summary>An amount in a currency's smallest unit (400 USD = USD 4.00; 34900 INR = ₹349.00).</summary>
+/// <summary>An amount in a currency's smallest unit (500 USD = USD 5.00; 50000 INR = ₹500.00).</summary>
 public sealed record Price(int AmountMinorUnits, string Currency)
 {
-    /// <summary>The price as shown to customers: <c>USD 4</c>, <c>₹349</c>.</summary>
+    /// <summary>The price as shown to customers: <c>USD 5</c>, <c>₹500</c>.</summary>
     public string Display
     {
         get
@@ -83,6 +83,12 @@ public sealed class CountryPrice
 
     /// <summary>The ISO 4217 currency code.</summary>
     public string Currency { get; set; } = "INR";
+
+    /// <summary>
+    /// The price of a page bought as it is, below the guarantee, in the same currency; 0 charges
+    /// <see cref="AmountMinorUnits"/>.
+    /// </summary>
+    public int AsIsAmountMinorUnits { get; set; }
 }
 
 /// <summary>
@@ -94,11 +100,17 @@ public sealed class PricingOptions
     /// <summary>The configuration section.</summary>
     public const string Section = "Pricing";
 
-    /// <summary>The default price in the currency's smallest unit (400 = USD 4.00).</summary>
-    public int AmountMinorUnits { get; set; } = 400;
+    /// <summary>The default price in the currency's smallest unit (500 = USD 5.00).</summary>
+    public int AmountMinorUnits { get; set; } = 500;
 
     /// <summary>The default ISO 4217 currency code. USD needs international payments enabled on the Razorpay account.</summary>
     public string Currency { get; set; } = "USD";
+
+    /// <summary>
+    /// The default price of a page bought as it is, below the guarantee (400 = USD 4.00, one dollar less); 0 charges
+    /// <see cref="AmountMinorUnits"/>.
+    /// </summary>
+    public int AsIsAmountMinorUnits { get; set; } = 400;
 
     /// <summary>Prices for customers whose billing country (wizard step 1) is the key, for example <c>India</c>.</summary>
     public Dictionary<string, CountryPrice> Countries { get; set; } = new(StringComparer.OrdinalIgnoreCase);
@@ -106,7 +118,7 @@ public sealed class PricingOptions
     /// <summary>The default price.</summary>
     public Price Default => new(AmountMinorUnits, Currency);
 
-    /// <summary>The default price as shown to customers, for example <c>USD 4</c>.</summary>
+    /// <summary>The default price as shown to customers, for example <c>USD 5</c>.</summary>
     public string Display => Default.Display;
 
     /// <summary>The price for a customer billed in <paramref name="country"/> (the default when it has no price of its own).</summary>
@@ -124,7 +136,36 @@ public sealed class PricingOptions
         return Default;
     }
 
-    /// <summary>The prices in one line, for example <c>USD 4 per mock-up (₹349 in India)</c>.</summary>
+    /// <summary>The price of a page bought as it is, below the guarantee, for a customer billed in <paramref name="country"/>.</summary>
+    public Price ForAsIs(string? country)
+    {
+        string key = (country ?? string.Empty).Trim();
+        foreach ((string name, CountryPrice price) in Countries)
+        {
+            if (string.Equals(name, key, StringComparison.OrdinalIgnoreCase))
+            {
+                return new Price(price.AsIsAmountMinorUnits > 0 ? price.AsIsAmountMinorUnits : price.AmountMinorUnits, price.Currency);
+            }
+        }
+
+        return new Price(AsIsAmountMinorUnits > 0 ? AsIsAmountMinorUnits : AmountMinorUnits, Currency);
+    }
+
+    /// <summary>The price for <paramref name="country"/>: <see cref="ForAsIs"/> when <paramref name="asIs"/>, otherwise <see cref="For"/>.</summary>
+    public Price For(string? country, bool asIs) => asIs ? ForAsIs(country) : For(country);
+
+    /// <summary>The as-is prices in one line, for example <c>USD 4 (₹400 in India)</c>.</summary>
+    public string AsIsSummary
+    {
+        get
+        {
+            string regional = string.Join(", ", Countries.Select(c => $"{ForAsIs(c.Key).Display} in {c.Key}"));
+            string main = ForAsIs(null).Display;
+            return regional.Length == 0 ? main : $"{main} ({regional})";
+        }
+    }
+
+    /// <summary>The prices in one line, for example <c>USD 5 per mock-up (₹500 in India)</c>.</summary>
     public string Summary
     {
         get
@@ -141,8 +182,11 @@ public sealed class ConversionOptions
     /// <summary>The configuration section.</summary>
     public const string Section = "Conversion";
 
-    /// <summary>The lowest fidelity the guarantee may ever be configured to.</summary>
+    /// <summary>The lowest fidelity the guarantee may be configured to (95%).</summary>
     public const double GuaranteedMinimum = 0.95;
+
+    /// <summary>The highest fidelity the guarantee may be configured to (99.9%).</summary>
+    public const double GuaranteedMaximum = 0.999;
 
     /// <summary>
     /// The uxc executable (<c>uxc.exe</c> / <c>uxc</c>, or <c>dotnet</c> with <see cref="PrefixArguments"/> naming
@@ -153,8 +197,24 @@ public sealed class ConversionOptions
     /// <summary>Arguments placed before <c>generate</c> (for example the path of <c>uxc.dll</c> when running through <c>dotnet</c>).</summary>
     public List<string> PrefixArguments { get; set; } = [];
 
-    /// <summary>The visual similarity a conversion must reach to be sold; never below <see cref="GuaranteedMinimum"/>.</summary>
+    /// <summary>
+    /// The visual similarity a conversion must reach to be sold: from <see cref="GuaranteedMinimum"/> to
+    /// <see cref="GuaranteedMaximum"/>, in whole tenths of a percent (0.95, 0.985, 0.999), so the advertised
+    /// <see cref="Bar"/> is exactly the number checked.
+    /// </summary>
     public double FidelityThreshold { get; set; } = GuaranteedMinimum;
+
+    /// <summary>The configured bar as customers see it on every page: <c>95%</c>, <c>98.5%</c>, <c>99.9%</c>.</summary>
+    public string Bar => Label(FidelityThreshold);
+
+    /// <summary>Whether <see cref="FidelityThreshold"/> is in range and a whole tenth of a percent.</summary>
+    public bool ThresholdValid =>
+        FidelityThreshold >= GuaranteedMinimum - 1e-9 && FidelityThreshold <= GuaranteedMaximum + 1e-9
+        && Math.Abs(FidelityThreshold * 1000 - Math.Round(FidelityThreshold * 1000)) < 1e-6;
+
+    /// <summary>A threshold as a percentage with at most one decimal: 0.95 → <c>95%</c>, 0.999 → <c>99.9%</c>.</summary>
+    public static string Label(double threshold) =>
+        (Math.Round(threshold * 1000) / 10).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
 
     /// <summary>The longest one conversion may run before it is killed.</summary>
     public int TimeoutMinutes { get; set; } = 10;

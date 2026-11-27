@@ -31,7 +31,7 @@ public sealed class PoliciesController(
     SiteUrls urls) : Controller
 {
     /// <summary>The date shown as "Last updated" on every policy; change it whenever their wording changes.</summary>
-    public static readonly DateOnly Updated = new(2026, 11, 26);
+    public static readonly DateOnly Updated = new(2026, 11, 27);
 
     /// <summary>Terms &amp; Conditions.</summary>
     [HttpGet("/terms")]

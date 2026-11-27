@@ -1,6 +1,7 @@
 """Builds the web portal's Examples page data from golden mock-ups.
 
-Converts each chosen golden with the real uxc, exactly as the portal does (--threshold 0.95), and writes
+Converts each chosen golden with the real uxc, exactly as the portal does (--threshold set to the portal's configured
+bar, Conversion:FidelityThreshold in web/Uxc.Web/appsettings.json), and writes
 web/Uxc.Web/wwwroot/examples/:
 
     examples.json             the catalog read by ExampleCatalog (measured numbers only)
@@ -26,7 +27,20 @@ import tempfile
 REPO = pathlib.Path(__file__).resolve().parents[2]
 GOLDENS = REPO / "tests" / "golden" / "synthetic"
 TARGET = REPO / "web" / "Uxc.Web" / "wwwroot" / "examples"
-THRESHOLD = 0.95
+
+
+def portal_bar() -> float:
+    """The portal's charging bar, Conversion:FidelityThreshold in web/Uxc.Web/appsettings.json (0.95 to 0.999)."""
+    settings = json.loads((REPO / "web" / "Uxc.Web" / "appsettings.json").read_text(encoding="utf-8-sig"))
+    return float(settings["Conversion"]["FidelityThreshold"])
+
+
+def bar_label(threshold: float) -> str:
+    """As ConversionOptions.Label: 0.95 -> 95%, 0.985 -> 98.5%, 0.999 -> 99.9%."""
+    return f"{round(threshold * 1000) / 10:g}%"
+
+
+THRESHOLD = portal_bar()
 
 # slug: (golden folder, title, summary). The page lists conversions that met the guarantee first, then the rest.
 EXAMPLES = {
@@ -82,7 +96,7 @@ def reason(report: dict, similarity: float) -> str:
     words = {"Position": "position", "Size": "size", "Color": "colour", "Boundary": "borders or corners",
              "Text": "text", "MissingRegion": "missing content", "UnexpectedRegion": "unexpected content"}
     listed = ", ".join(f"{words.get(k, k.lower())} ({v})" for k, v in sorted(counts.items(), key=lambda kv: -kv[1])[:4])
-    text = f"the measured similarity is {PERCENT(similarity)}, below 95%."
+    text = f"the measured similarity is {PERCENT(similarity)}, below {bar_label(THRESHOLD)}."
     return text + (f" Remaining differences: {listed}." if listed else "")
 
 

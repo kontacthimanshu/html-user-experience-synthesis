@@ -1,6 +1,6 @@
 @{
     ViewData["Title"] = "About the mock-up to HTML converter";
-    ViewData["Description"] = "How the mock-up to HTML converter works, what the 95% fidelity guarantee covers, which designs convert best, and how payments and privacy are handled.";
+    ViewData["Description"] = $"How the mock-up to HTML converter works, what the {Conversion.Value.Bar} fidelity guarantee covers, which designs convert best, and how payments and privacy are handled.";
     ViewData["JsonLd"] = StructuredData.Breadcrumb(Context.RequestServices.GetRequiredService<SiteUrls>().Base(Context.Request), Portal.Value.BrandName, "About", "/about");
     int retentionDays = Context.RequestServices.GetRequiredService<IOptions<StorageOptions>>().Value.RetentionDays;
 }
@@ -18,16 +18,18 @@
             <li><strong>A fidelity report.</strong> The package includes a report of the visual match and where the page still differs.</li>
         </ul>
 
-        <h2 class="h4 mt-5" id="guarantee">The 95% fidelity guarantee</h2>
-        <p><strong>95% fidelity guaranteed or no money is taken.</strong> After converting your mock-up, we open the generated page
+        <h2 class="h4 mt-5" id="guarantee">The @Conversion.Value.Bar fidelity guarantee</h2>
+        <p><strong>@Conversion.Value.Bar fidelity guaranteed or no money is taken.</strong> After converting your mock-up, we open the generated page
             in a pinned version of Chrome at your image's width, take a screenshot, and compare it with your mock-up pixel by pixel.
             Where they differ, the stylesheet is corrected automatically and compared again.</p>
         <p>Payment (@Pricing.Value.Summary) is requested <em>only</em> when all of these hold:</p>
         <ul>
-            <li>the measured visual similarity is at least 95%;</li>
+            <li>the measured visual similarity is at least @Conversion.Value.Bar;</li>
             <li>the page was generated and rendered successfully.</li>
         </ul>
-        <p>Otherwise no payment is requested at all, and the result page lists the reasons the guarantee could not be met.
+        <p>Otherwise no payment is requested, and the result page lists the reasons the guarantee could not be met. If the page
+            is still useful to you, you may choose to buy it as it is: you then get the package and a list of the manual fixes
+            still needed to match your mock-up, and the guarantee does not apply to that purchase.
             Visual similarity is a measured score, not a claim of perceptual equivalence: it measures how closely the rendered
             page matches your image, at your image's size.</p>
 

@@ -8,7 +8,7 @@ public sealed record FaqEntry(string Id, string Question, IReadOnlyList<string> 
 /// <summary>The FAQ page's questions, worded from the site's actual settings (price, limits, retention).</summary>
 public static class Faq
 {
-    /// <summary>How customers with a country price pay, for example " Customers in India pay ₹349 in INR with UPI, ...".</summary>
+    /// <summary>How customers with a country price pay, for example " Customers in India pay ₹500 in INR with UPI, ...".</summary>
     private static string Regional(PricingOptions pricing) => string.Concat(pricing.Countries.Select(c =>
     {
         Price price = new(c.Value.AmountMinorUnits, c.Value.Currency);
@@ -22,6 +22,7 @@ public static class Faq
         ArgumentNullException.ThrowIfNull(conversion);
         ArgumentNullException.ThrowIfNull(storage);
         string price = pricing.Display;
+        string bar = conversion.Bar;
         string megabytes = (conversion.MaxUploadBytes / (1024d * 1024)).ToString("0.#", CultureInfo.InvariantCulture);
         string megapixels = (conversion.MaxPixels / 1_000_000d).ToString("0.#", CultureInfo.InvariantCulture);
 
@@ -32,23 +33,24 @@ public static class Faq
                 $"{brand} converts a picture of a user interface, a PNG or JPEG mock-up, into a real web page: semantic HTML5 with Bootstrap 5.3 and a stylesheet measured from your pixels.",
                 "Text boxes, buttons, checkboxes, drop-downs, tabs, tables, cards and navigation become the matching HTML elements, so the page works with a keyboard and a screen reader and you can keep building on it.",
             ]),
-            new("fidelity", "What does \"95% fidelity\" mean?",
+            new("fidelity", $"What does \"{bar} fidelity\" mean?",
             [
                 "After converting your mock-up we open the generated page in a pinned version of Chrome at your image's width, take a screenshot and compare it with your image pixel by pixel. The visual similarity is that measured match, from 0% to 100%.",
                 "It measures how closely the rendered page matches your image at your image's size. It is a measured score, not a claim that the page is perceptually identical.",
             ]),
-            new("guarantee", "What happens if my mock-up does not reach 95%?",
+            new("guarantee", $"What happens if my mock-up does not reach {bar}?",
             [
-                "You pay nothing. Payment is requested only when the measured similarity is at least 95% and the page was generated and rendered successfully.",
+                $"You pay nothing. Payment is requested only when the measured similarity is at least {bar} and the page was generated and rendered successfully.",
                 "Otherwise the result page shows the score and the reasons the guarantee could not be met, for example colours, positions or text that differ, so you can adjust the mock-up and try again.",
+                $"If the page is still useful to you, you can choose to buy it as it is, for less: {pricing.AsIsSummary}. You then get the HTML package by download and email, with a list of the manual fixes still needed to match your mock-up, each naming the element, its CSS class and where it sits. The guarantee does not apply to a page bought as it is.",
             ]),
             new("pay-first", "Do I pay before I see the result?",
             [
-                $"No. You enter your details, upload the mock-up and see the measured fidelity first. Only a result of 95% or more offers the {price} payment.",
+                $"No. You enter your details, upload the mock-up and see the measured fidelity first. A result of {bar} or more offers the {price} payment; below it you pay nothing, unless you choose to buy the page as it is.",
             ]),
             new("price", "How much does it cost?",
             [
-                $"{pricing.Summary}, charged once, only for a conversion that reached 95% fidelity. There is no subscription and no account to create.",
+                $"{pricing.Summary}, charged once, for a conversion that reached {bar} fidelity, or one below it that you choose to buy as it is. There is no subscription and no account to create.",
             ]),
             new("files", "Which files can I upload?",
             [

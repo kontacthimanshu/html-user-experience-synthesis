@@ -2,16 +2,22 @@
 @inject SiteUrls Urls
 @{
     ViewData["Title"] = "Refund & Cancellation Policy";
-    ViewData["Description"] = $"When {Model.Brand} refunds a payment: nothing is charged below 95% fidelity, and duplicate or undelivered payments are refunded in full.";
+    ViewData["Description"] = $"When {Model.Brand} refunds a payment: nothing is charged below {Conversion.Value.Bar} fidelity unless you choose to buy the page as it is, and duplicate or undelivered payments are refunded in full.";
     ViewData["JsonLd"] = StructuredData.Breadcrumb(Urls.Base(Context.Request), Model.Brand, "Refund & Cancellation Policy", "/refunds");
 }
 <div class="row justify-content-center">
     <article class="col-lg-8 policy">
         <partial name="_PolicyHeader" model='("Refund & Cancellation Policy", Model)' />
 
-        <h2 class="h5 mt-4">Nothing to pay unless 95% is reached</h2>
-        <p>You see the measured fidelity of your conversion before you are asked to pay. If it does not reach 95%, no payment
-            is requested at all, so there is nothing to refund.</p>
+        <h2 class="h5 mt-4">Nothing to pay unless @Conversion.Value.Bar is reached</h2>
+        <p>You see the measured fidelity of your conversion before you are asked to pay. If it does not reach @Conversion.Value.Bar, no payment
+            is requested, so there is nothing to refund.</p>
+
+        <h2 class="h5 mt-4">Buying a page below @Conversion.Value.Bar as it is</h2>
+        <p>Below @Conversion.Value.Bar you may choose to buy the page anyway. Before paying you confirm that you are buying it as it is, at the
+            fidelity shown, and you receive the package with a list of the manual fixes still needed to match your mock-up. The
+            @Conversion.Value.Bar guarantee does not apply to such a purchase, so its fidelity is not a reason for a refund; the refunds below for
+            duplicate or undelivered payments still apply.</p>
 
         <h2 class="h5 mt-4">Cancellation</h2>
         <p>Every conversion is a single purchase; there is no subscription to cancel. You can stop at any point before paying

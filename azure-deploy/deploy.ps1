@@ -8,20 +8,22 @@
       1. Signs in to the tenant and selects the subscription.
       2. Registers the resource providers and creates the resource group.
       3. Deploys main.bicep: Log Analytics, Container Registry, Storage (the failures/successful archive),
-         Key Vault (Razorpay secrets), Azure Communication Services Email (an Azure-managed domain at once,
-         plus your domain), a Linux App Service plan and web app with a managed identity, and the identity's
-         role assignments. The app's settings (email endpoint and sender, archive, Key Vault references) are
-         set by the template; no key or password is stored in them.
+         Key Vault (the Razorpay webhook secret), Azure Communication Services Email (an Azure-managed domain at
+         once, plus your domain), a Linux App Service plan and web app with a managed identity, and the identity's
+         role assignments. The app's settings (email endpoint and sender, archive, the Razorpay key id and key
+         secret, a Key Vault reference for the webhook secret) are set by the template.
       4. Builds the container image in the registry ("az acr build": no local Docker needed). The build converts
-         a golden mock-up and refuses an image that cannot reach 95% fidelity.
+         a golden mock-up and refuses an image whose converter is broken (below 95% on it).
       5. Restarts the app on the new image and waits until it answers.
       6. Prints the DNS records to add at your DNS host (GoDaddy) for the website and for email, and, once they
          resolve, binds somockup.com and www.somockup.com with free managed certificates and verifies the email
          domain. The app then switches to https://somockup.com and no-reply@somockup.com.
 
     Run it again after adding the DNS records, and whenever you want to deploy a new version. Every run is safe to
-    repeat. Razorpay secrets are asked for on the first run and kept in Key Vault; pass them again only to change
-    them.
+    repeat. The Razorpay key id and key secret are plain app settings (Razorpay__KeyId, Razorpay__KeySecret): the
+    first run asks for them, later runs carry the app's current values over unchanged. To change them, set them on
+    the web app (az webapp config appsettings set ... --settings Razorpay__KeyId=... Razorpay__KeySecret=...);
+    the next run keeps the new values. The webhook secret is asked for on the first run and kept in Key Vault.
 
 .PARAMETER SubscriptionId
     The Azure subscription to deploy to (a GUID).
@@ -33,7 +35,7 @@
     ./azure-deploy/deploy.ps1 -SubscriptionId 00000000-0000-0000-0000-000000000000 -TenantId 11111111-1111-1111-1111-111111111111
 
 .EXAMPLE
-    # Later runs: deploy a new version (secrets stay in Key Vault).
+    # Later runs: deploy a new version (the Razorpay settings are kept as they are).
     ./azure-deploy/deploy.ps1 -SubscriptionId <subscription> -TenantId <tenant>
 #>
 [CmdletBinding()]
@@ -63,9 +65,8 @@ param(
     # App Service plan size. Conversions need memory: P1v3 (2 cores, 8 GB) or larger.
     [string] $AppServiceSku = 'P1v3',
 
-    # Razorpay credentials. Asked for on the first run when not given; stored only in Key Vault.
-    [string] $RazorpayKeyId,
-    [SecureString] $RazorpayKeySecret,
+    # The Razorpay webhook secret. Asked for on the first run when not given; stored only in Key Vault.
+    # (The key id and key secret are not parameters: they are the web app's own settings, see the description.)
     [SecureString] $RazorpayWebhookSecret,
 
     # Shown on Contact Us and the policy pages (Razorpay checks them). Pass them on every run: they are app settings.
@@ -73,16 +74,13 @@ param(
     [string] $PostalAddress = '',
     [string] $SupportPhone = '',
 
-    # Allow a Razorpay test key (rzp_test_...) on this deployment, for trying the flow with test cards.
-    [switch] $AllowTestKeys,
-
     # The image tag to build and run (default: the git commit and the time).
     [string] $ImageTag,
 
     # Deploy the infrastructure and settings only, keeping the image the app already runs.
     [switch] $SkipBuild,
 
-    # Build without the 95% self-test conversion (not recommended).
+    # Build without the self-test conversion (not recommended).
     [switch] $SkipSelfTest,
 
     # Sign in with a device code (for shells without a browser).
@@ -419,32 +417,44 @@ $domainReady = Test-DomainReady
 $emailVerified = Test-EmailVerified (Get-EmailDomain)
 
 $secrets = @{}
-if (-not $siteExists) {
-    Write-Step 'Razorpay credentials (stored in Key Vault only)'
-    if (-not $RazorpayKeyId) { $RazorpayKeyId = Read-Host 'Razorpay key id (rzp_live_... or rzp_test_...)' }
-    if (-not $RazorpayKeySecret) { $RazorpayKeySecret = Read-Host 'Razorpay key secret' -AsSecureString }
-    if (-not $RazorpayWebhookSecret) {
-        Write-Note 'Choose a webhook secret now and enter the same one in the Razorpay dashboard webhook later.'
-        $RazorpayWebhookSecret = Read-Host 'Razorpay webhook secret' -AsSecureString
+
+# The Razorpay key id and key secret are plain app settings. The template rewrites every app setting, so the values
+# the running app has now are read back and passed through unchanged; only a new site (or one still pointing at Key
+# Vault) asks for them. They go to the template through the deleted-afterwards parameters file, never on a command line.
+$razorpayKeyId = ''
+$razorpayKeySecret = ''
+if ($siteExists) {
+    $current = Invoke-Az -Json -Arguments @('webapp', 'config', 'appsettings', 'list', '--resource-group', $ResourceGroup,
+        '--name', $Names.webApp, '--query', "[?name=='Razorpay__KeyId' || name=='Razorpay__KeySecret']")
+    foreach ($setting in @($current)) {
+        if ($setting.name -eq 'Razorpay__KeyId') { $razorpayKeyId = [string] $setting.value }
+        elseif ($setting.name -eq 'Razorpay__KeySecret') { $razorpayKeySecret = [string] $setting.value }
     }
+    Remove-Variable current
 }
-if ($RazorpayKeyId) {
-    $RazorpayKeyId = $RazorpayKeyId.Trim()
-    if ($RazorpayKeyId -notmatch '^rzp_(live|test)_[A-Za-z0-9]+$') {
-        throw "'$RazorpayKeyId' is not a Razorpay key id (rzp_live_... or rzp_test_...). Copy it from Razorpay Dashboard > Account & Settings > API Keys."
-    }
-    if ($RazorpayKeyId.StartsWith('rzp_test_') -and -not $AllowTestKeys) {
-        throw 'That is a Razorpay TEST key: the site would take only test payments. Use the live key, or pass -AllowTestKeys to deploy a test site on purpose.'
-    }
-    $secrets['razorpayKeyId'] = $RazorpayKeyId
+if (-not $razorpayKeyId -or -not $razorpayKeySecret -or $razorpayKeyId.StartsWith('@') -or $razorpayKeySecret.StartsWith('@')) {
+    Write-Step 'Razorpay live key (stored as the web app''s settings)'
+    $razorpayKeyId = Read-Host 'Razorpay key id (rzp_live_...)'
+    $razorpayKeySecret = ConvertTo-PlainText (Read-Host 'Razorpay key secret' -AsSecureString)
 }
-$plain = ConvertTo-PlainText $RazorpayKeySecret
-if ($plain) { $secrets['razorpayKeySecret'] = $plain }
+$razorpayKeyId = $razorpayKeyId.Trim()
+if ($razorpayKeyId -notmatch '^rzp_live_[A-Za-z0-9]+$') {
+    throw "The Razorpay key id must be a live key (rzp_live_...); the site has '$($razorpayKeyId.Split('_')[0..1] -join '_')_...'. Copy it from Razorpay Dashboard (Live Mode) > Account & Settings > API Keys and set Razorpay__KeyId on the web app."
+}
+if (-not $razorpayKeySecret.Trim()) { throw 'The Razorpay key secret is empty.' }
+$secrets['razorpayKeyId'] = $razorpayKeyId
+$secrets['razorpayKeySecret'] = $razorpayKeySecret.Trim()
+Remove-Variable razorpayKeySecret
+
+if (-not $siteExists -and -not $RazorpayWebhookSecret) {
+    Write-Note 'Choose a webhook secret now and enter the same one in the Razorpay dashboard webhook later.'
+    $RazorpayWebhookSecret = Read-Host 'Razorpay webhook secret' -AsSecureString
+}
 $plain = ConvertTo-PlainText $RazorpayWebhookSecret
 if ($plain) { $secrets['razorpayWebhookSecret'] = $plain }
 Remove-Variable plain
-if (-not $siteExists -and $secrets.Count -lt 3) {
-    throw 'The first deployment needs the Razorpay key id, key secret and webhook secret: the site does not start without them.'
+if (-not $siteExists -and -not $secrets.ContainsKey('razorpayWebhookSecret')) {
+    throw 'The first deployment needs the Razorpay webhook secret: webhooks cannot be verified without it.'
 }
 
 if (-not $LegalName -or -not $PostalAddress -or -not $SupportPhone) {
@@ -477,7 +487,7 @@ if (-not $SkipBuild) {
     Write-Step "Building the image somockup-web:$ImageTag in $registry"
     $cssimgCommit = Get-CssimgCommit
     $stage = New-BuildContext
-    Write-Note "Uploading the build context ($(Get-StagedSize $stage)); the build compiles uxc and the portal, fetches the pinned Chrome and OCR data and runs the 95% self-test."
+    Write-Note "Uploading the build context ($(Get-StagedSize $stage)); the build compiles uxc and the portal, fetches the pinned Chrome and OCR data and runs the self-test conversion."
     try {
         $selfTest = '1'
         if ($SkipSelfTest) { $selfTest = '0' }

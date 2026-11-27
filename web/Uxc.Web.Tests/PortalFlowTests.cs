@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -21,8 +22,12 @@ internal sealed class FakeConverter : IMockupConverter
 
     public string[] HardGate { get; set; } = [];
 
+    /// <summary>When set, the converter cannot be started (the job fails without a page).</summary>
+    public bool Fail { get; set; }
+
     public Task<ConversionOutcome> ConvertAsync(string input, string outputDirectory, double threshold, CancellationToken cancellation) =>
-        Task.FromResult(FakeOutput.Write(outputDirectory, Similarity, threshold, Differences, HardGate));
+        Task.FromResult(Fail ? new ConversionOutcome(-1, string.Empty, string.Empty, Unavailable: true)
+            : FakeOutput.Write(outputDirectory, Similarity, threshold, Differences, HardGate));
 }
 
 /// <summary>A Razorpay gateway that records orders and reports every payment captured.</summary>
@@ -61,6 +66,9 @@ internal sealed class PortalFactory(bool simulated) : WebApplicationFactory<Prog
 
     public LogCapture Log { get; } = new();
 
+    /// <summary>Extra configuration applied after the defaults (set before the first client is created).</summary>
+    public Dictionary<string, string> Settings { get; } = [];
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
@@ -72,6 +80,11 @@ internal sealed class PortalFactory(bool simulated) : WebApplicationFactory<Prog
         builder.UseSetting("Razorpay:KeyId", simulated ? string.Empty : "rzp_test_key");
         builder.UseSetting("Razorpay:KeySecret", simulated ? string.Empty : KeySecret);
         builder.UseSetting("Razorpay:WebhookSecret", WebhookSecret);
+        foreach ((string key, string value) in Settings)
+        {
+            builder.UseSetting(key, value);
+        }
+
         builder.ConfigureLogging(logging => logging.AddProvider(Log));
         builder.ConfigureServices(services =>
         {
@@ -203,7 +216,7 @@ public sealed partial class PortalFlowTests
         Assert.Contains("Step 4 of 4: Payment", payPage, StringComparison.Ordinal);
         Assert.Contains("Acme Ltd", payPage, StringComparison.Ordinal);
         Assert.Contains("1 Main Street", payPage, StringComparison.Ordinal);
-        Assert.Contains("USD 4", payPage, StringComparison.Ordinal);
+        Assert.Contains("USD 5", payPage, StringComparison.Ordinal);
         HttpResponseMessage pay = await client.PostAsync(new Uri($"/jobs/{jobId}/simulate-payment", UriKind.Relative), Form(payPage, []));
         Assert.True(pay.IsSuccessStatusCode, await pay.Content.ReadAsStringAsync());
 
@@ -267,7 +280,40 @@ public sealed partial class PortalFlowTests
     }
 
     [Fact]
-    public async Task Below_95_percent_shows_reasons_and_never_asks_for_payment()
+    public async Task A_configured_bar_drives_the_verdict_and_every_label()
+    {
+        using PortalFactory site = new(simulated: false);
+        site.Settings["Conversion:FidelityThreshold"] = "0.985";
+        site.Converter.Similarity = 0.9812;
+        HttpClient client = site.CreateClient();
+
+        string landing = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        Assert.Contains("98.5% fidelity guaranteed or no money is taken", landing, StringComparison.Ordinal);
+        Assert.DoesNotContain("95% fidelity", landing, StringComparison.Ordinal);
+        Assert.Contains("The 98.5% fidelity guarantee", await client.GetStringAsync(new Uri("/about", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Contains("does not reach 98.5%", await client.GetStringAsync(new Uri("/faq", UriKind.Relative)), StringComparison.Ordinal);
+
+        string jobId = await UploadAsync(client, "dash.png", Images.Png(1200, 800));
+        await WaitForAsync(site, jobId, JobState.FidelityNotMet);   // 98.12% passes 95% but not the configured 98.5%
+        string page = await client.GetStringAsync(new Uri($"/jobs/{jobId}", UriKind.Relative));
+        Assert.Contains("Why 98.5% fidelity could not be achieved", page, StringComparison.Ordinal);
+        Assert.Contains("98.12%", page, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("0.94")]
+    [InlineData("1")]
+    [InlineData("0.9875")]
+    public void A_bar_outside_95_to_99_9_percent_stops_the_site_starting(string threshold)
+    {
+        using PortalFactory site = new(simulated: true);
+        site.Settings["Conversion:FidelityThreshold"] = threshold;
+        Exception e = Assert.ThrowsAny<Exception>(() => site.CreateClient());
+        Assert.Contains("FidelityThreshold", e.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Below_95_percent_shows_reasons_and_offers_the_page_only_as_it_is()
     {
         using PortalFactory site = new(simulated: false);
         site.Converter.Similarity = 0.9431;
@@ -280,15 +326,30 @@ public sealed partial class PortalFlowTests
         Assert.Contains("Why 95% fidelity could not be achieved", page, StringComparison.Ordinal);
         Assert.Contains("94.31%", page, StringComparison.Ordinal);
         Assert.Contains("No money has been taken", page, StringComparison.Ordinal);
+        Assert.Contains("Buy it as it is for USD 4", page, StringComparison.Ordinal);   // one dollar less than a guaranteed page
+        Assert.Contains("manual fixes", page, StringComparison.Ordinal);
         Assert.DoesNotContain("checkout.razorpay.com", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Congratulations", page, StringComparison.Ordinal);
-        HttpResponseMessage payPage = await client.GetAsync(new Uri($"/jobs/{jobId}/pay", UriKind.Relative));
-        Assert.Equal($"/jobs/{jobId}", payPage.RequestMessage!.RequestUri!.AbsolutePath);   // no payment page below 95%
+        Assert.Null((await site.Services.GetRequiredService<JobStore>().GetAsync(jobId))!.AcceptedBelowGuaranteeAt);
 
-        string landing = await client.GetStringAsync(new Uri("/", UriKind.Relative));
-        HttpResponseMessage order = await client.PostAsync(new Uri($"/jobs/{jobId}/order", UriKind.Relative), Form(landing, []));
-        Assert.Equal(HttpStatusCode.Conflict, order.StatusCode);
+        // The payment page opens, but says what is being bought and needs the customer's confirmation.
+        string payPage = await client.GetStringAsync(new Uri($"/jobs/{jobId}/pay", UriKind.Relative));
+        Assert.Contains("This page measured 94.31%, below our 95% guarantee.", payPage, StringComparison.Ordinal);
+        Assert.Contains("id=\"accept-below\"", payPage, StringComparison.Ordinal);
+        Assert.Contains("as it is, with manual fixes", payPage, StringComparison.Ordinal);
+
+        HttpResponseMessage unconfirmed = await client.PostAsync(new Uri($"/jobs/{jobId}/order", UriKind.Relative), Form(payPage, []));
+        Assert.Equal(HttpStatusCode.BadRequest, unconfirmed.StatusCode);
+        Assert.Contains("tick the box", await unconfirmed.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         Assert.Empty(site.Gateway.Orders);
+
+        HttpResponseMessage order = await client.PostAsync(new Uri($"/jobs/{jobId}/order", UriKind.Relative),
+            Form(payPage, new() { ["acceptBelowGuarantee"] = "true" }));
+        Assert.Equal(HttpStatusCode.OK, order.StatusCode);
+        Assert.Equal(400, Assert.Single(site.Gateway.Orders).Amount);
+        ConversionJob confirmed = (await site.Services.GetRequiredService<JobStore>().GetAsync(jobId))!;
+        Assert.NotNull(confirmed.AcceptedBelowGuaranteeAt);
+        Assert.Equal(JobState.FidelityNotMet, confirmed.State);   // still below the guarantee until paid
 
         string archived = await ArchivedFolderAsync(site, jobId, "failures");
         Assert.True(File.Exists(Path.Combine(archived, "mockup-dash.jpg")));
@@ -303,6 +364,113 @@ public sealed partial class PortalFlowTests
     }
 
     [Fact]
+    public async Task A_page_bought_below_the_guarantee_is_delivered_with_manual_fixes()
+    {
+        using PortalFactory site = new(simulated: true);
+        site.Converter.Similarity = 0.9166;
+        site.Converter.Differences = ["Text", "Size"];
+        site.Converter.HardGate = ["TextRun"];
+        HttpClient client = site.CreateClient();
+        string jobId = await UploadAsync(client, "upload.png", Images.Png(1200, 800));
+        await WaitForAsync(site, jobId, JobState.FidelityNotMet);
+
+        string payPage = await client.GetStringAsync(new Uri($"/jobs/{jobId}/pay", UriKind.Relative));
+        HttpResponseMessage unconfirmed = await client.PostAsync(new Uri($"/jobs/{jobId}/simulate-payment", UriKind.Relative), Form(payPage, []));
+        Assert.Equal(HttpStatusCode.NotFound, unconfirmed.StatusCode);   // no confirmation, no sale
+        HttpResponseMessage pay = await client.PostAsync(new Uri($"/jobs/{jobId}/simulate-payment", UriKind.Relative),
+            Form(payPage, new() { ["acceptBelowGuarantee"] = "true" }));
+        Assert.True(pay.IsSuccessStatusCode, await pay.Content.ReadAsStringAsync());
+
+        ConversionJob job = await WaitForAsync(site, jobId, JobState.Delivered);
+        Assert.True(job.BoughtBelowGuarantee);
+        Assert.False(job.MetGuarantee);
+        Assert.Equal(400, job.AmountMinorUnits);
+        Assert.Equal("USD", job.Currency);
+        Assert.NotNull(job.AcceptedBelowGuaranteeAt);
+
+        string eml = Mail(Assert.Single(Directory.GetFiles(Path.Combine(site.Root, "mail"), "*.eml")));
+        Assert.Contains("Manual fixes", eml, StringComparison.Ordinal);
+        Assert.Contains("chose to buy it as it is", eml, StringComparison.Ordinal);
+        Assert.Contains("Add the part of the mock-up that is missing from the page", eml, StringComparison.Ordinal);
+        Assert.Contains("MANUAL-FIXES.txt", eml, StringComparison.Ordinal);
+
+        HttpResponseMessage download = await client.GetAsync(new Uri($"/jobs/{jobId}/download", UriKind.Relative));
+        using (ZipArchive zip = new(await download.Content.ReadAsStreamAsync()))
+        {
+            ZipArchiveEntry fixes = zip.GetEntry("MANUAL-FIXES.txt") ?? throw new InvalidOperationException("no MANUAL-FIXES.txt in the package");
+            using StreamReader reader = new(fixes.Open());
+            string text = await reader.ReadToEndAsync();
+            Assert.Contains("91.66%", text, StringComparison.Ordinal);
+            Assert.Contains("1. Add the part of the mock-up that is missing from the page", text, StringComparison.Ordinal);
+            Assert.NotNull(zip.GetEntry("html/index.html"));
+        }
+
+        string page = await client.GetStringAsync(new Uri($"/jobs/{jobId}", UriKind.Relative));
+        Assert.Contains("Manual fixes to match your mock-up", page, StringComparison.Ordinal);
+        Assert.Contains("fidelityNotMet", await File.ReadAllTextAsync(Path.Combine(await ArchivedFolderAsync(site, jobId, "failures"), "reasons.json")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_page_bought_as_it_is_costs_one_dollar_or_100_rupees_less()
+    {
+        using PortalFactory site = new(simulated: true);
+        PricingOptions pricing = site.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<PricingOptions>>().Value;
+        Assert.Equal(new Price(500, "USD"), pricing.For("Germany"));
+        Assert.Equal(new Price(400, "USD"), pricing.ForAsIs("Germany"));
+        Assert.Equal(new Price(50000, "INR"), pricing.For("India"));
+        Assert.Equal(new Price(40000, "INR"), pricing.ForAsIs("India"));
+        Assert.Equal("USD 4 (₹400 in India)", pricing.AsIsSummary);
+    }
+
+    [Fact]
+    public void An_as_is_price_above_the_full_price_stops_the_site_starting()
+    {
+        using PortalFactory site = new(simulated: true);
+        site.Settings["Pricing:AsIsAmountMinorUnits"] = "600";
+        Exception e = Assert.ThrowsAny<Exception>(() => site.CreateClient());
+        Assert.Contains("AsIsAmountMinorUnits", e.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_conversion_that_failed_cannot_be_bought()
+    {
+        using PortalFactory site = new(simulated: false);
+        site.Converter.Fail = true;
+        HttpClient client = site.CreateClient();
+        string jobId = await UploadAsync(client, "broken.png", Images.Png(800, 600));
+        await WaitForAsync(site, jobId, JobState.Failed);
+
+        string page = await client.GetStringAsync(new Uri($"/jobs/{jobId}", UriKind.Relative));
+        Assert.DoesNotContain("Buy it as it is", page, StringComparison.Ordinal);
+        HttpResponseMessage payPage = await client.GetAsync(new Uri($"/jobs/{jobId}/pay", UriKind.Relative));
+        Assert.Equal($"/jobs/{jobId}", payPage.RequestMessage!.RequestUri!.AbsolutePath);
+        string landing = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        HttpResponseMessage order = await client.PostAsync(new Uri($"/jobs/{jobId}/order", UriKind.Relative), Form(landing, new() { ["acceptBelowGuarantee"] = "true" }));
+        Assert.Equal(HttpStatusCode.Conflict, order.StatusCode);
+        Assert.Empty(site.Gateway.Orders);
+    }
+
+    // A pickup-directory .eml with its base64 MIME parts decoded, so the text of the message can be searched.
+    private static string Mail(string path)
+    {
+        string raw = File.ReadAllText(path);
+        StringBuilder text = new(raw);
+        foreach (Match part in Regex.Matches(raw, @"Content-Transfer-Encoding: base64\r?\n(?:[^\r\n]+\r?\n)*\r?\n(?<body>(?:[A-Za-z0-9+/=]+\r?\n)+)"))
+        {
+            try
+            {
+                text.Append(Encoding.UTF8.GetString(Convert.FromBase64String(Regex.Replace(part.Groups["body"].Value, @"\s", string.Empty))));
+            }
+            catch (FormatException)
+            {
+                // an attachment split oddly: not needed for the text checks
+            }
+        }
+
+        return WebUtility.HtmlDecode(text.ToString());
+    }
+
+    [Fact]
     public async Task Customers_in_India_are_charged_in_rupees()
     {
         using PortalFactory site = new(simulated: false);
@@ -312,14 +480,14 @@ public sealed partial class PortalFlowTests
 
         string result = await client.GetStringAsync(new Uri($"/jobs/{jobId}", UriKind.Relative));
         string page = await client.GetStringAsync(new Uri($"/jobs/{jobId}/pay", UriKind.Relative));
-        Assert.Contains("\u20b9349", result, StringComparison.Ordinal);
-        Assert.Contains("Pay \u20b9349", page, StringComparison.Ordinal);
+        Assert.Contains("\u20b9500", result, StringComparison.Ordinal);
+        Assert.Contains("Pay \u20b9500", page, StringComparison.Ordinal);
         Assert.Contains("UPI", page, StringComparison.Ordinal);
 
         HttpResponseMessage order = await client.PostAsync(new Uri($"/jobs/{jobId}/order", UriKind.Relative), Form(page, []));
         Assert.True(order.IsSuccessStatusCode);
         RazorpayOrder created = Assert.Single(site.Gateway.Orders);
-        Assert.Equal(34900, created.Amount);
+        Assert.Equal(50000, created.Amount);
         Assert.Equal("INR", created.Currency);
 
         HttpResponseMessage paid = await client.PostAsync(new Uri($"/jobs/{jobId}/payment", UriKind.Relative), Form(page, new()
@@ -329,7 +497,7 @@ public sealed partial class PortalFlowTests
         }));
         Assert.True(paid.IsSuccessStatusCode, await paid.Content.ReadAsStringAsync());
         ConversionJob job = await WaitForAsync(site, jobId, JobState.Delivered);
-        Assert.Equal(34900, job.AmountMinorUnits);
+        Assert.Equal(50000, job.AmountMinorUnits);
         Assert.Equal("INR", job.Currency);
     }
 
@@ -348,7 +516,7 @@ public sealed partial class PortalFlowTests
         Assert.True(order.IsSuccessStatusCode);
         RazorpayOrder created = Assert.Single(site.Gateway.Orders);
         Assert.Equal("Acme Ltd", site.Gateway.Notes[0]["company"]);
-        Assert.Equal(400, created.Amount);
+        Assert.Equal(500, created.Amount);
         Assert.Equal("USD", created.Currency);
 
         HttpResponseMessage forged = await client.PostAsync(new Uri($"/jobs/{jobId}/payment", UriKind.Relative), Form(page, new()
@@ -378,7 +546,7 @@ public sealed partial class PortalFlowTests
         await client.PostAsync(new Uri($"/jobs/{jobId}/order", UriKind.Relative), Form(page, []));
         string orderId = site.Gateway.Orders[0].Id;
 
-        string body = """{"event":"payment.captured","payload":{"payment":{"entity":{"id":"pay_W","order_id":"ORDER","amount":400,"currency":"USD","status":"captured"}}}}""".Replace("ORDER", orderId, StringComparison.Ordinal);
+        string body = """{"event":"payment.captured","payload":{"payment":{"entity":{"id":"pay_W","order_id":"ORDER","amount":500,"currency":"USD","status":"captured"}}}}""".Replace("ORDER", orderId, StringComparison.Ordinal);
         HttpResponseMessage unsigned = await PostWebhookAsync(client, body, "deadbeef");
         Assert.Equal(HttpStatusCode.Unauthorized, unsigned.StatusCode);
         ConversionJob? still = await site.Services.GetRequiredService<JobStore>().GetAsync(jobId);

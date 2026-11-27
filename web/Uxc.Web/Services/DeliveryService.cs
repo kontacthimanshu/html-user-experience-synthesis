@@ -28,6 +28,21 @@ public sealed class DeliveryService(
 
     private readonly Lock _packaging = new();
 
+    /// <summary>The package's list of manual fixes, for a conversion bought below the guarantee.</summary>
+    public const string FixesFileName = "MANUAL-FIXES.txt";
+
+    /// <summary>The hand fixes still needed to bring <paramref name="job"/>'s page to the mock-up.</summary>
+    public IReadOnlyList<ManualFix> Fixes(ConversionJob job)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        return ManualFixes.Build(store.OutputDirectory(job.Id), Path.Combine(store.JobDirectory(job.Id), "uxc-stdout.json"));
+    }
+
+    private static string FixesIntro(ConversionJob job) =>
+        $"This page measured {(job.VisualSimilarity is double s ? FidelityAssessor.Percent(s) : "below the guarantee")} against your mock-up, below the "
+        + $"{ConversionOptions.Label(job.Threshold > 0 ? job.Threshold : ConversionOptions.GuaranteedMinimum)} guarantee, and you chose to buy it as it is. "
+        + "These are the changes still needed to make it match the mock-up, most important first:";
+
     /// <summary>The job's zip, built on first use (the archive, delivery and download may ask at the same time).</summary>
     public string EnsurePackage(ConversionJob job)
     {
@@ -58,8 +73,16 @@ public sealed class DeliveryService(
             }
 
             ZipArchiveEntry readme = archive.CreateEntry("README.txt");
-            using StreamWriter writer = new(readme.Open());
-            writer.Write(Readme(job));
+            using (StreamWriter writer = new(readme.Open()))
+            {
+                writer.Write(Readme(job));
+            }
+
+            if (job.BoughtBelowGuarantee)
+            {
+                using StreamWriter fixes = new(archive.CreateEntry(FixesFileName).Open());
+                fixes.Write(ManualFixes.ToText(Fixes(job), FixesIntro(job)));
+            }
         }
 
         File.Move(temp, zip, overwrite: true);
@@ -82,6 +105,11 @@ public sealed class DeliveryService(
         bool attach = size <= emailOptions.Value.EffectiveMaxAttachmentBytes || link is null;
 
         string similarity = job.VisualSimilarity is double s ? FidelityAssessor.Percent(s) : "—";
+        IReadOnlyList<ManualFix> fixes = job.BoughtBelowGuarantee ? Fixes(job) : [];
+        string fixesText = fixes.Count == 0 ? string.Empty
+            : Environment.NewLine + ManualFixes.ToText(fixes, "MANUAL FIXES. " + FixesIntro(job)) + $"The same list is in {FixesFileName} inside the package." + Environment.NewLine;
+        string fixesHtml = fixes.Count == 0 ? string.Empty
+            : $"<h3>Manual fixes</h3><p>{E(FixesIntro(job))}</p>{ManualFixes.ToHtml(fixes)}<p>{E(ManualFixes.Footer)} The same list is in <code>{FixesFileName}</code> inside the package.</p>";
         string paid = job.AmountMinorUnits is int a && job.Currency is string c
             ? string.Create(CultureInfo.InvariantCulture, $"{c} {a / 100m:0.00}")
             : pricing.Value.For(job.Customer?.Country).Display;
@@ -100,12 +128,11 @@ public sealed class DeliveryService(
 
             Unzip it and serve the "html" folder over HTTP (for example: python -m http.server -d html) to view the page.
             The README.txt inside explains what each file is.
-
+            {fixesText}
             Questions? Write to {p.SupportEmail}.
 
             {p.BrandName}
             """;
-        string E(string v) => WebUtility.HtmlEncode(v);
         string html =
             $"""
             <p>Hello {E(job.Customer?.Name ?? "there")},</p>
@@ -118,6 +145,7 @@ public sealed class DeliveryService(
             <p>{(attach ? "The HTML package is attached to this email." : $"The HTML package is too large to attach. <a href=\"{E(link!)}\">Download it here</a>.")}
             {(attach && link is not null ? $" You can also <a href=\"{E(link)}\">download it here</a>." : string.Empty)}</p>
             <p>Unzip it and serve the <code>html</code> folder over HTTP (for example <code>python -m http.server -d html</code>) to view the page.</p>
+            {fixesHtml}
             <p>Questions? Write to <a href="mailto:{E(p.SupportEmail)}">{E(p.SupportEmail)}</a>.</p>
             <p>{E(p.BrandName)}</p>
             """;
@@ -146,6 +174,8 @@ public sealed class DeliveryService(
         log.LogInformation("Job {Job} delivered ({Bytes} bytes, attached: {Attached})", job.Id, size, attach);
     }
 
+    private static string E(string value) => WebUtility.HtmlEncode(value);
+
     private string Readme(ConversionJob job) =>
         $"""
         {portal.Value.BrandName} — HTML conversion of "{job.OriginalFileName}"
@@ -157,6 +187,7 @@ public sealed class DeliveryService(
         html/vendor/               Bootstrap and fonts, bundled so the page works offline
         html/reports/index.html    readable reports: the fidelity report and the source map
         html/artifacts/            the validation report, the source map and the browser screenshots
+        {(job.BoughtBelowGuarantee ? $"{FixesFileName,-27}the changes still needed to match the mock-up (bought below the guarantee)" : string.Empty)}
 
         View the page over HTTP rather than by opening the file: the bundled Bootstrap is integrity-pinned, and
         browsers drop it under file://. For example:  python -m http.server -d html   then open http://localhost:8000

@@ -12,8 +12,9 @@ namespace Uxc.Web.Services;
 public sealed record CheckoutOrder(string KeyId, string OrderId, int Amount, string Currency);
 
 /// <summary>
-/// Takes payment for conversions that met the guarantee, and only for those: an order can be created only for a job in
-/// <see cref="JobState.AwaitingPayment"/>, with the amount and currency from configuration (never from the browser).
+/// Takes payment for conversions that met the guarantee (<see cref="JobState.AwaitingPayment"/>), and for a conversion below
+/// it only when the customer chooses to buy it as it is (<see cref="CanBuyAsIs"/>, confirmed with the order and recorded in
+/// <see cref="ConversionJob.AcceptedBelowGuaranteeAt"/>). The amount and currency come from configuration (never from the browser).
 /// A payment counts once its Checkout signature verifies and Razorpay itself reports it captured for that order, amount
 /// and currency; the webhook (<c>payment.captured</c> / <c>order.paid</c>) covers customers who close the browser first.
 /// Marking a job paid is idempotent, so the browser and the webhook may both report the same payment.
@@ -26,12 +27,30 @@ public sealed class PaymentService(
     IOptions<PricingOptions> pricing,
     ILogger<PaymentService> log)
 {
-    /// <summary>The job's order, created on first use; null when the job cannot be paid for.</summary>
-    public async Task<CheckoutOrder?> GetOrCreateOrderAsync(string jobId, CancellationToken cancellation)
+    /// <summary>
+    /// True when <paramref name="job"/> fell short of the guarantee but produced a measured page, so the customer may
+    /// choose to buy it as it is.
+    /// </summary>
+    public bool CanBuyAsIs(ConversionJob job)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        return job.State == JobState.FidelityNotMet && job.VisualSimilarity is not null
+            && File.Exists(Path.Combine(store.OutputDirectory(job.Id), "index.html"));
+    }
+
+    // A job whose payment may be taken: one that met the guarantee, or one below it whose customer confirmed buying it as it is.
+    private static bool Payable(ConversionJob j) =>
+        j.State == JobState.AwaitingPayment || (j.State == JobState.FidelityNotMet && j.AcceptedBelowGuaranteeAt is not null);
+
+    /// <summary>
+    /// The job's order, created on first use; null when the job cannot be paid for. A job below the guarantee needs
+    /// <paramref name="acceptBelowGuarantee"/>: the customer's confirmation that they buy it as it is.
+    /// </summary>
+    public async Task<CheckoutOrder?> GetOrCreateOrderAsync(string jobId, bool acceptBelowGuarantee, CancellationToken cancellation)
     {
         RazorpayOptions o = razorpay.Value;
         ConversionJob? job = await store.GetAsync(jobId, cancellation).ConfigureAwait(false);
-        if (job is null || job.State != JobState.AwaitingPayment || !o.Configured)
+        if (job is null || !o.Configured || !(job.State == JobState.AwaitingPayment || (acceptBelowGuarantee && CanBuyAsIs(job))))
         {
             return null;
         }
@@ -41,16 +60,21 @@ public sealed class PaymentService(
             return new CheckoutOrder(o.KeyId, existing, job.AmountMinorUnits!.Value, job.Currency!);
         }
 
-        Price price = pricing.Value.For(job.Customer?.Country);   // ₹ for India, USD elsewhere
+        Price price = pricing.Value.For(job.Customer?.Country, asIs: job.State == JobState.FidelityNotMet);   // ₹ for India, USD elsewhere; less as it is
         RazorpayOrder order = await gateway.CreateOrderAsync(price.AmountMinorUnits, price.Currency, receipt: "job_" + job.Id[..24],
             Notes(job), cancellation).ConfigureAwait(false);
         await store.MapOrderAsync(order.Id, job.Id, cancellation).ConfigureAwait(false);
 
         (ConversionJob? updated, _) = await store.UpdateAsync(job.Id, j =>
         {
-            if (j.State != JobState.AwaitingPayment || j.OrderId is not null)
+            if (j.State is not (JobState.AwaitingPayment or JobState.FidelityNotMet) || j.OrderId is not null)
             {
                 return false;   // another request created the order first, or the job moved on: keep what is stored
+            }
+
+            if (j.State == JobState.FidelityNotMet)
+            {
+                j.AcceptedBelowGuaranteeAt = DateTimeOffset.UtcNow;
             }
 
             j.OrderId = order.Id;
@@ -59,7 +83,7 @@ public sealed class PaymentService(
             return true;
         }, cancellation).ConfigureAwait(false);
 
-        return updated is { State: JobState.AwaitingPayment, OrderId: string id }
+        return updated is { OrderId: string id } && Payable(updated)
             ? new CheckoutOrder(o.KeyId, id, updated.AmountMinorUnits!.Value, updated.Currency!)
             : null;
     }
@@ -153,23 +177,30 @@ public sealed class PaymentService(
         return true;
     }
 
-    /// <summary>Development only: marks an awaiting job paid without a gateway.</summary>
-    public async Task<bool> SimulateAsync(string jobId, CancellationToken cancellation)
+    /// <summary>Development only: marks an awaiting job (or, with <paramref name="acceptBelowGuarantee"/>, one below the guarantee) paid without a gateway.</summary>
+    public async Task<bool> SimulateAsync(string jobId, bool acceptBelowGuarantee, CancellationToken cancellation)
     {
         if (!razorpay.Value.Simulated)
         {
             return false;
         }
 
+        ConversionJob? current = await store.GetAsync(jobId, cancellation).ConfigureAwait(false);
+        bool asIs = current is not null && acceptBelowGuarantee && CanBuyAsIs(current);
         Price price = pricing.Value.Default;
         (ConversionJob? job, _) = await store.UpdateAsync(jobId, j =>
         {
-            if (j.State != JobState.AwaitingPayment)
+            if (!(j.State == JobState.AwaitingPayment || (asIs && j.State == JobState.FidelityNotMet)))
             {
                 return false;
             }
 
-            price = pricing.Value.For(j.Customer?.Country);
+            if (j.State == JobState.FidelityNotMet)
+            {
+                j.AcceptedBelowGuaranteeAt = DateTimeOffset.UtcNow;
+            }
+
+            price = pricing.Value.For(j.Customer?.Country, asIs: j.State == JobState.FidelityNotMet);
             j.OrderId = "order_simulated";
             j.AmountMinorUnits = price.AmountMinorUnits;
             j.Currency = price.Currency;
@@ -190,11 +221,12 @@ public sealed class PaymentService(
 
         (ConversionJob? updated, bool changed) = await store.UpdateAsync(job.Id, j =>
         {
-            if (j.State != JobState.AwaitingPayment || j.OrderId != payment.OrderId)
+            if (!Payable(j) || j.OrderId != payment.OrderId)
             {
                 return false;
             }
 
+            j.BoughtBelowGuarantee = j.State == JobState.FidelityNotMet;
             j.State = JobState.Paid;
             j.PaymentId = payment.Id;
             j.PaidAt = DateTimeOffset.UtcNow;

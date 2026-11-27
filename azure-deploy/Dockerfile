@@ -104,14 +104,18 @@ ENV CSSIMG_CHROME=/opt/uxc/chrome-no-sandbox \
     Conversion__Executable=/opt/uxc/bin/uxc \
     ASPNETCORE_HTTP_PORTS=8080
 
-# Self-test: convert a golden mock-up exactly as the portal does. An image whose converter cannot reach 95% here
-# (browser, fonts, OCR) would take money for nothing, so it is never pushed. --build-arg SELFTEST=0 skips it.
+# Self-test: convert a golden mock-up exactly as the portal does, to prove the image's converter works (browser,
+# fonts, OCR). A broken image scores far below SELFTEST_MIN and is never pushed. SELFTEST_MIN is deliberately not the
+# portal's selling bar (Conversion:FidelityThreshold, 95% to 99.9%): Linux renders text slightly differently from Windows (login-basic measured 98.84% here
+# against 100% on Windows), and the portal applies its own bar to every conversion before charging anything.
+# --build-arg SELFTEST=0 skips the test.
 ARG SELFTEST=1
+ARG SELFTEST_MIN=0.95
 COPY tests/golden/synthetic/login-basic/mockup.png /tmp/selftest/mockup.png
 RUN if [ "$SELFTEST" = "1" ]; then \
-        /opt/uxc/bin/uxc generate /tmp/selftest/mockup.png --out /tmp/selftest/out --threshold 0.95 --json > /tmp/selftest/result.json; \
+        /opt/uxc/bin/uxc generate /tmp/selftest/mockup.png --out /tmp/selftest/out --threshold $SELFTEST_MIN --json > /tmp/selftest/result.json; \
         code=$?; cat /tmp/selftest/result.json; \
-        if [ $code -ne 0 ]; then echo "uxc self-test failed (exit $code): login-basic did not reach 95% fidelity on this image"; exit 1; fi; \
+        if [ $code -ne 0 ]; then echo "uxc self-test failed (exit $code): login-basic did not reach $SELFTEST_MIN similarity on this image"; exit 1; fi; \
     fi; \
     rm -rf /tmp/selftest /tmp/uxc-*
 

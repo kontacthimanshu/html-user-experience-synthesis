@@ -2,16 +2,16 @@
 @inject SiteUrls Urls
 @inject ExampleCatalog Examples
 @{
-    ViewData["FullTitle"] = $"Mock-up to HTML converter, 95% fidelity guaranteed | {Portal.Value.BrandName}";
-    string description = $"Convert a PNG or JPEG UI mock-up, Figma export or screenshot into semantic, responsive Bootstrap 5 HTML. {Pricing.Value.Summary}: 95% fidelity guaranteed or no money is taken.";
+    ViewData["FullTitle"] = $"Mock-up to HTML converter, {Conversion.Value.Bar} fidelity guaranteed | {Portal.Value.BrandName}";
+    string description = $"Convert a PNG or JPEG UI mock-up, Figma export or screenshot into semantic, responsive Bootstrap 5 HTML. {Pricing.Value.Summary}: {Conversion.Value.Bar} fidelity guaranteed or no money is taken.";
     ViewData["Description"] = description;
-    ViewData["JsonLd"] = StructuredData.Home(Urls.Base(Context.Request), Portal.Value, Pricing.Value, description);
+    ViewData["JsonLd"] = StructuredData.Home(Urls.Base(Context.Request), Portal.Value, Pricing.Value, Conversion.Value, description);
     List<Example> showcase = Examples.All.Where(e => e.Passed).Take(3).ToList();
 }
 <section class="row g-5">
     <div class="col-lg-5">
         <p class="guarantee-badge d-inline-flex align-items-center gap-2 mb-3" role="note">
-            <span aria-hidden="true">&#10004;</span> 95% fidelity guaranteed or no money is taken
+            <span aria-hidden="true">&#10004;</span> @Conversion.Value.Bar fidelity guaranteed or no money is taken
         </p>
         <h1 class="display-6 fw-bold">Turn your UI mock-up into real HTML</h1>
         <p class="lead text-body-secondary">
@@ -21,7 +21,7 @@
         <ul class="list-unstyled checklist">
             <li>Real form controls, headings, tables and layout, not a picture in a page</li>
             <li>Measured fidelity shown <strong>before</strong> you pay</li>
-            <li>Below 95%? You pay nothing, and we show you why</li>
+            <li>Below @Conversion.Value.Bar? You pay nothing and we show you why, or buy it as it is with a list of manual fixes</li>
             <li>The finished package is emailed to you</li>
         </ul>
         <p class="fs-4 fw-semibold mb-0">@Pricing.Value.Display <span class="fs-6 fw-normal text-body-secondary">per mock-up</span></p>
@@ -102,7 +102,7 @@
     <div class="row g-4">
         <div class="col-md-3"><div class="step"><span class="step-n">1</span><h3 class="h6">Your details</h3><p class="small text-body-secondary mb-0">Tell us who you are and where to send the HTML.</p></div></div>
         <div class="col-md-3"><div class="step"><span class="step-n">2</span><h3 class="h6">Upload &amp; convert</h3><p class="small text-body-secondary mb-0">Choose one PNG or JPEG. It is converted, rendered in Chrome and compared with your image.</p></div></div>
-        <div class="col-md-3"><div class="step"><span class="step-n">3</span><h3 class="h6">See the result</h3><p class="small text-body-secondary mb-0">At 95% or better you can buy it. Below 95% you pay nothing and see the reasons.</p></div></div>
+        <div class="col-md-3"><div class="step"><span class="step-n">3</span><h3 class="h6">See the result</h3><p class="small text-body-secondary mb-0">At @Conversion.Value.Bar or better you can buy it. Below @Conversion.Value.Bar you pay nothing and see the reasons, or buy it as it is.</p></div></div>
         <div class="col-md-3"><div class="step"><span class="step-n">4</span><h3 class="h6">Pay &amp; receive</h3><p class="small text-body-secondary mb-0">Pay @Pricing.Value.Summary and the HTML, CSS, assets and fidelity report arrive by email.</p></div></div>
     </div>
 </section>
@@ -153,12 +153,12 @@
     <h2 class="h4 mb-3" id="faq-heading">Questions</h2>
     <div class="row g-4">
         <div class="col-md-4">
-            <h3 class="h6"><a href="/faq#fidelity">What does 95% fidelity mean?</a></h3>
+            <h3 class="h6"><a href="/faq#fidelity">What does @Conversion.Value.Bar fidelity mean?</a></h3>
             <p class="small text-body-secondary mb-0">The generated page is rendered in Chrome at your image's width and compared with it pixel by pixel.</p>
         </div>
         <div class="col-md-4">
-            <h3 class="h6"><a href="/faq#guarantee">What if it does not reach 95%?</a></h3>
-            <p class="small text-body-secondary mb-0">You pay nothing, and the result page shows the reasons.</p>
+            <h3 class="h6"><a href="/faq#guarantee">What if it does not reach @Conversion.Value.Bar?</a></h3>
+            <p class="small text-body-secondary mb-0">You pay nothing, and the result page shows the reasons. You may still buy it as it is, with a list of manual fixes.</p>
         </div>
         <div class="col-md-4">
             <h3 class="h6"><a href="/faq#package">What do I receive?</a></h3>

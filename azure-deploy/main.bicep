@@ -1,10 +1,11 @@
 // Azure resources for the SoMockup portal (web/Uxc.Web with the uxc converter), deployed by deploy.ps1.
 //
-// Everything signs in with the web app's system-assigned managed identity; no key, connection string or password is
-// stored in app settings:
+// Everything signs in with the web app's system-assigned managed identity; the only credentials in app settings are
+// the Razorpay key id and key secret (Razorpay__KeyId, Razorpay__KeySecret), which deploy.ps1 carries over from the
+// running app on every run:
 //   * Container Registry  -> AcrPull                  (the app pulls its image)
 //   * Storage (archive)   -> Storage Blob Data Contributor
-//   * Key Vault           -> Key Vault Secrets User   (Razorpay secrets, as Key Vault references)
+//   * Key Vault           -> Key Vault Secrets User   (the Razorpay webhook secret, as a Key Vault reference)
 //   * Communication Svcs  -> Contributor on that one resource (sends email)
 //
 // Deploying again is safe and is how the script finishes the custom domain and email domain once their DNS records
@@ -39,13 +40,13 @@ param customDomainReady bool = false
 @description('True once the email domain passed verification: mail is then sent from no-reply@<domain>.')
 param emailDomainVerified bool = false
 
-@description('Razorpay key id; empty keeps the value already in Key Vault.')
+@description('Razorpay live key id, written as the app setting Razorpay__KeyId (deploy.ps1 passes the current value).')
 @secure()
-param razorpayKeyId string = ''
+param razorpayKeyId string
 
-@description('Razorpay key secret; empty keeps the value already in Key Vault.')
+@description('Razorpay live key secret, written as the app setting Razorpay__KeySecret (deploy.ps1 passes the current value).')
 @secure()
-param razorpayKeySecret string = ''
+param razorpayKeySecret string
 
 @description('Razorpay webhook secret; empty keeps the value already in Key Vault.')
 @secure()
@@ -144,18 +145,6 @@ resource vault 'Microsoft.KeyVault/vaults@2023-07-01' = {
     softDeleteRetentionInDays: 30
     publicNetworkAccess: 'Enabled'
   }
-}
-
-resource razorpayKeyIdSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (!empty(razorpayKeyId)) {
-  parent: vault
-  name: 'razorpay-key-id'
-  properties: { value: razorpayKeyId }
-}
-
-resource razorpayKeySecretSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (!empty(razorpayKeySecret)) {
-  parent: vault
-  name: 'razorpay-key-secret'
-  properties: { value: razorpayKeySecret }
 }
 
 resource razorpayWebhookSecretSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (!empty(razorpayWebhookSecret)) {
@@ -269,8 +258,8 @@ resource web 'Microsoft.Web/sites@2023-12-01' = {
         { name: 'Portal__PostalAddress', value: postalAddress }
         { name: 'Portal__SupportPhone', value: supportPhone }
         { name: 'Razorpay__Mode', value: 'Live' }
-        { name: 'Razorpay__KeyId', value: '@Microsoft.KeyVault(VaultName=${vault.name};SecretName=razorpay-key-id)' }
-        { name: 'Razorpay__KeySecret', value: '@Microsoft.KeyVault(VaultName=${vault.name};SecretName=razorpay-key-secret)' }
+        { name: 'Razorpay__KeyId', value: razorpayKeyId }
+        { name: 'Razorpay__KeySecret', value: razorpayKeySecret }
         { name: 'Razorpay__WebhookSecret', value: '@Microsoft.KeyVault(VaultName=${vault.name};SecretName=razorpay-webhook-secret)' }
         { name: 'Email__Mode', value: 'AzureCommunicationServices' }
         { name: 'Email__Endpoint', value: 'https://${communication.properties.hostName}' }

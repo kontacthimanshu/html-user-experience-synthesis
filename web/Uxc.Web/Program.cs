@@ -54,10 +54,13 @@ namespace Uxc.Web
                 .Validate(p => p.AmountMinorUnits > 0 && p.Currency.Length == 3, "Pricing needs a positive amount and an ISO 4217 currency.")
                 .Validate(p => p.Countries.Values.All(c => c.AmountMinorUnits > 0 && c.Currency.Length == 3),
                     "Every Pricing:Countries entry needs a positive AmountMinorUnits and an ISO 4217 Currency.")
+                .Validate(p => p.AsIsAmountMinorUnits >= 0 && p.AsIsAmountMinorUnits <= p.AmountMinorUnits
+                        && p.Countries.Values.All(c => c.AsIsAmountMinorUnits >= 0 && c.AsIsAmountMinorUnits <= c.AmountMinorUnits),
+                    "Pricing AsIsAmountMinorUnits (a page bought below the guarantee) must be between 0 (the full price) and the full price.")
                 .ValidateOnStart();
             services.AddOptions<ConversionOptions>().Bind(configuration.GetSection(ConversionOptions.Section))
-                .Validate(c => c.FidelityThreshold >= ConversionOptions.GuaranteedMinimum && c.FidelityThreshold <= 1,
-                    "Conversion:FidelityThreshold must be between 0.95 and 1: the site guarantees 95% fidelity.")
+                .Validate(c => c.ThresholdValid,
+                    "Conversion:FidelityThreshold must be between 0.95 and 0.999 (95% to 99.9%), in whole tenths of a percent such as 0.95, 0.985 or 0.999.")
                 .Validate(c => c.MaxUploadBytes > 0 && c.MaxUploadBytes <= RateLimits.MaxRequestBytes, "Conversion:MaxUploadBytes must be between 1 byte and 25 MB.")
                 .ValidateOnStart();
             services.AddOptions<RazorpayOptions>().Bind(configuration.GetSection(RazorpayOptions.Section))

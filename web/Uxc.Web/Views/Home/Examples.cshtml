@@ -2,7 +2,7 @@
 @inject SiteUrls Urls
 @{
     ViewData["Title"] = "Mock-up to HTML examples with measured fidelity";
-    ViewData["Description"] = "Real PNG mock-ups converted to Bootstrap HTML, side by side with the rendered page and the measured fidelity score, including one that fell short of 95% and would not be charged.";
+    ViewData["Description"] = $"Real PNG mock-ups converted to Bootstrap HTML, side by side with the rendered page and the measured fidelity score, including one that fell short of {Conversion.Value.Bar} and would not be charged.";
     string baseUrl = Urls.Base(Context.Request);
     ViewData["JsonLd"] = StructuredData.Breadcrumb(baseUrl, Portal.Value.BrandName, "Examples", "/examples");
     List<Example> passed = Model.Where(e => e.Passed).ToList();
@@ -21,7 +21,7 @@
         <p class="lead text-body-secondary">
             Each example below is a PNG mock-up converted by the same converter you use, shown next to a screenshot of
             the HTML page it produced. The percentage is the measured visual similarity between the two, the number the
-            95% guarantee is judged on.
+            @Conversion.Value.Bar guarantee is judged on.
         </p>
     </div>
 </div>
@@ -35,8 +35,8 @@
 {
     if (e == fellShort.FirstOrDefault())
     {
-        <h2 class="h4 mt-5 mb-2" id="below-95">When a mock-up falls short</h2>
-        <p class="text-body-secondary mb-4">Not every image reaches 95%. When one does not, you are not asked to pay, and the
+        <h2 class="h4 mt-5 mb-2" id="fell-short">When a mock-up falls short</h2>
+        <p class="text-body-secondary mb-4">Not every image reaches @Conversion.Value.Bar. When one does not, you are not asked to pay, and the
             result page explains why, like this:</p>
     }
 
@@ -84,7 +84,7 @@
     <div class="card-body p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
         <div>
             <h2 class="h5 mb-1">Convert your own mock-up</h2>
-            <p class="mb-0 text-body-secondary">@Pricing.Value.Summary, charged only at 95% fidelity or better.</p>
+            <p class="mb-0 text-body-secondary">@Pricing.Value.Summary, charged only at @Conversion.Value.Bar fidelity or better.</p>
         </div>
         <a class="btn btn-primary" href="/">Start converting</a>
     </div>

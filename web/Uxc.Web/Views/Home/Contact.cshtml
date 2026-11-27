@@ -1,7 +1,7 @@
 @model ContactForm
 @{
     ViewData["Title"] = "Contact Us";
-    ViewData["Description"] = $"Questions about a conversion, a payment or the 95% fidelity guarantee? Write to the {Portal.Value.BrandName} team.";
+    ViewData["Description"] = $"Questions about a conversion, a payment or the {Conversion.Value.Bar} fidelity guarantee? Write to the {Portal.Value.BrandName} team.";
     ViewData["JsonLd"] = StructuredData.Breadcrumb(Context.RequestServices.GetRequiredService<SiteUrls>().Base(Context.Request), Portal.Value.BrandName, "Contact Us", "/contact");
     bool sent = TempData["ContactSent"] is true;
 }

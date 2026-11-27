@@ -8,12 +8,14 @@
     string token = Antiforgery.GetAndStoreTokens(Context).RequestToken!;
     string theme = Context.RequestServices.GetRequiredService<IOptions<RazorpayOptions>>().Value.ThemeColor;
     CustomerDetails? c = job.Customer;
+    bool asIs = job.State == JobState.FidelityNotMet;   // the controller shows this page below the guarantee only when it may be bought as it is
+    string bar = ConversionOptions.Label(job.Threshold > 0 ? job.Threshold : Conversion.Value.FidelityThreshold);
 }
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <partial name="_WizardSteps" model="4" />
         <div class="card shadow-sm" id="job" data-job-url="@base_" data-state="@job.State" data-poll="false" data-token="@token"
-             data-email="@job.Email" data-name="@c?.Name" data-brand="@Portal.Value.BrandName" data-theme="@theme">
+             data-email="@job.Email" data-name="@c?.Name" data-brand="@Portal.Value.BrandName" data-bar="@ConversionOptions.Label(job.Threshold > 0 ? job.Threshold : Conversion.Value.FidelityThreshold)" data-theme="@theme">
             <div class="card-body p-4">
                 <h1 class="h4 mb-4">Step 4 of 4: Payment</h1>
 
@@ -22,7 +24,7 @@
                     <tbody>
                         <tr>
                             <td>
-                                Mock-up to HTML conversion<br />
+                                Mock-up to HTML conversion@(asIs ? ", as it is, with manual fixes" : string.Empty)<br />
                                 <span class="small text-body-secondary">@job.OriginalFileName · @job.Width × @job.Height px · measured fidelity <strong>@similarity</strong></span>
                             </td>
                             <td class="text-end fw-semibold">@Model.Price</td>
@@ -59,6 +61,20 @@
                     </div>
                 </div>
 
+                @if (asIs)
+                {
+                    <div class="alert alert-warning" id="as-is-notice">
+                        <p class="mb-2"><strong>This page measured @similarity, below our @bar guarantee.</strong>
+                            You are choosing to buy it as it is. You get the HTML package and a list of the manual fixes still needed to match your mock-up.</p>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" id="accept-below" name="acceptBelowGuarantee" value="true" required form="simulate-form" />
+                            <label class="form-check-label" for="accept-below">
+                                I understand that this page measured @similarity, below the @bar guarantee, and I am buying it as it is, with the list of manual fixes.
+                                Its fidelity is not a reason for a refund.
+                            </label>
+                        </div>
+                    </div>
+                }
                 <div id="pay-error" class="alert alert-danger d-none" role="alert"></div>
                 @if (Model.PaymentsAvailable)
                 {
@@ -71,7 +87,7 @@
                 }
                 else if (Model.PaymentsSimulated)
                 {
-                    <form method="post" action="@base_/simulate-payment" asp-antiforgery="true">
+                    <form method="post" action="@base_/simulate-payment" asp-antiforgery="true" id="simulate-form">
                         <button type="submit" class="btn btn-warning btn-lg w-100">Simulate payment of @Model.Price (development)</button>
                     </form>
                 }

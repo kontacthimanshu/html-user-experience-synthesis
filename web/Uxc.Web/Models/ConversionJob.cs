@@ -9,7 +9,10 @@ public enum JobState
     /// <summary>uxc is running.</summary>
     Converting,
 
-    /// <summary>Converted, but below the guaranteed fidelity: nothing is charged and the reasons are shown.</summary>
+    /// <summary>
+    /// Converted, but below the guaranteed fidelity: nothing is charged unless the customer chooses to buy the page as it
+    /// is (then the reasons, and the manual fixes, come with it).
+    /// </summary>
     FidelityNotMet,
 
     /// <summary>Converted at or above the guaranteed fidelity; waiting for the customer to pay.</summary>
@@ -78,6 +81,15 @@ public sealed class ConversionJob
     /// <summary>A screenshot of the generated page exists.</summary>
     public bool HasPreview { get; set; }
 
+    /// <summary>
+    /// When the customer confirmed buying this conversion as it is, below the guarantee (set with the order; the payment
+    /// counts only for a job whose customer confirmed).
+    /// </summary>
+    public DateTimeOffset? AcceptedBelowGuaranteeAt { get; set; }
+
+    /// <summary>Paid for although below the guarantee: the delivery lists the manual fixes still needed.</summary>
+    public bool BoughtBelowGuarantee { get; set; }
+
     /// <summary>The Razorpay order created for this job.</summary>
     public string? OrderId { get; set; }
 
@@ -118,7 +130,7 @@ public sealed class ConversionJob
     public bool IsConverted => State is not (JobState.Queued or JobState.Converting);
 
     /// <summary>True when the conversion met the guarantee (whether or not it has been paid for yet).</summary>
-    public bool MetGuarantee => State is JobState.AwaitingPayment or JobState.Paid or JobState.Delivered;
+    public bool MetGuarantee => State == JobState.AwaitingPayment || (IsPaid && !BoughtBelowGuarantee);
 
     /// <summary>True once paid (the deliverable may be downloaded).</summary>
     public bool IsPaid => State is JobState.Paid or JobState.Delivered;

@@ -14,6 +14,7 @@ The screenshots are taken by RenderPages.cs (a .NET file-based program that reus
 Chrome's own --screenshot switch hangs on some Windows machines.
 """
 
+import json
 import os
 import pathlib
 import shutil
@@ -25,6 +26,17 @@ import tempfile
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WWWROOT = REPO / "web" / "Uxc.Web" / "wwwroot"
 HERE = REPO / "tools" / "web"
+
+
+def portal_bar() -> float:
+    """The portal's charging bar, Conversion:FidelityThreshold in web/Uxc.Web/appsettings.json (0.95 to 0.999)."""
+    settings = json.loads((REPO / "web" / "Uxc.Web" / "appsettings.json").read_text(encoding="utf-8-sig"))
+    return float(settings["Conversion"]["FidelityThreshold"])
+
+
+def bar_label(threshold: float) -> str:
+    """As ConversionOptions.Label: 0.95 -> 95%, 0.985 -> 98.5%, 0.999 -> 99.9%."""
+    return f"{round(threshold * 1000) / 10:g}%"
 
 
 def png_size(path: pathlib.Path) -> tuple[int, int]:
@@ -60,7 +72,7 @@ def main() -> int:
         card = work / "og-card"
         card.mkdir()
         shutil.copyfile(WWWROOT / "examples" / "sales-dashboard" / "mockup.png", card / "mockup.png")
-        html = (HERE / "og-card.html").read_text(encoding="utf-8")
+        html = (HERE / "og-card.html").read_text(encoding="utf-8").replace("{{BAR}}", bar_label(portal_bar()))
         (card / "index.html").write_text(html.replace("../../web/Uxc.Web/wwwroot/examples/sales-dashboard/mockup.png", "mockup.png"),
                                          encoding="utf-8")
         jobs.append((card / "index.html", 1200, 630, img / "og-card.png"))

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Uxc.Web.Services;
 
 namespace Uxc.Web.Models;
 
@@ -135,12 +136,15 @@ public sealed class ContactForm
 
 /// <summary>The job page.</summary>
 /// <param name="Job">The job.</param>
-/// <param name="Price">The price as shown, for example <c>USD 4</c>.</param>
+/// <param name="Price">The price as shown, for example <c>USD 5</c>.</param>
 /// <param name="PaymentsAvailable">Real payments can be taken.</param>
 /// <param name="PaymentsSimulated">Payments are simulated (Development only).</param>
 /// <param name="QueuePosition">How many jobs are waiting, when the job is queued.</param>
 /// <param name="EstimatedSeconds">The estimated conversion time, for the progress bar.</param>
-public sealed record JobPage(ConversionJob Job, Price Price, bool PaymentsAvailable, bool PaymentsSimulated, int QueuePosition, int EstimatedSeconds = 0);
+/// <param name="CanBuyAsIs">The conversion fell short of the guarantee but may be bought as it is.</param>
+/// <param name="Fixes">The manual fixes still needed, for a conversion bought below the guarantee.</param>
+public sealed record JobPage(ConversionJob Job, Price Price, bool PaymentsAvailable, bool PaymentsSimulated, int QueuePosition, int EstimatedSeconds = 0,
+    bool CanBuyAsIs = false, IReadOnlyList<ManualFix>? Fixes = null);
 
 /// <summary>Step 2 of the wizard: the upload form and the customer it is for.</summary>
 /// <param name="Form">The upload form.</param>

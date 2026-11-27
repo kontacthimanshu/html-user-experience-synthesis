@@ -31,11 +31,13 @@ public sealed class JobsController(
             return NotFound();
         }
 
-        RazorpayOptions o = razorpay.Value;
         return View(Page(job));
     }
 
-    /// <summary>Step 4: the payment page (order summary and the Razorpay button), for a conversion that met the guarantee.</summary>
+    /// <summary>
+    /// Step 4: the payment page (order summary and the Razorpay button), for a conversion that met the guarantee or one
+    /// below it that the customer may buy as it is.
+    /// </summary>
     [HttpGet("pay")]
     public async Task<IActionResult> Pay(string id, CancellationToken cancellation)
     {
@@ -45,7 +47,7 @@ public sealed class JobsController(
             return NotFound();
         }
 
-        return job.State == JobState.AwaitingPayment ? View(Page(job)) : RedirectToAction(nameof(Show), new { id });
+        return job.State == JobState.AwaitingPayment || payments.CanBuyAsIs(job) ? View(Page(job)) : RedirectToAction(nameof(Show), new { id });
     }
 
     /// <summary>The job's state, for the page to poll while it converts.</summary>
@@ -75,9 +77,11 @@ public sealed class JobsController(
         // An order fixes the amount; before one exists, the customer's billing country decides (₹ for India).
         Price price = job.AmountMinorUnits is int amount && job.Currency is string currency
             ? new Price(amount, currency)
-            : pricing.Value.For(job.Customer?.Country);
+            : pricing.Value.For(job.Customer?.Country, asIs: payments.CanBuyAsIs(job));
         return new JobPage(job, price, o.Configured && !o.Simulated, o.Simulated,
-            job.State == JobState.Queued ? queue.Count : 0, ConversionEstimate.Seconds(job.Width, job.Height));
+            job.State == JobState.Queued ? queue.Count : 0, ConversionEstimate.Seconds(job.Width, job.Height),
+            CanBuyAsIs: payments.CanBuyAsIs(job),
+            Fixes: job.IsPaid && job.BoughtBelowGuarantee ? delivery.Fixes(job) : null);
     }
 
     /// <summary>The browser's screenshot of the generated page (a picture, not the HTML).</summary>
@@ -102,13 +106,21 @@ public sealed class JobsController(
         return PhysicalFile(store.InputPath(job), job.InputFileName.EndsWith(".png", StringComparison.Ordinal) ? "image/png" : "image/jpeg");
     }
 
-    /// <summary>Creates (or returns) the Razorpay order for a job that met the guarantee.</summary>
+    /// <summary>
+    /// Creates (or returns) the Razorpay order for a job that met the guarantee, or for one below it when the customer
+    /// confirmed buying it as it is (<paramref name="acceptBelowGuarantee"/>).
+    /// </summary>
     [HttpPost("order")]
-    public async Task<IActionResult> Order(string id, CancellationToken cancellation)
+    public async Task<IActionResult> Order(string id, [FromForm(Name = "acceptBelowGuarantee")] bool acceptBelowGuarantee, CancellationToken cancellation)
     {
         try
         {
-            CheckoutOrder? order = await payments.GetOrCreateOrderAsync(id, cancellation).ConfigureAwait(false);
+            if (!acceptBelowGuarantee && await store.GetAsync(id, cancellation).ConfigureAwait(false) is ConversionJob job && payments.CanBuyAsIs(job))
+            {
+                return BadRequest(new { error = "Please tick the box to confirm that you are buying this page as it is, below the guarantee." });
+            }
+
+            CheckoutOrder? order = await payments.GetOrCreateOrderAsync(id, acceptBelowGuarantee, cancellation).ConfigureAwait(false);
             return order is null
                 ? Conflict(new { error = "This conversion cannot be paid for." })
                 : Json(new { keyId = order.KeyId, orderId = order.OrderId, amount = order.Amount, currency = order.Currency });
@@ -139,8 +151,8 @@ public sealed class JobsController(
 
     /// <summary>Development only: pays without a gateway.</summary>
     [HttpPost("simulate-payment")]
-    public async Task<IActionResult> SimulatePayment(string id, CancellationToken cancellation) =>
-        await payments.SimulateAsync(id, cancellation).ConfigureAwait(false) ? RedirectToAction(nameof(Show), new { id }) : NotFound();
+    public async Task<IActionResult> SimulatePayment(string id, [FromForm(Name = "acceptBelowGuarantee")] bool acceptBelowGuarantee, CancellationToken cancellation) =>
+        await payments.SimulateAsync(id, acceptBelowGuarantee, cancellation).ConfigureAwait(false) ? RedirectToAction(nameof(Show), new { id }) : NotFound();
 
     /// <summary>The deliverable, once paid.</summary>
     [HttpGet("download")]

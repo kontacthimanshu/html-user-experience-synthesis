@@ -2,7 +2,7 @@
 @inject SiteUrls Urls
 @{
     ViewData["Title"] = "Terms & Conditions";
-    ViewData["Description"] = $"The terms for converting mock-ups to HTML with {Model.Brand}: the 95% fidelity guarantee, prices, payment, delivery, your content and our liability.";
+    ViewData["Description"] = $"The terms for converting mock-ups to HTML with {Model.Brand}: the {Conversion.Value.Bar} fidelity guarantee, prices, payment, delivery, your content and our liability.";
     ViewData["JsonLd"] = StructuredData.Breadcrumb(Urls.Base(Context.Request), Model.Brand, "Terms & Conditions", "/terms");
 }
 <div class="row justify-content-center">
@@ -17,9 +17,11 @@
             fonts and assets (the "package"). Each conversion is measured: the generated page is rendered in a browser at your
             image's width and compared with your image, giving a visual similarity score. No account is needed.</p>
 
-        <h2 class="h5 mt-4">2. The 95% fidelity guarantee</h2>
-        <p>You are asked to pay only when a conversion meets all of these: a measured visual similarity of at least 95%, and a
-            page that was generated and rendered successfully. Otherwise no payment is requested and the result page explains why.
+        <h2 class="h5 mt-4">2. The @Conversion.Value.Bar fidelity guarantee</h2>
+        <p>You are asked to pay only when a conversion meets all of these: a measured visual similarity of at least @Conversion.Value.Bar, and a
+            page that was generated and rendered successfully. Otherwise no payment is requested and the result page explains why;
+            you may still choose to buy that page as it is, after confirming the fidelity shown, and you then receive it with a list
+            of the manual fixes still needed. The guarantee does not apply to a page bought as it is.
             You see the score before you pay. The score is a
             measurement of the rendered page against your image at your image's size, not a promise that the page looks
             identical on every device or browser.</p>

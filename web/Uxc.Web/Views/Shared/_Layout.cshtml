@@ -6,7 +6,7 @@
     string brand = Portal.Value.BrandName;
     string title = ViewData["FullTitle"] as string ?? (ViewData["Title"] is string t ? $"{t} | {brand}" : brand);
     string description = ViewData["Description"] as string
-        ?? "Convert a PNG or JPEG UI mock-up into semantic, responsive Bootstrap HTML. 95% fidelity guaranteed or no money is taken.";
+        ?? $"Convert a PNG or JPEG UI mock-up into semantic, responsive Bootstrap HTML. {Conversion.Value.Bar} fidelity guaranteed or no money is taken.";
     string requestPath = Context.Request.Path.Value ?? "/";
     string? page = SiteUrls.IndexablePages.FirstOrDefault(p => string.Equals(p, requestPath.TrimEnd('/').Length == 0 ? "/" : requestPath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase));
     bool noIndex = ViewData["NoIndex"] is true || !Portal.Value.AllowIndexing || SiteUrls.IsPrivate(Context.Request.Path)
@@ -36,7 +36,7 @@
         <meta property="og:image" content="@socialImage" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="A UI mock-up converted to HTML, with the promise: 95% fidelity guaranteed or no money is taken" />
+        <meta property="og:image:alt" content="A UI mock-up converted to HTML, with the promise: @Conversion.Value.Bar fidelity guaranteed or no money is taken" />
         <meta property="og:locale" content="en_US" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="@title" />
@@ -85,7 +85,7 @@
     </main>
     <footer class="border-top py-4 text-body-secondary small">
         <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
-            <span>&copy; @DateTime.UtcNow.Year @brand · 95% fidelity guaranteed or no money is taken.</span>
+            <span>&copy; @DateTime.UtcNow.Year @brand · @Conversion.Value.Bar fidelity guaranteed or no money is taken.</span>
             <nav aria-label="Footer" class="text-sm-end">
                 <a href="/examples" class="link-secondary">Examples</a> · <a href="/faq" class="link-secondary">FAQ</a> ·
                 <a href="/about" class="link-secondary">About</a> · <a href="/contact" class="link-secondary">Contact Us</a><br />

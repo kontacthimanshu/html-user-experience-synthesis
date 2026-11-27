@@ -108,10 +108,10 @@ public sealed partial class SeoTests
         JsonElement offer = offers[0];
         JsonElement india = Assert.Single(offers, o => o.TryGetProperty("eligibleRegion", out _));
 
-        Assert.Equal("4.00", offer.GetProperty("price").GetString());
+        Assert.Equal("5.00", offer.GetProperty("price").GetString());
         Assert.Equal("USD", offer.GetProperty("priceCurrency").GetString());
         Assert.Contains("95%", offer.GetProperty("description").GetString(), StringComparison.Ordinal);
-        Assert.Equal("349.00", india.GetProperty("price").GetString());
+        Assert.Equal("500.00", india.GetProperty("price").GetString());
         Assert.Equal("INR", india.GetProperty("priceCurrency").GetString());
         Assert.Equal("India", india.GetProperty("eligibleRegion").GetProperty("name").GetString());
         Assert.Contains("95% fidelity guaranteed or no money is taken", html, StringComparison.Ordinal);
@@ -347,16 +347,16 @@ public sealed partial class SeoTests
     [Fact]
     public void India_is_priced_in_rupees_and_everyone_else_in_dollars()
     {
-        PricingOptions pricing = new() { Countries = { ["India"] = new CountryPrice { AmountMinorUnits = 34900, Currency = "INR" } } };
+        PricingOptions pricing = new() { Countries = { ["India"] = new CountryPrice { AmountMinorUnits = 50000, Currency = "INR" } } };
 
-        Assert.Equal(new Price(34900, "INR"), pricing.For("India"));
-        Assert.Equal(new Price(34900, "INR"), pricing.For(" india "));
-        Assert.Equal(new Price(400, "USD"), pricing.For("United Kingdom"));
-        Assert.Equal(new Price(400, "USD"), pricing.For(null));
-        Assert.Equal("\u20b9349", pricing.For("India").Display);
-        Assert.Equal("USD 4", pricing.For("Germany").Display);
-        Assert.Equal("USD 4 per mock-up (\u20b9349 in India)", pricing.Summary);
-        Assert.Equal("USD 4 per mock-up", new PricingOptions().Summary);
+        Assert.Equal(new Price(50000, "INR"), pricing.For("India"));
+        Assert.Equal(new Price(50000, "INR"), pricing.For(" india "));
+        Assert.Equal(new Price(500, "USD"), pricing.For("United Kingdom"));
+        Assert.Equal(new Price(500, "USD"), pricing.For(null));
+        Assert.Equal("\u20b9500", pricing.For("India").Display);
+        Assert.Equal("USD 5", pricing.For("Germany").Display);
+        Assert.Equal("USD 5 per mock-up (\u20b9500 in India)", pricing.Summary);
+        Assert.Equal("USD 5 per mock-up", new PricingOptions().Summary);
     }
 
     [Theory]
@@ -381,7 +381,7 @@ public sealed partial class SeoTests
         Assert.Contains("1 MG Road, Bengaluru 560001, India", html, StringComparison.Ordinal);
         Assert.Contains("+91 80 0000 0000", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/refunds\"", html, StringComparison.Ordinal);   // in the footer of every page
-        Assert.Contains("Last updated 26 November 2026", html, StringComparison.Ordinal);
+        Assert.Contains("Last updated 27 November 2026", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -393,14 +393,14 @@ public sealed partial class SeoTests
 
         Assert.Contains("href=\"/terms\"", upload, StringComparison.Ordinal);
         Assert.Contains("href=\"/refunds\"", upload, StringComparison.Ordinal);
-        Assert.Contains("I pay \u20b9349 only if it", upload, StringComparison.Ordinal);
+        Assert.Contains("I pay \u20b9500 only if it", upload, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Structured_data_cannot_break_out_of_its_script_element()
     {
         PortalOptions portal = new() { BrandName = "</script><script>alert(1)</script>" };
-        string json = JsonSerializer.Serialize(StructuredData.Home(Base, portal, new PricingOptions(), "<b>&</b>"));
+        string json = JsonSerializer.Serialize(StructuredData.Home(Base, portal, new PricingOptions(), new ConversionOptions(), "<b>&</b>"));
 
         Assert.DoesNotContain("<", json, StringComparison.Ordinal);
         Assert.DoesNotContain(">", json, StringComparison.Ordinal);

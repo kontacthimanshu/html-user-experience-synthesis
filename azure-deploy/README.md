@@ -23,8 +23,10 @@ setup is finished once the DNS records exist.
 - A **git clone with the submodule**: `git submodule update --init` (the build records the cssimg commit).
 - On the subscription: **Owner**, or **Contributor** plus **User Access Administrator**, because the script assigns
   roles to the app's managed identity.
-- Your **Razorpay live** key id and key secret, and a webhook secret of your choosing. The first run asks for them;
-  they are stored only in Key Vault. A test key (`rzp_test_`) is refused unless you pass `-AllowTestKeys`.
+- Your **Razorpay live** key id and key secret, and a webhook secret of your choosing. The first run asks for them.
+  The key id and key secret are stored as the web app's own settings (`Razorpay__KeyId`, `Razorpay__KeySecret`), not
+  in Key Vault; later runs carry them over unchanged. Only a live key (`rzp_live_`) is accepted. The webhook secret
+  is kept in Key Vault.
 - Your business details for Contact Us and the policy pages, which Razorpay checks: `-LegalName`, `-PostalAddress`
   (use `` `n `` for line breaks), `-SupportPhone`.
 - Access to the **GoDaddy DNS** of somockup.com.
@@ -39,12 +41,13 @@ All in one resource group (default `rg-somockup`, region `centralindia`; change 
 | Web app (custom container) with a **system-assigned managed identity** | The portal; health check `/healthz`; HTTPS only; FTP and basic-auth publishing off |
 | Container Registry (Basic) | The `somockup-web` image; the app pulls it with its identity (AcrPull) |
 | Storage account | The archive containers `failures` and `successful`; no shared keys, no public access (Storage Blob Data Contributor) |
-| Key Vault (RBAC) | `razorpay-key-id`, `razorpay-key-secret`, `razorpay-webhook-secret`, read through Key Vault references (Key Vault Secrets User) |
+| Key Vault (RBAC) | `razorpay-webhook-secret`, read through a Key Vault reference (Key Vault Secrets User). Older deployments also hold `razorpay-key-id` and `razorpay-key-secret`, which are no longer read |
 | Email Communication Services, with an Azure-managed domain and `somockup.com` | Sending email; `no-reply@somockup.com` once the domain is verified |
 | Communication Services | The email endpoint the app sends through, with its identity (Contributor on that resource only) |
 | Log Analytics workspace | The app's console, HTTP and platform logs (30 days) |
 
-No key, password or connection string ends up in the app's settings.
+The only credentials in the app's settings are the Razorpay key id and key secret; everything else signs in with the
+managed identity.
 
 The P1v3 plan is the main cost; the registry, storage, Key Vault, logs and email are small at low volume. Use
 `-AppServiceSku P0v3` for a cheaper trial (less memory: large mock-ups may fail).
@@ -83,8 +86,9 @@ It then switches the app to `https://somockup.com`, which redirects `www` and th
 engines are allowed in, and mail is sent as `no-reply@somockup.com` (display name SoMockup). Anything still pending
 is printed again, so you can keep running it until everything is done.
 
-**Later runs** build and deploy the current working tree as a new image. Razorpay secrets stay in Key Vault; pass
-`-RazorpayKeyId`, `-RazorpayKeySecret` or `-RazorpayWebhookSecret` only to change them. `-LegalName` and
+**Later runs** build and deploy the current working tree as a new image. The Razorpay key id and key secret are
+read from the running app and kept; to change them, run `az webapp config appsettings set --resource-group <group> --name <app> --settings Razorpay__KeyId=rzp_live_... Razorpay__KeySecret=...` (the app restarts with them; later runs keep them). Pass `-RazorpayWebhookSecret` only to
+change the webhook secret. `-LegalName` and
 `-PostalAddress` are app settings: pass them on every run. `-SkipBuild` redeploys settings and resources without
 building.
 
@@ -105,8 +109,8 @@ building.
   - *Chrome is missing libraries:* add the named Ubuntu package to the runtime stage of the `Dockerfile`.
   - *Package version not found:* Ubuntu replaced a pinned OCR package. Update `linuxPackages` in
     `tools/tessdata-version.json`, as the Linux CI job also requires.
-  - *uxc self-test failed:* the converter could not reach 95% on the golden `login-basic` in this image. Do not
-    deploy around it (`-SkipSelfTest`) without understanding why: the image would charge for conversions that fail.
+  - *uxc self-test failed:* the converter could not reach 95% similarity (`SELFTEST_MIN`) on the golden `login-basic` in this image, which means Chrome, the fonts or OCR are broken in it. Do not
+    deploy around it (`-SkipSelfTest`) without understanding why: customers' conversions would fail or fall short on that image.
 - **ACR Tasks unavailable** (some free or trial subscriptions): build the `Dockerfile` with Docker from a staged
   context (`deploy.ps1 -StageOnly` prints one; pass `--build-arg CSSIMG_COMMIT=<commit>`), push it to the registry as
   `somockup-web:<tag>`, and rerun with `-SkipBuild -ImageTag <tag>`.

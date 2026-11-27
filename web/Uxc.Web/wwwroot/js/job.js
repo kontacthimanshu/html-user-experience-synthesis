@@ -107,12 +107,14 @@
     }
 
     pay.dataset.label = pay.textContent;
+    var acceptBelow = document.getElementById("accept-below");   // only below the guarantee: buying the page as it is
     pay.addEventListener("click", function () {
+        if (acceptBelow && !acceptBelow.checked) { fail("Please tick the box to confirm that you are buying this page as it is."); acceptBelow.focus(); return; }
         if (typeof Razorpay === "undefined") { fail("The payment window could not be loaded. Check your connection or ad blocker, then reload the page."); return; }
         pay.disabled = true;
         pay.textContent = "Opening secure payment…";
         error.classList.add("d-none");
-        post("/order").then(function (res) {
+        post("/order", { acceptBelowGuarantee: acceptBelow && acceptBelow.checked ? "true" : "false" }).then(function (res) {
             if (!res.ok) { fail(res.body.error || "The payment could not be started."); return; }
             var order = res.body;
             var checkout = new Razorpay({
@@ -121,7 +123,7 @@
                 amount: order.amount,
                 currency: order.currency,
                 name: root.dataset.brand,
-                description: "Mock-up to HTML conversion (95% fidelity guaranteed)",
+                description: acceptBelow ? "Mock-up to HTML conversion, as it is (below the guarantee)" : "Mock-up to HTML conversion (" + (root.dataset.bar || "95%") + " fidelity guaranteed)",
                 prefill: { name: root.dataset.name, email: root.dataset.email },
                 theme: { color: root.dataset.theme },
                 handler: function (response) {

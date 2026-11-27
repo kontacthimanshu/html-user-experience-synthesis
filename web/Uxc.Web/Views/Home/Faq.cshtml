@@ -2,7 +2,7 @@
 @inject SiteUrls Urls
 @{
     ViewData["Title"] = "Mock-up to HTML FAQ: fidelity, pricing and files";
-    ViewData["Description"] = $"Answers about converting PNG and JPEG mock-ups to HTML: how 95% fidelity is measured, what happens below 95%, the {Pricing.Value.Display} price, accepted files and what you receive.";
+    ViewData["Description"] = $"Answers about converting PNG and JPEG mock-ups to HTML: how {Conversion.Value.Bar} fidelity is measured, what happens below {Conversion.Value.Bar}, the {Pricing.Value.Display} price, accepted files and what you receive.";
     string baseUrl = Urls.Base(Context.Request);
     ViewData["JsonLd"] = new[] { StructuredData.FaqPage(Model), StructuredData.Breadcrumb(baseUrl, Portal.Value.BrandName, "FAQ", "/faq") };
 }
@@ -41,7 +41,7 @@
             <div class="card-body p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
                 <div>
                     <h2 class="h5 mb-1">Ready to try it?</h2>
-                    <p class="mb-0 text-body-secondary">See the measured fidelity before you pay. Below 95%, you pay nothing.</p>
+                    <p class="mb-0 text-body-secondary">See the measured fidelity before you pay. Below @Conversion.Value.Bar, you pay nothing unless you choose to buy it as it is.</p>
                 </div>
                 <a class="btn btn-primary" href="/">Convert a mock-up</a>
             </div>

@@ -116,9 +116,9 @@ public sealed class FidelityAssessorTests : IDisposable
     public void A_missing_region_above_the_threshold_is_sold_without_comment()
     {
         // uxc does not accept it (exit 1: its hard gate), but the portal's rule is the score alone.
-        ConversionOutcome outcome = FakeOutput.Write(_dir, 0.9717, threshold: 0.95, hardGate: ["TextRun"]);
+        ConversionOutcome outcome = FakeOutput.Write(_dir, 0.9917, hardGate: ["TextRun"]);
         Assert.Equal(1, outcome.ExitCode);
-        FidelityVerdict v = FidelityAssessor.Assess(outcome, _dir, 0.95);
+        FidelityVerdict v = FidelityAssessor.Assess(outcome, _dir, 0.99);
         Assert.True(v.Guaranteed);
         Assert.Empty(v.Reasons);
     }
@@ -126,10 +126,10 @@ public sealed class FidelityAssessorTests : IDisposable
     [Fact]
     public void A_missing_region_below_the_threshold_is_listed_among_the_reasons()
     {
-        ConversionOutcome outcome = FakeOutput.Write(_dir, 0.9412, threshold: 0.95, hardGate: ["TextRun"]);
-        FidelityVerdict v = FidelityAssessor.Assess(outcome, _dir, 0.95);
+        ConversionOutcome outcome = FakeOutput.Write(_dir, 0.9812, hardGate: ["TextRun"]);
+        FidelityVerdict v = FidelityAssessor.Assess(outcome, _dir, 0.99);
         Assert.False(v.Guaranteed);
-        Assert.Contains(v.Reasons, r => r.Title.Contains("94.12%", StringComparison.Ordinal));
+        Assert.Contains(v.Reasons, r => r.Title.Contains("98.12%", StringComparison.Ordinal));
         Assert.Contains(v.Reasons, r => r.Title.Contains("missing", StringComparison.Ordinal));
     }
 
@@ -168,6 +168,24 @@ public sealed class FidelityAssessorTests : IDisposable
     [InlineData(0.99, "99.00%")]
     [InlineData(0.9996, "99.96%")]
     public void Percent_rounds_down(double ratio, string expected) => Assert.Equal(expected, FidelityAssessor.Percent(ratio));
+
+    [Theory]
+    [InlineData(0.95, "95%", true)]
+    [InlineData(0.985, "98.5%", true)]
+    [InlineData(0.99, "99%", true)]
+    [InlineData(0.999, "99.9%", true)]
+    [InlineData(0.949, "94.9%", false)]
+    [InlineData(1.0, "100%", false)]
+    [InlineData(0.9875, "98.8%", false)]
+    public void The_bar_is_95_to_99_9_percent_in_tenths(double threshold, string label, bool valid)
+    {
+        ConversionOptions options = new() { FidelityThreshold = threshold };
+        Assert.Equal(label, options.Bar);
+        Assert.Equal(valid, options.ThresholdValid);
+    }
+
+    [Fact]
+    public void The_default_bar_is_95_percent() => Assert.Equal("95%", new ConversionOptions().Bar);
 }
 
 public sealed class MiscTests
@@ -181,7 +199,17 @@ public sealed class MiscTests
     public void Email_must_be_one_plain_mailbox(string address, bool ok) => Assert.Equal(ok, HomeController.IsDeliverable(address));
 
     [Fact]
-    public void Price_display() => Assert.Equal("USD 4", new PricingOptions().Display);
+    public void Price_display() => Assert.Equal("USD 5", new PricingOptions().Display);
+
+    [Fact]
+    public void As_is_price_defaults_to_one_dollar_less_and_falls_back_to_the_full_price()
+    {
+        PricingOptions pricing = new() { Countries = { ["India"] = new CountryPrice { AmountMinorUnits = 50000, Currency = "INR" } } };
+        Assert.Equal(new Price(400, "USD"), pricing.ForAsIs(null));
+        Assert.Equal(new Price(50000, "INR"), pricing.ForAsIs("India"));   // no as-is price configured: the full price
+        Assert.Equal(new Price(500, "USD"), pricing.For(null, asIs: false));
+        Assert.Equal(new Price(400, "USD"), pricing.For(null, asIs: true));
+    }
 
     [Fact]
     public void Job_ids_are_random_hex_and_validated()

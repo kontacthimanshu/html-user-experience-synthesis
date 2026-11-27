@@ -12,10 +12,11 @@ public static class StructuredData
     private const string Context = "https://schema.org";
 
     /// <summary>The landing page: the web site, the business behind it and the converter with its price.</summary>
-    public static object Home(string baseUrl, PortalOptions portal, PricingOptions pricing, string description)
+    public static object Home(string baseUrl, PortalOptions portal, PricingOptions pricing, ConversionOptions conversion, string description)
     {
         ArgumentNullException.ThrowIfNull(portal);
         ArgumentNullException.ThrowIfNull(pricing);
+        ArgumentNullException.ThrowIfNull(conversion);
         string home = baseUrl + "/";
         Dictionary<string, object?> organization = new()
         {
@@ -61,28 +62,28 @@ public static class StructuredData
                     ["operatingSystem"] = "Any (runs in a web browser)",
                     ["image"] = baseUrl + "/img/og-card.png",
                     ["publisher"] = new Dictionary<string, object?> { ["@id"] = home + "#organization" },
-                    ["offers"] = Offers(pricing),
+                    ["offers"] = Offers(pricing, conversion.Bar),
                 },
             },
         };
     }
 
     /// <summary>The default offer, then one per country price (for example India, in rupees).</summary>
-    private static object[] Offers(PricingOptions pricing)
+    private static object[] Offers(PricingOptions pricing, string bar)
     {
-        List<object> offers = [Offer(pricing.Default, null)];
-        offers.AddRange(pricing.Countries.Select(c => Offer(new Price(c.Value.AmountMinorUnits, c.Value.Currency), c.Key)));
+        List<object> offers = [Offer(pricing.Default, null, bar)];
+        offers.AddRange(pricing.Countries.Select(c => Offer(new Price(c.Value.AmountMinorUnits, c.Value.Currency), c.Key, bar)));
         return [.. offers];
     }
 
-    private static Dictionary<string, object?> Offer(Price price, string? country)
+    private static Dictionary<string, object?> Offer(Price price, string? country, string bar)
     {
         Dictionary<string, object?> offer = new()
         {
             ["@type"] = "Offer",
             ["price"] = (price.AmountMinorUnits / 100m).ToString("0.00", CultureInfo.InvariantCulture),
             ["priceCurrency"] = price.Currency,
-            ["description"] = "Per mock-up, charged only when the measured fidelity is at least 95%",
+            ["description"] = $"Per mock-up, charged when the measured fidelity is at least {bar}, or when you choose to buy a page below it as it is",
         };
         if (country is not null)
         {

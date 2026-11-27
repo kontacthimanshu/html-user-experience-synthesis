@@ -37,7 +37,7 @@
                             I agree to the <a href="/terms" target="_blank">Terms</a> and the
                             <a href="/refunds" target="_blank">Refund &amp; Cancellation Policy</a>, and understand that fidelity is
                             measured by your pixel comparison and that I pay @Pricing.Value.For(Model.Customer.Country).Display only if it
-                            reaches 95% (<a href="/about#guarantee" target="_blank">how it is measured</a>).
+                            reaches @Conversion.Value.Bar (<a href="/about#guarantee" target="_blank">how it is measured</a>), or if I choose to buy a result below it as it is.
                         </label>
                         <span class="invalid-feedback d-block" id="terms-error">@(ViewData.ModelState["AcceptTerms"]?.Errors.FirstOrDefault()?.ErrorMessage)</span>
                     </div>

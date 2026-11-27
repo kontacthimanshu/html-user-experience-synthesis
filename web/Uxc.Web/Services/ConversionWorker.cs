@@ -28,7 +28,7 @@ public sealed class ConversionWorker(
     /// <summary>Converts one job and records its verdict (public for tests).</summary>
     public async Task ProcessAsync(string jobId, CancellationToken cancellation)
     {
-        double threshold = Math.Max(ConversionOptions.GuaranteedMinimum, options.Value.FidelityThreshold);
+        double threshold = Math.Clamp(options.Value.FidelityThreshold, ConversionOptions.GuaranteedMinimum, ConversionOptions.GuaranteedMaximum);
         (ConversionJob? job, bool started) = await store.UpdateAsync(jobId, j =>
         {
             if (j.State != JobState.Queued)

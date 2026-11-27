@@ -1,0 +1,19 @@
+@model JobPage
+@* The manual fixes for a conversion bought below the guarantee (the same list as the email and MANUAL-FIXES.txt). *@
+@if (Model.Fixes is { Count: > 0 } fixes)
+{
+    ConversionJob job = Model.Job;
+    string similarity = job.VisualSimilarity is double s ? FidelityAssessor.Percent(s) : "below the guarantee";
+    <section class="mt-4" id="manual-fixes" aria-labelledby="manual-fixes-title">
+        <h2 class="h5" id="manual-fixes-title">Manual fixes to match your mock-up</h2>
+        <p class="text-body-secondary">This page measured @similarity and you bought it as it is. These changes bring it closer to the mock-up,
+            most important first. The same list is in the email and in <code>@DeliveryService.FixesFileName</code> inside the package.</p>
+        <ol class="reasons">
+            @foreach (ManualFix fix in fixes)
+            {
+                <li><strong>@fix.Title</strong><br /><span class="text-body-secondary">@fix.Detail</span></li>
+            }
+        </ol>
+        <p class="small text-body-secondary">@ManualFixes.Footer</p>
+    </section>
+}

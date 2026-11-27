@@ -1,17 +1,19 @@
 @model JobPage
 @{
     ConversionJob job = Model.Job;
+    double bar = job.Threshold > 0 ? job.Threshold : Conversion.Value.FidelityThreshold;   // the bar this job was judged on
+    string barLabel = ConversionOptions.Label(bar);
     ViewData["Title"] = job.State switch
     {
         JobState.Queued or JobState.Converting => "Converting",
         JobState.AwaitingPayment => "Congratulations",
-        JobState.FidelityNotMet => "Fidelity below 95%",
+        JobState.FidelityNotMet => $"Fidelity below {barLabel}",
         JobState.Failed => "Conversion failed",
         _ => "Your conversion",
     };
     string similarity = job.VisualSimilarity is double s ? FidelityAssessor.Percent(s) : "not measured";
-    string threshold = FidelityAssessor.Percent(job.Threshold > 0 ? job.Threshold : ConversionOptions.GuaranteedMinimum);
-    bool belowBar = job.VisualSimilarity is not double measured || measured < (job.Threshold > 0 ? job.Threshold : ConversionOptions.GuaranteedMinimum);
+    string threshold = barLabel;
+    bool belowBar = job.VisualSimilarity is not double measured || measured < bar;
     bool converting = job.State is JobState.Queued or JobState.Converting;
     bool poll = converting || job.State == JobState.Paid;
     string base_ = $"/jobs/{job.Id}";
@@ -79,10 +81,34 @@
                         : belowBar ? $"Fidelity {similarity}: below the {threshold} guarantee"
                         : $"Fidelity {similarity}, but the result could not be completed")
                 </h1>
-                <p class="mb-0"><strong>No money has been taken, and no payment will be requested.</strong>
-                    @(job.State == JobState.FidelityNotMet ? $"We only charge when the result reaches at least {threshold}." : string.Empty)</p>
+                @if (Model.CanBuyAsIs)
+                {
+                    <p class="mb-0"><strong>No money has been taken.</strong> We only charge automatically when the result reaches at least @threshold.
+                        You can still <a href="#buy-as-is">buy this page as it is</a> if it is useful to you.</p>
+                }
+                else
+                {
+                    <p class="mb-0"><strong>No money has been taken, and no payment will be requested.</strong>
+                        @(job.State == JobState.FidelityNotMet ? $"We only charge when the result reaches at least {threshold}." : string.Empty)</p>
+                }
             </div>
-            <h2 class="h5 mt-4">@(belowBar ? "Why 95% fidelity could not be achieved" : "What went wrong")</h2>
+            @if (Model.CanBuyAsIs)
+            {
+                <div class="card border-primary shadow-sm my-4" id="buy-as-is">
+                    <div class="card-body p-4">
+                        <h2 class="h5">Want it anyway? Buy the page as it is</h2>
+                        <p class="mb-2">The generated page matches your mock-up at <strong>@similarity</strong>. It is complete, semantic Bootstrap HTML;
+                            what remains is listed below. If you buy it, you get:</p>
+                        <ul class="mb-3">
+                            <li>the HTML package to download straight away, and by email to <strong>@job.Email</strong>;</li>
+                            <li>a list of the <strong>manual fixes</strong> still needed to match the mock-up, each naming the element, its CSS class and where it sits in your mock-up.</li>
+                        </ul>
+                        <p class="small text-body-secondary">This is optional. The @threshold guarantee does not apply to a page bought as it is, and fidelity alone is not a reason for a refund.</p>
+                        <a class="btn btn-primary" href="@base_/pay" id="buy-as-is-button">Buy it as it is for @Model.Price</a>
+                    </div>
+                </div>
+            }
+            <h2 class="h5 mt-4">@(belowBar ? $"Why {barLabel} fidelity could not be achieved" : "What went wrong")</h2>
             <ol class="reasons">
                 @foreach (FidelityReason reason in job.Reasons)
                 {
@@ -108,6 +134,7 @@
                 <p class="mb-0">We are emailing your HTML package to <strong>@job.Email</strong> now. You can also download it here.</p>
             </div>
             <a class="btn btn-primary" href="@base_/download">Download the HTML package</a>
+            <partial name="_ManualFixes" model="Model" />
             break;
 
         case JobState.Delivered:
@@ -119,6 +146,7 @@
             <a class="btn btn-primary" href="@base_/download">Download the HTML package</a>
             <a class="btn btn-outline-secondary ms-2" href="/upload">Convert another mock-up</a>
             <p class="small text-body-secondary mt-3">Unzip it and serve the <code>html</code> folder over HTTP (for example <code>python -m http.server -d html</code>) to view the page.</p>
+            <partial name="_ManualFixes" model="Model" />
             break;
     }
 </div>
